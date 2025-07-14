@@ -1,0 +1,405 @@
+﻿@model CareConnectEgypt.Models.InsuranceRequest
+@{
+    ViewData["Title"] = $"تفاصيل طلب التأمين #{Model.Id}";
+}
+
+<div class="container mt-4" style="direction: rtl; text-align: right;">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-file-medical me-2"></i>
+                    تفاصيل طلب التأمين #@Model.Id
+                </h2>
+                <a href="/Insurance/MyRequests" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    العودة للطلبات
+                </a>
+            </div>
+
+            <!-- Status Alert -->
+            <div class="alert @GetStatusAlertClass(Model.Status) mb-4">
+                <div class="d-flex align-items-center">
+                    <i class="@GetStatusIcon(Model.Status) fa-2x me-3"></i>
+                    <div>
+                        <h5 class="mb-1">@GetStatusTitle(Model.Status)</h5>
+                        <p class="mb-0">@GetStatusDescription(Model.Status)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Request Information -->
+                <div class="col-lg-8">
+                    <!-- Personal Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user me-2"></i>
+                                البيانات الشخصية
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong>الاسم الكامل:</strong>
+                                    <p class="text-muted mb-0">@Model.UserName</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>الرقم القومي:</strong>
+                                    <p class="text-muted mb-0">@Model.UserSSN</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>البريد الإلكتروني:</strong>
+                                    <p class="text-muted mb-0">@Model.UserEmail</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>رقم الهاتف:</strong>
+                                    <p class="text-muted mb-0">@Model.UserPhone</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>المحافظة:</strong>
+                                    <p class="text-muted mb-0">@Model.UserGovernate</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>المدينة:</strong>
+                                    <p class="text-muted mb-0">@Model.UserCity</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medical Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-heartbeat me-2"></i>
+                                المعلومات الطبية
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            @if (!string.IsNullOrEmpty(Model.MedicalHistory))
+                            {
+                                <div class="mb-3">
+                                    <strong>التاريخ المرضي:</strong>
+                                    <p class="text-muted">@Model.MedicalHistory</p>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.RequestedDiseases))
+                            {
+                                <div class="mb-3">
+                                    <strong>الأمراض المزمنة:</strong>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var disease in Model.RequestedDiseases.Split(','))
+                                        {
+                                            <span class="badge bg-warning text-dark">@disease.Trim()</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            <div class="mb-3">
+                                <strong>الأدوية المطلوب تغطيتها:</strong>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var medicine in Model.RequestedMedicines.Split(','))
+                                    {
+                                        <span class="badge bg-primary">@medicine.Trim()</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attachments -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-paperclip me-2"></i>
+                                المرفقات
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @if (!string.IsNullOrEmpty(Model.BirthCertificateUrl))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="border rounded p-3 text-center">
+                                            <i class="fas fa-file-alt fa-3x text-primary mb-2"></i>
+                                            <h6>شهادة الميلاد</h6>
+                                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-download me-1"></i>تحميل
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.PrescriptionUrl))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="border rounded p-3 text-center">
+                                            <i class="fas fa-prescription-bottle-alt fa-3x text-success mb-2"></i>
+                                            <h6>الروشتة الطبية</h6>
+                                            <a href="#" class="btn btn-outline-success btn-sm">
+                                                <i class="fas fa-download me-1"></i>تحميل
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    @if (!string.IsNullOrEmpty(Model.UserNotes))
+                    {
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-comment me-2"></i>
+                                    ملاحظات إضافية
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted mb-0">@Model.UserNotes</p>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Doctor Response -->
+                    @if (!string.IsNullOrEmpty(Model.ResponseMessage))
+                    {
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    رد الطبيب
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">@(Model.DoctorName ?? "الطبيب المختص")</h6>
+                                        <small class="text-muted">@Model.ResponseDate?.ToString("yyyy/MM/dd HH:mm")</small>
+                                    </div>
+                                </div>
+                                <p class="mb-0">@Model.ResponseMessage</p>
+
+                                @if (Model.Status == CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification && !string.IsNullOrEmpty(Model.ModificationRequests))
+                                {
+                                    <div class="alert alert-warning mt-3">
+                                        <h6><i class="fas fa-exclamation-triangle me-2"></i>التعديلات المطلوبة:</h6>
+                                        <p class="mb-0">@Model.ModificationRequests</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Request Status -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                معلومات الطلب
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>رقم الطلب:</strong>
+                                <p class="text-muted mb-0">#@Model.Id</p>
+                            </div>
+                            <div class="mb-3">
+                                <strong>تاريخ الإرسال:</strong>
+                                <p class="text-muted mb-0">@Model.RequestDate.ToString("yyyy/MM/dd HH:mm")</p>
+                            </div>
+                            <div class="mb-3">
+                                <strong>الحالة:</strong>
+                                <span class="badge @GetStatusBadgeClass(Model.Status)">
+                                    @GetStatusText(Model.Status)
+                                </span>
+                            </div>
+                            @if (Model.ResponseDate.HasValue)
+                            {
+                                <div class="mb-3">
+                                    <strong>تاريخ الرد:</strong>
+                                    <p class="text-muted mb-0">@Model.ResponseDate.Value.ToString("yyyy/MM/dd HH:mm")</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Appointment Details (if accepted) -->
+                    @if (Model.Status == CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted)
+                    {
+                        <div class="card mb-4 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-calendar-check me-2"></i>
+                                    تفاصيل الموعد
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                @if (Model.AppointmentDate.HasValue)
+                                {
+                                    <div class="mb-3">
+                                        <strong>تاريخ الموعد:</strong>
+                                        <p class="text-success mb-0 fs-5">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            @Model.AppointmentDate.Value.ToString("yyyy/MM/dd")
+                                        </p>
+                                    </div>
+                                }
+                                @if (Model.Fees.HasValue)
+                                {
+                                    <div class="mb-3">
+                                        <strong>الرسوم:</strong>
+                                        <p class="text-success mb-0 fs-5">
+                                            <i class="fas fa-money-bill me-1"></i>
+                                            @Model.Fees.Value.ToString("N0") جنيه
+                                        </p>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.ClinicLocation))
+                                {
+                                    <div class="mb-3">
+                                        <strong>موقع العيادة:</strong>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            @Model.ClinicLocation
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>
+                                الإجراءات
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Status == CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification)
+                            {
+                                <a href="/Insurance/EditRequest/@Model.Id" class="btn btn-warning w-100 mb-2">
+                                    <i class="fas fa-edit me-2"></i>
+                                    إرسال طلب معدل
+                                </a>
+                            }
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="printRequest()">
+                                <i class="fas fa-print me-2"></i>
+                                طباعة الطلب
+                            </button>
+                            <a href="/Insurance/MyRequests" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-list me-2"></i>
+                                جميع الطلبات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusText(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Pending => "قيد الانتظار",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.UnderReview => "قيد المراجعة",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "مقبول",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "مرفوض",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "يحتاج تعديل",
+            _ => "غير معروف"
+        };
+    }
+
+    string GetStatusBadgeClass(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Pending => "bg-secondary",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.UnderReview => "bg-info",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "bg-success",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "bg-danger",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetStatusAlertClass(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "alert-success",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "alert-danger",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "alert-warning",
+            _ => "alert-info"
+        };
+    }
+
+    string GetStatusIcon(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "fas fa-check-circle",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "fas fa-times-circle",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "fas fa-edit",
+            _ => "fas fa-clock"
+        };
+    }
+
+    string GetStatusTitle(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "تم قبول طلبك!",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "تم رفض الطلب",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "الطلب يحتاج تعديل",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.UnderReview => "الطلب قيد المراجعة",
+            _ => "الطلب قيد الانتظار"
+        };
+    }
+
+    string GetStatusDescription(CareConnectEgypt.Models.InsuranceRequest.RequestStatuses status)
+    {
+        return status switch
+        {
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Accepted => "تم الموافقة على طلب التأمين الخاص بك. يمكنك الآن حجز موعد.",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.Rejected => "لم تتم الموافقة على طلب التأمين الخاص بك. يرجى مراجعة رد الطبيب أدناه.",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.NeedsModification => "يطلب الطبيب تعديل بعض البيانات في طلبك. يرجى مراجعة التعديلات المطلوبة.",
+            CareConnectEgypt.Models.InsuranceRequest.RequestStatuses.UnderReview => "طلبك قيد المراجعة من قبل أطباء متخصصين. سيتم الرد عليك قريباً.",
+            _ => "تم استلام طلبك وسيتم مراجعته قريباً."
+        };
+    }
+}
+
+<script>
+    function printRequest() {
+        window.print();
+    }
+</script>
+
+<style>
+    @@media print {
+        .btn, .card-header, nav, footer
+
+    {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+    }
+
+    }
+</style>

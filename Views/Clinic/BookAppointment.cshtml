@@ -1,0 +1,533 @@
+@model AppointmentBookingRequest
+@{
+    ViewBag.Title = "حجز موعد";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var clinic = ViewBag.Clinic as Clinic;
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-calendar-plus text-primary"></i>
+                        حجز موعد
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    @if (clinic != null)
+                    {
+                        <!-- Clinic Information -->
+                        <div class="clinic-info mb-4">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h5 class="card-title">@clinic.Name</h5>
+                                            <div class="clinic-details">
+                                                <p class="mb-1">
+                                                    <i class="fas fa-user-md text-primary"></i>
+                                                    <strong>الطبيب:</strong> @clinic.Doctor.FullName
+                                                </p>
+                                                <p class="mb-1">
+                                                    <i class="fas fa-stethoscope text-success"></i>
+                                                    <strong>التخصص:</strong> @clinic.Doctor.Specialty
+                                                </p>
+                                                <p class="mb-1">
+                                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                                    <strong>العنوان:</strong> @clinic.GetFullAddress()
+                                                </p>
+                                                <p class="mb-1">
+                                                    <i class="fas fa-phone text-info"></i>
+                                                    <strong>الهاتف:</strong> @clinic.PhoneNumber
+                                                </p>
+                                                <p class="mb-1">
+                                                    <i class="fas fa-clock text-warning"></i>
+                                                    <strong>ساعات العمل:</strong> @clinic.GetFormattedWorkingHours()
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            @if (clinic.ClinicType == ClinicType.Private)
+                                            {
+                                                <h4 class="text-primary">@clinic.ConsultationFees?.ToString("C", new System.Globalization.CultureInfo("ar-EG"))</h4>
+                                                <p class="text-muted">رسوم الكشف</p>
+                                            }
+                                            else
+                                            {
+                                                <h4 class="text-success">مجاني</h4>
+                                                <p class="text-muted">عيادة حكومية</p>
+                                                <small class="text-info">يتطلب ملفات تأمين</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Booking Form -->
+                        <form asp-action="BookAppointment" method="post" id="bookingForm" enctype="multipart/form-data">
+                            <input type="hidden" asp-for="ClinicId" value="@clinic.Id" />
+
+                            <!-- Date Selection -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label asp-for="AppointmentDate" class="form-label">
+                                        <i class="fas fa-calendar text-primary"></i>
+                                        اختر التاريخ
+                                    </label>
+                                    <input asp-for="AppointmentDate"
+                                           type="date"
+                                           class="form-control"
+                                           id="appointmentDate"
+                                           min="@ViewBag.MinDate"
+                                           max="@ViewBag.MaxDate" />
+                                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock text-success"></i>
+                                        اختر الوقت
+                                    </label>
+                                    <select asp-for="TimeSlot" class="form-select" id="timeSlot" disabled>
+                                        <option value="">اختر التاريخ أولاً</option>
+                                    </select>
+                                    <span asp-validation-for="TimeSlot" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Description and Notes -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label asp-for="Description" class="form-label">
+                                        <i class="fas fa-file-medical text-info"></i>
+                                        وصف الحالة (اختياري)
+                                    </label>
+                                    <textarea asp-for="Description"
+                                              class="form-control"
+                                              rows="3"
+                                              placeholder="اكتب وصفاً مختصراً عن حالتك أو سبب الزيارة..."></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Notes" class="form-label">
+                                        <i class="fas fa-sticky-note text-warning"></i>
+                                        ملاحظات إضافية (اختياري)
+                                    </label>
+                                    <textarea asp-for="Notes"
+                                              class="form-control"
+                                              rows="3"
+                                              placeholder="أي معلومات إضافية تريد إبلاغ الطبيب بها..."></textarea>
+                                    <span asp-validation-for="Notes" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Insurance Section for Governmental Clinics -->
+                            @if (clinic.ClinicType == ClinicType.Governmental)
+                            {
+                                <div class="insurance-section mb-4">
+                                    <div class="card">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-shield-alt"></i>
+                                                معلومات التأمين الصحي (مطلوبة)
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <label asp-for="InsuranceNumber" class="form-label">
+                                                        <i class="fas fa-id-card text-primary"></i>
+                                                        رقم بطاقة التأمين *
+                                                    </label>
+                                                    <input asp-for="InsuranceNumber"
+                                                           type="text"
+                                                           class="form-control"
+                                                           placeholder="أدخل رقم بطاقة التأمين"
+                                                           required />
+                                                    <span asp-validation-for="InsuranceNumber" class="text-danger"></span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        <i class="fas fa-file-upload text-info"></i>
+                                                        رفع ملف التأمين
+                                                    </label>
+                                                    <input type="file"
+                                                           class="form-control"
+                                                           id="insuranceFile"
+                                                           accept=".pdf,.jpg,.jpeg,.png" />
+                                                    <small class="form-text text-muted">
+                                                        اختياري - يمكنك إحضار الأوراق معك
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Booking Summary -->
+                            <div class="booking-summary mb-4" id="bookingSummary" style="display: none;">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-clipboard-list"></i>
+                                            ملخص الموعد
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>الطبيب:</strong> <span id="summaryDoctor">@clinic.Doctor.FullName</span></p>
+                                                <p><strong>العيادة:</strong> <span id="summaryClinic">@clinic.Name</span></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>التاريخ:</strong> <span id="summaryDate"></span></p>
+                                                <p><strong>الوقت:</strong> <span id="summaryTime"></span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-success btn-lg w-100" id="submitBtn" disabled>
+                                        <i class="fas fa-check"></i>
+                                        تأكيد حجز الموعد
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <a href="@Url.Action(clinic.ClinicType == ClinicType.Private ? "PrivateClinics" : "GovernmentalClinics")"
+                                       class="btn btn-outline-secondary btn-lg w-100">
+                                        <i class="fas fa-arrow-left"></i>
+                                        العودة للعيادات
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                            <h4>لم يتم العثور على العيادة</h4>
+                            <p class="text-muted">يرجى العودة وتحديد عيادة صحيحة</p>
+                            <a href="@Url.Action("PrivateClinics")" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i>
+                                العودة للعيادات
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .clinic-info .card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .clinic-details i {
+        width: 20px;
+        text-align: center;
+        margin-right: 8px;
+    }
+
+    .insurance-section .card {
+        border: 2px solid #28a745;
+    }
+
+    .booking-summary {
+        animation: slideDown 0.3s ease;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .time-slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .time-slot-btn {
+        padding: 10px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s;
+    }
+
+        .time-slot-btn:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+
+        .time-slot-btn.selected {
+            border-color: #007bff;
+            background: #007bff;
+            color: white;
+        }
+
+        .time-slot-btn.disabled {
+            background: #f8f9fa;
+            color: #999;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const appointmentDate = document.getElementById('appointmentDate');
+        const timeSlot = document.getElementById('timeSlot');
+        const submitBtn = document.getElementById('submitBtn');
+        const bookingSummary = document.getElementById('bookingSummary');
+        const bookingForm = document.getElementById('bookingForm');
+        const clinicId = @clinic?.Id ?? 0;
+
+        // Date change handler
+        appointmentDate.addEventListener('change', function() {
+            const selectedDate = this.value;
+            if (selectedDate) {
+                loadTimeSlots(selectedDate);
+            } else {
+                timeSlot.innerHTML = '<option value="">اختر التاريخ أولاً</option>';
+                timeSlot.disabled = true;
+                updateSubmitButton();
+            }
+        });
+
+        // Time slot change handler
+        timeSlot.addEventListener('change', function() {
+            updateSubmitButton();
+            updateBookingSummary();
+        });
+
+        // Load available time slots
+        function loadTimeSlots(date) {
+            timeSlot.innerHTML = '<option value="">جاري التحميل...</option>';
+            timeSlot.disabled = true;
+
+            fetch(`/Clinic/GetAvailableTimeSlots?clinicId=${clinicId}&date=${encodeURIComponent(date)}`)
+                .then(response => response.json())
+                .then(data => {
+                    timeSlot.innerHTML = '<option value="">اختر الوقت</option>';
+
+                    if (data.success && data.timeSlots && data.timeSlots.length > 0) {
+                        data.timeSlots.forEach(slot => {
+                            const option = document.createElement('option');
+                            option.value = `${slot.time}-${slot.time}`;
+                            option.textContent = slot.display;
+                            timeSlot.appendChild(option);
+                        });
+                        timeSlot.disabled = false;
+                    } else {
+                        timeSlot.innerHTML = '<option value="">لا توجد مواعيد متاحة</option>';
+                        showNotification('لا توجد مواعيد متاحة في هذا التاريخ', 'warning');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading time slots:', error);
+                    timeSlot.innerHTML = '<option value="">خطأ في تحميل المواعيد</option>';
+                    showNotification('خطأ في تحميل المواعيد المتاحة', 'error');
+                });
+        }
+
+        // Update submit button state
+        function updateSubmitButton() {
+            const dateSelected = appointmentDate.value;
+            const timeSelected = timeSlot.value;
+            const isGovernmental = @(clinic?.ClinicType == ClinicType.Governmental ? "true" : "false");
+            const insuranceNumber = document.querySelector('input[name="InsuranceNumber"]');
+
+            let canSubmit = dateSelected && timeSelected;
+
+            if (isGovernmental && insuranceNumber) {
+                canSubmit = canSubmit && insuranceNumber.value.trim();
+            }
+
+            submitBtn.disabled = !canSubmit;
+            submitBtn.classList.toggle('btn-success', canSubmit);
+            submitBtn.classList.toggle('btn-secondary', !canSubmit);
+        }
+
+        // Update booking summary
+        function updateBookingSummary() {
+            const dateSelected = appointmentDate.value;
+            const timeSelected = timeSlot.value;
+
+            if (dateSelected && timeSelected) {
+                const formattedDate = new Date(dateSelected).toLocaleDateString('ar-EG');
+                document.getElementById('summaryDate').textContent = formattedDate;
+                document.getElementById('summaryTime').textContent = timeSlot.options[timeSlot.selectedIndex].text;
+                bookingSummary.style.display = 'block';
+            } else {
+                bookingSummary.style.display = 'none';
+            }
+        }
+
+        // Form submission with validation
+        bookingForm.addEventListener('submit', function(e) {
+            const isValid = validateForm();
+            if (!isValid) {
+                e.preventDefault();
+                return;
+            }
+
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> جاري الحجز...';
+            submitBtn.disabled = true;
+
+            // Disable form fields
+            const formElements = this.querySelectorAll('input, select, textarea, button');
+            formElements.forEach(element => element.disabled = true);
+        });
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            const errors = [];
+
+            if (!appointmentDate.value) {
+                errors.push('يرجى اختيار تاريخ الموعد');
+                isValid = false;
+            }
+
+            if (!timeSlot.value) {
+                errors.push('يرجى اختيار وقت الموعد');
+                isValid = false;
+            }
+
+            const isGovernmental = @(clinic?.ClinicType == ClinicType.Governmental ? "true" : "false");
+            if (isGovernmental) {
+                const insuranceNumber = document.querySelector('input[name="InsuranceNumber"]');
+                if (!insuranceNumber?.value?.trim()) {
+                    errors.push('رقم بطاقة التأمين مطلوب للعيادات الحكومية');
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                showNotification(errors.join('<br>'), 'error');
+            }
+
+            return isValid;
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type === 'warning' ? 'warning' : 'info'} alert-dismissible`;
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Insurance file validation
+        const insuranceFile = document.getElementById('insuranceFile');
+        if (insuranceFile) {
+            insuranceFile.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const maxSize = 5 * 1024 * 1024; // 5MB
+                    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+
+                    if (file.size > maxSize) {
+                        showNotification('حجم الملف يجب أن يكون أقل من 5 ميجابايت', 'warning');
+                        this.value = '';
+                        return;
+                    }
+
+                    if (!allowedTypes.includes(file.type)) {
+                        showNotification('نوع الملف غير مدعوم. يرجى اختيار PDF أو صورة', 'warning');
+                        this.value = '';
+                        return;
+                    }
+
+                    showNotification(`تم اختيار الملف: ${file.name}`, 'success');
+                }
+            });
+        }
+
+        // Auto-focus on first empty required field
+        const firstEmptyField = bookingForm.querySelector('input[required]:not([value]), select[required]:not([value])');
+        if (firstEmptyField) {
+            firstEmptyField.focus();
+        }
+
+        // Initialize form state
+        updateSubmitButton();
+
+        // Add insurance number validation for governmental clinics
+        const insuranceNumber = document.querySelector('input[name="InsuranceNumber"]');
+        if (insuranceNumber) {
+            insuranceNumber.addEventListener('input', function() {
+                updateSubmitButton();
+            });
+
+            insuranceNumber.addEventListener('blur', function() {
+                if (this.value && this.value.length < 10) {
+                    showNotification('رقم بطاقة التأمين يجب أن يكون على الأقل 10 أرقام', 'warning');
+                }
+            });
+        }
+    });
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} 

@@ -1,0 +1,408 @@
+@model Doctor
+@{
+    ViewBag.Title = "لوحة التحكم";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+    var clinics = ViewBag.Clinics as List<Clinic> ?? new List<Clinic>();
+    var todaysAppointments = ViewBag.TodaysAppointments as List<Appointment> ?? new List<Appointment>();
+    var upcomingAppointments = ViewBag.UpcomingAppointments as List<Appointment> ?? new List<Appointment>();
+    var recentReviews = ViewBag.RecentReviews as List<Review> ?? new List<Review>();
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Header -->
+        <div class="col-12 mb-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">مرحباً، د. @Model.FullName</h2>
+                            <p class="mb-0">
+                                <i class="fas fa-user-md"></i>
+                                @Model.Specialty
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex justify-content-end">
+                                <div class="me-3">
+                                    <h4 class="mb-0">@clinics.Count</h4>
+                                    <small>عيادة</small>
+                                </div>
+                                <div class="me-3">
+                                    <h4 class="mb-0">@todaysAppointments.Count</h4>
+                                    <small>موعد اليوم</small>
+                                </div>
+                                <div>
+                                    <h4 class="mb-0">@upcomingAppointments.Count</h4>
+                                    <small>موعد قادم</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                إجمالي العيادات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@clinics.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clinic-medical fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                متوسط التقييم
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(clinics.Any() ? clinics.Average(c => c.AverageRating).ToString("F1") : "0.0")
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-star fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                مواعيد اليوم
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@todaysAppointments.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                إجمالي التقييمات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@clinics.Sum(c => c.ReviewCount)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-comments fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Clinics Management -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">إدارة العيادات</h6>
+                    <a href="@Url.Action("ManageClinics")" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i>
+                        إضافة عيادة جديدة
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (clinics.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>اسم العيادة</th>
+                                        <th>النوع</th>
+                                        <th>المدينة</th>
+                                        <th>التقييم</th>
+                                        <th>المواعيد</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var clinic in clinics)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@clinic.Name</strong>
+                                                <br>
+                                                <small class="text-muted">@clinic.Address</small>
+                                            </td>
+                                            <td>
+                                                @if (clinic.ClinicType == ClinicType.Private)
+                                                {
+                                                    <span class="badge badge-primary">خاصة</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-success">حكومية</span>
+                                                }
+                                            </td>
+                                            <td>@clinic.City</td>
+                                            <td>
+                                                @if (clinic.ReviewCount > 0)
+                                                {
+                                                    <div class="rating-display">
+                                                        <span class="text-warning">@clinic.AverageRating.ToString("F1")</span>
+                                                        <i class="fas fa-star text-warning"></i>
+                                                        <small class="text-muted">(@clinic.ReviewCount)</small>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">لا توجد تقييمات</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-info">
+                                                    @clinic.Appointments.Count(a => a.Status != AppointmentStatus.Cancelled)
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="@Url.Action("EditClinic", new { id = clinic.Id })"
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("ClinicReviews", "Review", new { id = clinic.Id })"
+                                                       class="btn btn-sm btn-outline-info">
+                                                        <i class="fas fa-star"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("ClinicAppointments", new { id = clinic.Id })"
+                                                       class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-calendar"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-clinic-medical fa-3x text-muted mb-3"></i>
+                            <h5>لا توجد عيادات</h5>
+                            <p class="text-muted">ابدأ بإنشاء عيادتك الأولى</p>
+                            <a href="@Url.Action("ManageClinics")" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                إنشاء عيادة جديدة
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">الإجراءات السريعة</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Appointments")" class="btn btn-outline-primary">
+                            <i class="fas fa-calendar-alt"></i>
+                            إدارة المواعيد
+                        </a>
+                        <a href="@Url.Action("ManageClinics")" class="btn btn-outline-success">
+                            <i class="fas fa-clinic-medical"></i>
+                            إدارة العيادات
+                        </a>
+                        <a href="@Url.Action("Profile")" class="btn btn-outline-info">
+                            <i class="fas fa-user-edit"></i>
+                            تعديل الملف الشخصي
+                        </a>
+                        <a href="@Url.Action("Settings")" class="btn btn-outline-warning">
+                            <i class="fas fa-cog"></i>
+                            الإعدادات
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Reviews -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">آخر التقييمات</h6>
+                </div>
+                <div class="card-body">
+                    @if (recentReviews.Any())
+                    {
+                        @foreach (var review in recentReviews.Take(5))
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="flex-shrink-0">
+                                    <div class="rating-stars">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= review.Rating)
+                                            {
+                                                <i class="fas fa-star text-warning"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="far fa-star text-warning"></i>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="small">
+                                        <strong>@review.User.FullName</strong>
+                                        <div class="text-muted">@review.GetTimeAgo()</div>
+                                        <div class="text-truncate">@review.Comment</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <i class="fas fa-star fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">لا توجد تقييمات حديثة</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Appointments -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">مواعيد اليوم</h6>
+                </div>
+                <div class="card-body">
+                    @if (todaysAppointments.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>المريض</th>
+                                        <th>العيادة</th>
+                                        <th>الوقت</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in todaysAppointments.OrderBy(a => a.AppointmentDate))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@appointment.Patient.FullName</strong>
+                                                <br>
+                                                <small class="text-muted">@appointment.Patient.PhoneNumber</small>
+                                            </td>
+                                            <td>@appointment.Clinic.Name</td>
+                                            <td>@appointment.GetFormattedTime()</td>
+                                            <td>
+                                                <span class="badge" style="background-color: @appointment.GetStatusColor();">
+                                                    @appointment.GetStatusDisplayName()
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    @if (appointment.CanBeConfirmed())
+                                                    {
+                                                        <form asp-action="ConfirmAppointment" method="post" class="d-inline">
+                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-success">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    @if (appointment.Status == AppointmentStatus.Confirmed)
+                                                    {
+                                                        <form asp-action="CompleteAppointment" method="post" class="d-inline">
+                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                                <i class="fas fa-check-double"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-day fa-3x text-muted mb-3"></i>
+                            <h5>لا توجد مواعيد اليوم</h5>
+                            <p class="text-muted">يمكنك الاستمتاع بيوم هادئ!</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 0.25rem solid #4e73df !important;
+    }
+
+    .border-left-success {
+        border-left: 0.25rem solid #1cc88a !important;
+    }
+
+    .border-left-info {
+        border-left: 0.25rem solid #36b9cc !important;
+    }
+
+    .border-left-warning {
+        border-left: 0.25rem solid #f6c23e !important;
+    }
+
+    .rating-display {
+        font-size: 0.9rem;
+    }
+
+    .rating-stars {
+        font-size: 0.8rem;
+    }
+
+    .text-truncate {
+        max-width: 200px;
+    }
+</style> 

@@ -1,0 +1,130 @@
+﻿@model HealthCalculator
+@{
+    ViewData["Title"] = "حاسبة السعرات الحرارية و مؤشر BMI";
+}
+
+<style>
+   
+   .body{
+        background-image: linear-gradient(to bottom left, #3fbbc0, transparent);
+        background-size: contain; /* اجعل الصورة تتناسب مع الحجم دون تكبير */
+        background-repeat: no-repeat;
+        background-position: center;
+        background-attachment: fixed; /* لضمان ثبات الصورة عند التمرير */
+   }
+
+    form {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+        width: 100%;
+        max-width: 400px; /* Form will be responsive and not stretch too wide */
+        margin: 20px;
+        margin-top: 50px;
+        justify-content: center;
+    }
+
+    .form {
+   
+      
+    }
+
+    .card {
+        margin-left: 430px;
+        margin-top: 110px;
+        justify-content: center;
+        background-image: linear-gradient(to top right , #3fbbc0 , transparent);
+    }
+
+    /* Title styling */
+    .h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+        margin-top: 50px;
+    }
+
+    /* Label and input field styling */
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    input[type="number"], select {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #3fbbc0; /* Blue border on focus */
+        }
+
+    /* Button styling */
+    button {
+        width: 100%;
+        padding: 12px;
+        background-color: #3fbbc0; /* Blue background */
+        border: none;
+        border-radius: 5px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        button:hover {
+            background-color: #49d3d8; /* Darker blue when hovered */
+        }
+
+    /* Optional styling for the output section */
+    .result {
+        color: whitesmoke;
+        font-size:25px;
+        margin-top: 90px;
+        background-color: #3fbbc0;
+        padding: 15px;
+        border-radius: 5px 30px 5px 30px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+</style>
+
+
+<body class="body">
+    <div class="container">
+        <div class="form">
+            <form class="card"  asp-action="Calculate" method="post" dir="rtl">
+                <label>الوزن (كجم):</label>
+                <input type="number" step="0.5" name="Weight" required />
+                <label>الطول (سنتيمتر):</label>
+                <input type="number" step="1" name="Height" required />
+                <label>العمر:</label>
+                <input type="number" name="Age" required />
+                <label>الجنس:</label>
+                <select name="Gender">
+                    <option value="ذكر">ذكر</option>
+                    <option value="أنثى">أنثى</option>
+                </select>
+                <button type="submit">احسب</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="result" dir="rtl">
+        @if (Model != null && Model.BMI > 0)
+        {
+            <h3 dir="rtl" style="color:whitesmoke"><strong>نتائج الحساب : </strong></h3>
+            <p dir="rtl"> مؤشر كتلة الجسم (BMI) :@Model.BMI.ToString("F2") </p>
+            <p dir="rtl">مقدار السعرات الحرارية اللازمة للحفاظ على الوزن:  @Model.Calories.ToString("F0")</p>
+            <p dir="rtl">النصيحة:  @Model.Recommendation</p>
+        }
+    </div>
+</body>

@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "احجز موعد";
+}
+
+<div class="container mt-5" style="direction: rtl; text-align: right;">
+    <h2 class="text-center mb-4">احجز موعدك الآن</h2>
+    <form method="post" action="/Home/SubmitBooking">
+        <div class="mb-3">
+            <label for="name" class="form-label">الاسم</label>
+            <input type="text" class="form-control" id="name" name="Name" placeholder="ادخل اسمك" required />
+        </div>
+        <div class="mb-3">
+            <label for="doctor" class="form-label">الدكتور المعالج</label>
+            <input type="text" class="form-control" id="doctor" name="Doctor" placeholder="ادخل اسم الدكتور" required />
+        </div>
+        <div class="mb-3">
+            <label for="clinic" class="form-label">العيادة/المستشفى</label>
+            <input type="text" class="form-control" id="clinic" name="Clinic" placeholder="ادخل اسم العيادة أو المستشفى" required />
+        </div>
+        <div class="mb-3">
+            <label for="governorate" class="form-label">المحافظة التابع لها</label>
+            <select class="form-control" id="governorate" name="Governorate" required>
+                <option value="" disabled selected>اختر المحافظة</option>
+                <option value="القاهرة">القاهرة</option>
+                <option value="الجيزة">الجيزة</option>
+                <option value="الإسكندرية">الإسكندرية</option>
+                <option value="الدقهلية">الدقهلية</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="condition" class="form-label">الحالة الصحية</label>
+            <textarea class="form-control" id="condition" name="Condition" rows="3" placeholder="من فضلك إشرح حالتك الصحية" required></textarea>
+        </div>
+        <button type="submit" class="btn w-100" style="background-color: #3fbbc0; color: white;">إرسال</button>
+    </form>
+</div>

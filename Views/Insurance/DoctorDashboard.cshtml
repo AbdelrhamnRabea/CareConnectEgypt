@@ -1,0 +1,220 @@
+﻿@model List<CareConnectEgypt.Models.InsuranceRequest>
+@{
+    ViewData["Title"] = "طلبات التأمين";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<!-- Doctor Dashboard Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fas fa-shield-alt me-2"></i>طلبات التأمين المعلقة</h3>
+    <div class="badge bg-primary fs-6">
+        <i class="fas fa-clock me-1"></i>
+        @Model.Count طلب قيد المراجعة
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-clipboard-check" style="font-size: 4rem; color: #cbd5e0;"></i>
+        </div>
+        <h4 class="text-muted mb-3">لا توجد طلبات قيد المراجعة</h4>
+        <p class="text-muted mb-4">جميع الطلبات تم مراجعتها أو لا توجد طلبات جديدة</p>
+        <a href="/Doctor/Dashboard" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>العودة لللوحة الرئيسية
+        </a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var request in Model)
+        {
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-file-medical me-2"></i>
+                                طلب رقم #@request.Id
+                            </h5>
+                            <small class="badge bg-light text-dark">
+                                @request.RequestDate.ToString("yyyy/MM/dd")
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Patient Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-user me-2"></i>بيانات المريض
+                                </h6>
+                                <div class="small">
+                                    <div class="mb-1"><strong>الاسم:</strong> @request.UserName</div>
+                                    <div class="mb-1"><strong>الرقم القومي:</strong> @request.UserSSN</div>
+                                    <div class="mb-1"><strong>الموقع:</strong> @request.UserGovernate - @request.UserCity</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-phone me-2"></i>بيانات الاتصال
+                                </h6>
+                                <div class="small">
+                                    <div class="mb-1"><strong>البريد:</strong> @request.UserEmail</div>
+                                    <div class="mb-1"><strong>الهاتف:</strong> @request.UserPhone</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Information -->
+                        @if (!string.IsNullOrEmpty(request.MedicalHistory) || !string.IsNullOrEmpty(request.RequestedDiseases))
+                        {
+                            <div class="mb-3">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-heartbeat me-2"></i>المعلومات الطبية
+                                </h6>
+                                @if (!string.IsNullOrEmpty(request.MedicalHistory))
+                                {
+                                    <div class="small mb-2">
+                                        <strong>التاريخ المرضي:</strong>
+                                        <div class="text-muted">@request.MedicalHistory</div>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(request.RequestedDiseases))
+                                {
+                                    <div class="small">
+                                        <strong>الأمراض المزمنة:</strong> @request.RequestedDiseases
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <!-- Requested Medicines -->
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="fas fa-pills me-2"></i>الأدوية المطلوبة
+                            </h6>
+                            <div class="alert alert-info py-2">
+                                <small>@request.RequestedMedicines</small>
+                            </div>
+                        </div>
+
+                        <!-- Additional Notes -->
+                        @if (!string.IsNullOrEmpty(request.UserNotes))
+                        {
+                            <div class="mb-3">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-comment me-2"></i>ملاحظات إضافية
+                                </h6>
+                                <div class="small text-muted">@request.UserNotes</div>
+                            </div>
+                        }
+
+                        <!-- Response Form -->
+                        <div class="border-top pt-3">
+                            <h6 class="text-muted mb-3">
+                                <i class="fas fa-reply me-2"></i>الرد على الطلب
+                            </h6>
+                            <form action="/Insurance/RespondToRequest" method="post" class="response-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requestId" value="@request.Id">
+
+                                <div class="mb-3">
+                                    <label class="form-label small">نوع الرد</label>
+                                    <div class="btn-group w-100" role="group">
+                                        <input type="radio" class="btn-check" name="action" value="accept" id="accept@(request.Id)">
+                                        <label class="btn btn-outline-success btn-sm" for="accept@(request.Id)">
+                                            <i class="fas fa-check me-1"></i>قبول
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="action" value="reject" id="reject@(request.Id)">
+                                        <label class="btn btn-outline-danger btn-sm" for="reject@(request.Id)">
+                                            <i class="fas fa-times me-1"></i>رفض
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="action" value="modify" id="modify@(request.Id)">
+                                        <label class="btn btn-outline-warning btn-sm" for="modify@(request.Id)">
+                                            <i class="fas fa-edit me-1"></i>تعديل
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small">رسالة الرد</label>
+                                    <textarea name="responseMessage" class="form-control form-control-sm" rows="3"
+                                              placeholder="اكتب رسالة للمريض..." required></textarea>
+                                </div>
+
+                                <!-- Accept-specific fields -->
+                                <div class="accept-fields" style="display: none;">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label small">تاريخ الموعد</label>
+                                            <input type="date" name="appointmentDate" class="form-control form-control-sm"
+                                                   min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label small">الرسوم (جنيه)</label>
+                                            <input type="number" name="fees" class="form-control form-control-sm"
+                                                   placeholder="@ViewBag.CurrentDoctor?.ConsultationFees" min="0" step="0.01">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small">موقع العيادة</label>
+                                        <input type="text" name="clinicLocation" class="form-control form-control-sm"
+                                               placeholder="@ViewBag.CurrentDoctor?.ClinicAddress">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>إرسال الرد
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle response type change
+        document.querySelectorAll('input[name="action"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                const form = this.closest('form');
+                const acceptFields = form.querySelector('.accept-fields');
+
+                if (this.value === 'accept') {
+                    acceptFields.style.display = 'block';
+                    acceptFields.querySelectorAll('input').forEach(input => input.required = true);
+                } else {
+                    acceptFields.style.display = 'none';
+                    acceptFields.querySelectorAll('input').forEach(input => input.required = false);
+                }
+            });
+        });
+
+        // Form submission confirmation
+        document.querySelectorAll('.response-form').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                const action = form.querySelector('input[name="action"]:checked');
+                if (!action) {
+                    e.preventDefault();
+                    alert('يرجى اختيار نوع الرد');
+                    return;
+                }
+
+                const actionText = action.value === 'accept' ? 'قبول' :
+                                 action.value === 'reject' ? 'رفض' : 'تعديل';
+
+                if (!confirm(`هل أنت متأكد من ${actionText} هذا الطلب؟`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script> 

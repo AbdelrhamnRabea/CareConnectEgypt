@@ -1,0 +1,416 @@
+@model List<CareConnectEgypt.Models.HospitalAppointment>
+@{
+    ViewData["Title"] = "مواعيدي في المستشفيات";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var upcomingAppointments = ViewBag.UpcomingAppointments as List<CareConnectEgypt.Models.HospitalAppointment>;
+    var pastAppointments = ViewBag.PastAppointments as List<CareConnectEgypt.Models.HospitalAppointment>;
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-hospital text-info"></i>
+                        مواعيدي في المستشفيات
+                    </h2>
+                    <p class="text-muted mb-0">
+                        إجمالي @Model.Count() موعد • @upcomingAppointments.Count() موعد قادم • @pastAppointments.Count() موعد سابق
+                    </p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "Hospital")" class="btn btn-outline-primary">
+                        <i class="fas fa-plus"></i>
+                        حجز موعد جديد
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@upcomingAppointments.Count()</h4>
+                                    <p class="mb-0">مواعيد قادمة</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-calendar-plus fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@pastAppointments.Count(a => a.Status == CareConnectEgypt.Models.AppointmentStatus.Completed)</h4>
+                                    <p class="mb-0">مواعيد مكتملة</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@Model.Count(a => a.Status == CareConnectEgypt.Models.AppointmentStatus.Cancelled)</h4>
+                                    <p class="mb-0">مواعيد ملغاة</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-times-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs" id="appointmentTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+                        <i class="fas fa-calendar-alt"></i>
+                        المواعيد القادمة (@upcomingAppointments.Count())
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+                        <i class="fas fa-history"></i>
+                        المواعيد السابقة (@pastAppointments.Count())
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="appointmentTabsContent">
+                <!-- Upcoming Appointments -->
+                <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+                    <div class="py-4">
+                        @if (upcomingAppointments.Any())
+                        {
+                            <div class="row">
+                                @foreach (var appointment in upcomingAppointments)
+                                {
+                                    <div class="col-lg-6 mb-4">
+                                        <div class="card h-100 appointment-card upcoming-appointment">
+                                            <div class="card-header bg-primary text-white">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0">
+                                                        <i class="fas fa-hospital"></i>
+                                                        @appointment.Hospital?.Name
+                                                    </h6>
+                                                    <span class="badge bg-light text-primary">
+                                                        @appointment.GetTimeUntilAppointment()
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="appointment-info">
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-stethoscope text-primary"></i>
+                                                                <strong>التخصص:</strong> @appointment.Specialty
+                                                            </p>
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-calendar text-info"></i>
+                                                                <strong>التاريخ:</strong> @appointment.GetFormattedDate()
+                                                            </p>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-map-marker-alt text-danger"></i>
+                                                                <strong>العنوان:</strong> @appointment.Hospital?.GetFullAddress()
+                                                            </p>
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-info-circle text-warning"></i>
+                                                                <span class="badge bg-@appointment.GetStatusCssClass()">
+                                                                    @appointment.GetStatusDisplay()
+                                                                </span>
+                                                                @if (appointment.IsEmergency)
+                                                                {
+                                                                    <span class="badge bg-danger ms-1">طارئ</span>
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    @if (!string.IsNullOrEmpty(appointment.PatientNotes))
+                                                    {
+                                                        <div class="mt-3">
+                                                            <p class="mb-1"><strong>ملاحظاتك:</strong></p>
+                                                            <p class="text-muted small bg-light p-2 rounded">@appointment.PatientNotes</p>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="card-footer bg-transparent">
+                                                <div class="row">
+                                                    @if (appointment.CanBeCancelled())
+                                                    {
+                                                        <div class="col-6">
+                                                            <form asp-action="CancelAppointment" method="post" class="d-inline" 
+                                                                  onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الموعد؟')">
+                                                                <input type="hidden" name="id" value="@appointment.Id" />
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                                    <i class="fas fa-times"></i>
+                                                                    إلغاء الموعد
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            @if (!string.IsNullOrEmpty(appointment.Hospital?.GoogleMapsUrl))
+                                                            {
+                                                                <a href="@appointment.Hospital.GoogleMapsUrl" target="_blank" class="btn btn-outline-info btn-sm w-100">
+                                                                    <i class="fas fa-map"></i>
+                                                                    الموقع
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                                    <i class="fas fa-map"></i>
+                                                                    الموقع
+                                                                </button>
+                                                            }
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="col-12">
+                                                            @if (!string.IsNullOrEmpty(appointment.Hospital?.GoogleMapsUrl))
+                                                            {
+                                                                <a href="@appointment.Hospital.GoogleMapsUrl" target="_blank" class="btn btn-outline-info btn-sm w-100">
+                                                                    <i class="fas fa-map"></i>
+                                                                    عرض موقع المستشفى
+                                                                </a>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                <h4>لا توجد مواعيد قادمة</h4>
+                                <p class="text-muted">احجز موعدك الأول في إحدى المستشفيات</p>
+                                <a href="@Url.Action("Index", "Hospital")" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i>
+                                    حجز موعد جديد
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Past Appointments -->
+                <div class="tab-pane fade" id="past" role="tabpanel">
+                    <div class="py-4">
+                        @if (pastAppointments.Any())
+                        {
+                            <div class="row">
+                                @foreach (var appointment in pastAppointments)
+                                {
+                                    <div class="col-lg-6 mb-4">
+                                        <div class="card h-100 appointment-card past-appointment">
+                                            <div class="card-header bg-secondary text-white">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0">
+                                                        <i class="fas fa-hospital"></i>
+                                                        @appointment.Hospital?.Name
+                                                    </h6>
+                                                    <span class="badge bg-@appointment.GetStatusCssClass()">
+                                                        @appointment.GetStatusDisplay()
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="appointment-info">
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-stethoscope text-primary"></i>
+                                                                <strong>التخصص:</strong> @appointment.Specialty
+                                                            </p>
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-calendar text-info"></i>
+                                                                <strong>التاريخ:</strong> @appointment.GetFormattedDate()
+                                                            </p>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <p class="mb-2">
+                                                                <i class="fas fa-map-marker-alt text-danger"></i>
+                                                                <strong>العنوان:</strong> @appointment.Hospital?.GetFullAddress()
+                                                            </p>
+                                                            @if (appointment.IsEmergency)
+                                                            {
+                                                                <p class="mb-2">
+                                                                    <span class="badge bg-danger">كان موعد طارئ</span>
+                                                                </p>
+                                                            }
+                                                        </div>
+                                                    </div>
+
+                                                    @if (!string.IsNullOrEmpty(appointment.PatientNotes))
+                                                    {
+                                                        <div class="mt-3">
+                                                            <p class="mb-1"><strong>ملاحظاتك:</strong></p>
+                                                            <p class="text-muted small bg-light p-2 rounded">@appointment.PatientNotes</p>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="card-footer bg-transparent">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <a href="@Url.Action("BookAppointment", new { id = appointment.HospitalId })" class="btn btn-outline-primary btn-sm w-100">
+                                                            <i class="fas fa-redo"></i>
+                                                            حجز موعد آخر
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        @if (!string.IsNullOrEmpty(appointment.Hospital?.GoogleMapsUrl))
+                                                        {
+                                                            <a href="@appointment.Hospital.GoogleMapsUrl" target="_blank" class="btn btn-outline-info btn-sm w-100">
+                                                                <i class="fas fa-map"></i>
+                                                                الموقع
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                                <i class="fas fa-map"></i>
+                                                                الموقع
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                                <h4>لا توجد مواعيد سابقة</h4>
+                                <p class="text-muted">ستظهر هنا مواعيدك السابقة في المستشفيات</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .appointment-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .appointment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .upcoming-appointment {
+        border-left: 4px solid #007bff;
+    }
+
+    .past-appointment {
+        border-left: 4px solid #6c757d;
+    }
+
+    .appointment-info {
+        font-size: 0.9rem;
+    }
+
+    .appointment-info i {
+        width: 20px;
+        text-align: center;
+        margin-left: 0.5rem;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    .nav-tabs {
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #007bff;
+        border-bottom: 3px solid #007bff;
+        background: none;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: #007bff;
+        border-color: transparent;
+    }
+
+    .btn {
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .badge {
+        font-size: 0.75rem;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-refresh upcoming appointments every 30 seconds
+        setInterval(function() {
+            // Update time until appointment
+            document.querySelectorAll('.upcoming-appointment').forEach(function(card) {
+                // You can add logic here to update countdown timers
+            });
+        }, 30000);
+
+        // Confirmation dialogs for cancellation
+        document.querySelectorAll('form[onsubmit]').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                if (!confirm('هل أنت متأكد من إلغاء هذا الموعد؟')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script> 

@@ -1,0 +1,196 @@
+﻿@{
+    ViewData["Title"] = "الدردشة الطبية";
+}
+<style>
+    body {
+        text-align: right;
+        background-color: #f4f7f6; /* تغيير خلفية الصفحة */
+        font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    form input, form select, form button {
+        margin-bottom: 15px;
+        width: 100%;
+        font-size: 16px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    button, .btn {
+        background-color: #3fbbc0;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+        transition: background-color 0.3s ease;
+    }
+
+        button:hover, .btn:hover {
+            background-color: #319c8e;
+        }
+
+    input.form-control, select.form-control {
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+
+    .alert-success {
+        background-color: #3fbbc0;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    label.form-label {
+        font-size: 16px;
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+
+    #chat-box {
+        height: 350px;
+        overflow-y: scroll;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        font-size: 16px; /* حجم عام للنص داخل الشات */
+        line-height: 1.6; /* مسافة بين السطور */
+        background-color: #f9f9f9;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+    }
+
+        #chat-box p {
+            font-size: 16px; /* تكبير حجم الكلام داخل الرسائل */
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+    /* تصميم جديد للرسائل */
+    .user-message {
+        background-color: #e0f7fa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+        text-align: right;
+    }
+
+    .bot-message {
+        background-color: #b2dfdb;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+        text-align: left;
+    }
+
+    /* إضافة تأثيرات لل input */
+    .input-group input {
+        transition: all 0.3s ease;
+    }
+
+        .input-group input:focus {
+            border-color: #3fbbc0;
+            box-shadow: 0 0 10px rgba(63, 187, 192, 0.5);
+        }
+
+</style>
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4" style="font-family: 'Arial', sans-serif; color: white;">
+        الدردشة الطبية الذكية
+    </h2>
+    <div class="card p-4">
+        <div id="chat-box">
+            <p class="bot-message"><strong></strong> أهلاً بك! أنا مساعدك الطبي الافتراضي. اسألني عن الأعراض، الأدوية، أو أي استفسار طبي يخطر في بالك.</p>
+        </div>
+
+        <div class="input-group mt-3">
+            <input type="text" id="user-input" class="form-control" placeholder="اكتب سؤالك هنا...">
+            <button class="btn" onclick="sendMessage()">إرسال</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // إضافة حدث للاستماع للضغط على مفتاح "Enter"
+    document.getElementById("user-input").addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); // منع أي سلوك افتراضي (مثل إضافة سطر جديد)
+            sendMessage(); // استدعاء الدالة لإرسال الرسالة
+        }
+    });
+
+    var lastBotQuestion = null;
+    function sendMessage() {
+        var input = document.getElementById("user-input");
+        var message = input.value.trim();
+        if (message !== "") {
+            var chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML += "<p class='user-message'><strong>أنت:</strong> " + message + "</p>";
+            var reply = "عذرًا، أعد سؤالك!";
+            var msg = message.toLowerCase();
+
+            // منطق الرد بناءً على آخر سؤال
+            if (lastBotQuestion === "مغص-اعراض") {
+                if (msg.includes("قيء") || msg.includes("اسهال") || msg.includes("حرارة") || msg.includes("نعم")) {
+                    reply = "بما أن لديك مغص مع هذه الأعراض، ننصحك بمراجعة الطبيب فورًا للفحص والتشخيص الدقيق.";
+                    lastBotQuestion = null;
+                } else if (msg.includes("لا")) {
+                    reply = "استمر في الراحة وتناول السوائل، وإذا ظهرت أعراض جديدة راجع الطبيب.";
+                    lastBotQuestion = null;
+                }
+            }
+            else if (lastBotQuestion === "صداع-اعراض") {
+                if (msg.includes("حرارة") || msg.includes("قيء") || msg.includes("نعم")) {
+                    reply = "وجود صداع مع حرارة أو قيء قد يشير لعدوى أو مشكلة أكبر. راجع الطبيب فورًا.";
+                    lastBotQuestion = null;
+                } else if (msg.includes("لا")) {
+                    reply = "غالبًا الصداع بسيط. استمر في الراحة وشرب الماء.";
+                    lastBotQuestion = null;
+                }
+            }
+            // ردود ختامية إذا قال المستخدم شكرا أو تمام أو اوكي أو اوك أو ماشي
+            if (reply === "عذرًا، أعد سؤالك!") {
+                if (msg.includes("شكرا") || msg.includes("شكرًا") || msg.includes("تمام") || msg.includes("اوكي") || msg.includes("أوكي") || msg.includes("اوك") || msg.includes("أوك") || msg.includes("ماشي") || msg.includes("thx") || msg.includes("thanks") || msg.includes("ok")) {
+                    reply = "على الرحب والسعة! إذا احتجت أي مساعدة أخرى أنا هنا في أي وقت.";
+                }
+            }
+            // منطق الردود الطبية الأساسية
+            if (reply === "عذرًا، أعد سؤالك!") {
+                if (msg.includes("اهلا") || msg.includes("السلام")) reply = "أهلاً بك! اسألني عن أي عرض أو مرض تشعر به وسأقترح عليك نصائح طبية.";
+                else if (msg.includes("صداع")) { reply = "الصداع له أسباب كثيرة. حاول شرب الماء والراحة. <br><b>سؤال:</b> هل الصداع مصحوب بارتفاع حرارة أو قيء؟<br><b>أدوية شائعة:</b> باراسيتامول (بانادول)، إيبوبروفين. <span style='color:red;'>لا تستخدم أي دواء إلا بعد استشارة الطبيب إذا كان الصداع شديد أو متكرر.</span>"; lastBotQuestion = "صداع-اعراض"; }
+                else if (msg.includes("مغص") || msg.includes("ألم بطن") || msg.includes("وجع بطن")) { reply = "المغص له أسباب عديدة. <br><b>نصيحة:</b> جرب الراحة وتناول سوائل دافئة.<br><b>سؤال:</b> هل هناك قيء أو إسهال أو حرارة؟<br><b>أدوية شائعة:</b> سبازموبيرالجين، ديسفلاتيل. <span style='color:red;'>استشر الطبيب إذا كان الألم شديد أو مستمر.</span>"; lastBotQuestion = "مغص-اعراض"; }
+                else if (msg.includes("سخونية") || msg.includes("حرارة")) reply = "السخونة قد تكون بسبب عدوى أو برد. <br><b>نصيحة:</b> راقب الحرارة واشرب سوائل كثيرة.<br><b>أدوية شائعة:</b> باراسيتامول (خافض حرارة). <span style='color:red;'>استشر الطبيب إذا استمرت الحرارة أو زادت عن 38.5°.</span>";
+                else if (msg.includes("سعال") || msg.includes("كحة")) reply = "السعال قد يكون بسبب برد أو حساسية. <br><b>نصيحة:</b> تناول سوائل دافئة وابتعد عن التدخين.<br><b>أدوية شائعة:</b> شراب برونشيكم، توسيفان. <span style='color:red;'>لا تستخدم أي دواء بدون استشارة الطبيب إذا كان السعال شديد أو صاحبه ضيق تنفس.</span>";
+                else if (msg.includes("إسهال")) reply = "الإسهال قد يكون بسبب عدوى أو أكل ملوث. <br><b>نصيحة:</b> اشرب سوائل كثيرة لتعويض الفاقد.<br><b>أدوية شائعة:</b> إيموديوم، محلول معالجة الجفاف. <span style='color:red;'>لا تستخدم أدوية بدون استشارة الطبيب إذا صاحبه دم أو حرارة.</span>";
+                else if (msg.includes("برد") || msg.includes("انفلونزا")) reply = "أعراض البرد: رشح، عطس، كحة. <br><b>نصيحة:</b> الراحة وشرب السوائل مهم.<br><b>أدوية شائعة:</b> كونجستال، فلورست. <span style='color:red;'>استشر الطبيب إذا ظهرت أعراض شديدة أو صعوبة تنفس.</span>";
+                else if (msg.includes("ضغط") || msg.includes("ضغط الدم")) reply = "ارتفاع ضغط الدم يحتاج متابعة منتظمة. <br><b>نصيحة:</b> قلل الملح وراقب الضغط.<br><b>أدوية شائعة:</b> أملوديبين، إنالابريل. <span style='color:red;'>لا تغير أو تبدأ أي دواء إلا باستشارة الطبيب.</span>";
+                else if (msg.includes("سكر") || msg.includes("سكري")) reply = "مرض السكري يحتاج متابعة السكر بانتظام. <br><b>نصيحة:</b> التزم بالأدوية وتجنب الحلويات.<br><b>أدوية شائعة:</b> جلوكوفاج، إنسولين. <span style='color:red;'>لا تغير جرعة الدواء إلا باستشارة الطبيب.</span>";
+                else if (msg.includes("ألم ظهر") || msg.includes("وجع ظهر")) reply = "ألم الظهر شائع. <br><b>نصيحة:</b> حاول الراحة وتجنب حمل أشياء ثقيلة.<br><b>أدوية شائعة:</b> مسكنات مثل باراسيتامول أو ديكلوفيناك. <span style='color:red;'>استشر الطبيب إذا صاحبه تنميل أو ضعف.</span>";
+                else if (msg.includes("دوخة") || msg.includes("دوار")) reply = "الدوخة لها أسباب كثيرة. <br><b>سؤال:</b> هل تعاني من انخفاض ضغط أو أنيميا؟<br><b>نصيحة:</b> تناول وجبة خفيفة واجلس في مكان جيد التهوية.<br><b>أدوية شائعة:</b> بيتاسيرك. <span style='color:red;'>استشر الطبيب إذا تكررت الدوخة أو صاحبتها أعراض أخرى.</span>";
+                else if (msg.includes("طفح") || msg.includes("حساسية")) reply = "الطفح الجلدي أو الحساسية قد يكون بسبب أكل أو دواء. <br><b>نصيحة:</b> تجنب المسبب إذا عرفته.<br><b>أدوية شائعة:</b> لورين، زيرتك (مضادات هيستامين). <span style='color:red;'>استشر الطبيب إذا كان الطفح شديد أو صاحبه ضيق تنفس.</span>";
+                else if (msg.includes("ألم صدر") || msg.includes("وجع صدر")) reply = "ألم الصدر يجب عدم إهماله. <br><b>سؤال:</b> هل الألم مع ضيق تنفس أو عرق أو غثيان؟<br><b>نصيحة:</b> إذا كان كذلك، اتجه للطوارئ فورًا.";
+                else if (msg.includes("حموضة")) reply = "الحموضة شائعة. <br><b>نصيحة:</b> تجنب الأكل الدسم وقلل القهوة.<br><b>أدوية شائعة:</b> جافيسكون، رانيتيدين. <span style='color:red;'>استشر الطبيب إذا استمرت الأعراض أو صاحبتها صعوبة بلع.</span>";
+                else if (msg.includes("إمساك")) reply = "الإمساك يعالج بالإكثار من الألياف وشرب الماء. <br><b>أدوية شائعة:</b> لاكتيلوز، دوفلاك. <span style='color:red;'>استشر الطبيب إذا استمر أو صاحبه ألم شديد.</span>";
+                else if (msg.includes("حامل") || msg.includes("حمل")) reply = "مبروك الحمل! <br><b>نصيحة:</b> اهتمي بالتغذية الجيدة والمتابعة الدورية.<br><b>أدوية شائعة:</b> فيتامينات الحمل (حمض الفوليك، حديد). <span style='color:red;'>لا تتناولي أي دواء بدون استشارة الطبيب.</span>";
+                else if (msg.includes("أطفال") || msg.includes("طفل")) reply = "صحة الأطفال مهمة. <br><b>نصيحة:</b> التطعيمات والتغذية السليمة ضرورية.<br><b>سؤال:</b> ما عمر الطفل وما هي الأعراض؟";
+                else if (msg.includes("أسنان")) reply = "مشاكل الأسنان شائعة. <br><b>نصيحة:</b> نظافة الفم مهمة.<br><b>أدوية شائعة:</b> مسكنات بسيطة مثل باراسيتامول. <span style='color:red;'>راجع طبيب الأسنان إذا كان هناك ألم أو تورم.</span>";
+                else if (msg.includes("عين")) reply = "مشاكل العين تحتاج عناية. <br><b>نصيحة:</b> إذا كان هناك ألم أو ضعف رؤية مفاجئ، راجع طبيب العيون فورًا.";
+                else if (msg.includes("ضغط نفسي") || msg.includes("توتر") || msg.includes("قلق")) reply = "الصحة النفسية مهمة. <br><b>نصيحة:</b> حاول الاسترخاء وتحدث مع من تثق به.<br><b>أدوية شائعة:</b> لا تستخدم أدوية نفسية بدون استشارة مختص نفسي.";
+            }
+            chatBox.innerHTML += "<p class='bot-message'><strong>البوت:</strong> " + reply + "</p>";
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+</script>

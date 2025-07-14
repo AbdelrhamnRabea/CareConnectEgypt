@@ -1,0 +1,1111 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل المريض</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+
+        .content-rtl {
+            direction: rtl; /* اتجاه النصوص من اليمين إلى اليسار */
+            text-align: right; /* محاذاة النصوص لليمين */
+        }
+
+        .card-container {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .data-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .confirm-btn {
+            background: #3fbbc0;
+            color: white;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+        }
+    </style>
+
+
+
+
+
+
+    <script>
+        // قائمة المحافظات والمدن في مصر
+        const governorates = {
+            "القاهرة": ["مدينة نصر", "المعادي", "حلوان", "شبرا", "الزيتون"],
+                                        "الإسكندرية": ["سيدي جابر", "العصافرة", "محرم بك", "المنتزه", "اللبان"],
+                                        "بورسعيد": ["الزهور", "المناخ", "الضواحي"],
+                                        "السويس": ["السويس", "عتاقة", "الجناين"],
+                                        "دمياط": ["دمياط", "رأس البر", "كفر سعد"],
+                                        "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "السنبلاوين"],
+                                        "الشرقية": ["الزقازيق", "بلبيس", "العاشر من رمضان", "أبو حماد"],
+                                        "القليوبية": ["بنها", "شبرا الخيمة", "طوخ", "قليوب"],
+                                        "كفر الشيخ": ["كفر الشيخ", "دسوق", "بلطيم", "سيدي سالم"],
+                                        "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى"],
+                                        "المنوفية": ["شبين الكوم", "منوف", "السادات", "أشمون","قويسنا"],
+                                        "البحيرة": ["دمنهور", "كفر الدوار", "إيتاي البارود", "رشيد"],
+                                        "الإسماعيلية": ["الإسماعيلية", "فايد", "القنطرة شرق", "القنطرة غرب"],
+                                        "الجيزة": ["الهرم", "فيصل", "6 أكتوبر", "العجوزة", "إمبابة"],
+                                        "بني سويف": ["بني سويف", "الواسطى", "إهناسيا", "ناصر"],
+                                        "الفيوم": ["الفيوم", "سنورس", "إطسا", "طامية"],
+                                        "المنيا": ["المنيا", "مطاي", "ملوي", "بني مزار"],
+                                        "أسيوط": ["أسيوط", "ديروط", "البداري", "منفلوط"],
+                                        "سوهاج": ["سوهاج", "طهطا", "جرجا", "أخميم"],
+                                        "قنا": ["قنا", "نجع حمادي", "دشنا", "أبوتشت"],
+                                        "أسوان": ["أسوان", "إدفو", "دراو", "كوم أمبو"],
+                                        "الأقصر": ["الأقصر", "القرنة", "أرمنت", "البياضية"],
+                                        "البحر الأحمر": ["الغردقة", "رأس غارب", "سفاجا", "القصير"],
+                                        "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس"],
+                                        "مطروح": ["مرسى مطروح", "الحمام", "الضبعة", "سيوة"],
+                                        "شمال سيناء": ["العريش", "رفح", "الشيخ زويد", "بئر العبد"],
+                                        "جنوب سيناء": ["شرم الشيخ", "طور سيناء", "نويبع", "دهب"],
+                                        "خارج الجمهورية": ["غير محدد"]
+        };
+
+        // تحديث قائمة المدن بناءً على المحافظة المختارة
+        function updateCities() {
+            const governorateSelect = document.getElementById("governorate");
+            const citySelect = document.getElementById("city");
+            const selectedGovernorate = governorateSelect.value;
+
+            // تفريغ القائمة القديمة
+            citySelect.innerHTML = "<option value=''>اختر المدينة</option>";
+
+            // إضافة المدن الجديدة
+            if (governorates[selectedGovernorate]) {
+                governorates[selectedGovernorate].forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        // Toggle insurance fields display
+        function toggleInsuranceFields(hasInsurance) {
+            const insuranceFields = document.getElementById('insuranceFields');
+            if (hasInsurance) {
+                insuranceFields.style.display = 'block';
+                // Make insurance fields required
+                document.getElementById('InsuranceType').setAttribute('required', 'required');
+                document.getElementById('InsurancePolicyNumber').setAttribute('required', 'required');
+            } else {
+                insuranceFields.style.display = 'none';
+                // Remove required attribute
+                document.getElementById('InsuranceType').removeAttribute('required');
+                document.getElementById('InsurancePolicyNumber').removeAttribute('required');
+                // Clear values
+                document.getElementById('InsuranceType').value = '';
+                document.getElementById('InsuranceCompany').value = '';
+                document.getElementById('InsurancePolicyNumber').value = '';
+            }
+        }
+    </script>
+</head>
+
+
+
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="color:#3fbbc0;">تسجيل المستخدم</h2>
+        <!-- محتوى الصفحة داخل div يحتوي على class content-rtl -->
+        <div class="content-rtl">
+        <form action="/User/Register" method="post" class="bg-white p-4 rounded shadow-sm" id="patientForm">             <input type="hidden" name="medicinesList" id="medicinesList" value="">
+        <input type="hidden" name="diseasesList" id="diseasesList" value="">
+                <!-- الاسم الأول -->
+                <div class="mb-3">
+                    <label for="FirstName" class="form-label">الاسم الأول</label>
+                    <input type="text" id="FirstName" name="FirstName" class="form-control"
+                           value="Ahmed" required>
+                    <span class="text-danger">@Html.ValidationMessage("FirstName")</span>
+                </div>
+
+                <!-- الاسم الأخير -->
+                <div class="mb-3">
+                    <label for="LastName" class="form-label">الاسم الأخير</label>
+                    <input type="text" id="LastName" name="LastName" class="form-control"
+                           value="Shalaby" required>
+                    <span class="text-danger">@Html.ValidationMessage("LastName")</span>
+                </div>
+
+                <!-- العمر -->
+                <div class="mb-3">
+                    <label for="Age" class="form-label">العمر</label>
+                    <input type="number" id="Age" name="Age" class="form-control" min="0" max="110"
+                           value="23" required>
+                    <span class="text-danger">@Html.ValidationMessage("Age")</span>
+                </div>
+
+                <!-- الجنس -->
+                <div class="mb-3">
+                    <label class="form-label">الجنس</label>
+                    <div>
+                        <input type="radio" id="Male" name="Gender" value="Male"
+                        @(ViewBag.Gender == null || ViewBag.Gender == "Male" ? "checked" : "") required>
+                        <label for="Male">ذكر</label>
+
+                        <input type="radio" id="Female" name="Gender" value="Female"
+                        @(ViewBag.Gender == "Female" ? "checked" : "") required>
+                        <label for="Female">أنثى</label>
+                    </div>
+                    <span class="text-danger">@Html.ValidationMessage("Gender")</span>
+                </div>
+
+                <!-- فصيلة الدم -->
+                <div class="mb-3">
+                    <label for="BloodType" class="form-label">فصيلة الدم</label>
+                    <select id="BloodType" name="BloodType" class="form-select" required>
+                        <option value="">اختر فصيلة الدم</option>
+                        <option value="Aplus">A+</option>
+                        <option value="Aminus">A-</option>
+                        <option value="Bplus">B+</option>
+                        <option value="Bminus">B-</option>
+                        <option value="Oplus">O+</option>
+                        <option value="Ominus" selected>O-</option>
+                        <option value="ABplus">AB+</option>
+                        <option value="ABminus">AB-</option>
+                    </select>
+                    <span class="text-danger">@Html.ValidationMessage("BloodType")</span>
+                </div>
+
+
+                <!-- الطول والوزن-->
+                <div class="mb-3">
+                    <style>
+                        .height-weight-container {
+                            display: flex;
+                            gap: 20px;
+                            justify-content: center;
+                            flex-wrap: wrap;
+                        }
+
+                        .slider-card {
+                            background: white;
+                            padding: 20px;
+                            border-radius: 10px;
+                            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                            width: 300px;
+                        }
+
+                        .slider-container {
+                            margin-bottom: 20px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                        }
+
+                            .slider-container label {
+                                font-weight: bold;
+                            }
+
+                        .value-input {
+                            width: 80px;
+                            padding: 5px;
+                            border: 1px solid #ccc;
+                            border-radius: 5px;
+                            text-align: center;
+                            font-size: 18px;
+                            font-weight: bold;
+                        }
+
+                        .slider {
+                            width: 100%;
+                            margin-top: 10px;
+                            -webkit-appearance: none;
+                            height: 8px;
+                            background: #ddd;
+                            border-radius: 5px;
+                            outline: none;
+                            opacity: 0.9;
+                            transition: opacity 0.2s;
+                        }
+
+                            .slider:hover {
+                                opacity: 1;
+                            }
+
+                            .slider::-webkit-slider-thumb {
+                                -webkit-appearance: none;
+                                appearance: none;
+                                width: 20px;
+                                height: 20px;
+                                background: blue;
+                                border-radius: 50%;
+                                cursor: pointer;
+                            }
+                    </style>
+
+                    <div class="height-weight-container">
+                        <!-- Height Card -->
+                        <div class="slider-card">
+                            <div class="slider-container">
+                                <label for="Height">ما هو طولك؟ سم</label>
+                                <input type="number" id="heightInput" class="value-input" min="100" max="220" value="180"
+                                       onchange="syncHeightFromInput()" oninput="syncHeightFromInput()">
+                            </div>
+                            <input type="range" id="Height" name="Height" class="slider" min="100" max="220" value="180"
+                                   oninput="syncHeightFromSlider()">
+                        </div>
+
+                        <!-- Weight Card -->
+                        <div class="slider-card">
+                            <div class="slider-container">
+                                <label for="Weight">ما هو وزنك؟ كغ</label>
+                                <input type="number" id="weightInput" class="value-input" min="40" max="150" value="87"
+                                       onchange="syncWeightFromInput()" oninput="syncWeightFromInput()">
+                            </div>
+                            <input type="range" id="Weight" name="Weight" class="slider" min="40" max="150" value="87"
+                                   oninput="syncWeightFromSlider()">
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    // Height synchronization functions
+                    function syncHeightFromSlider() {
+                        const sliderValue = document.getElementById('Height').value;
+                        document.getElementById('heightInput').value = sliderValue;
+                    }
+
+                    function syncHeightFromInput() {
+                        let inputValue = document.getElementById('heightInput').value;
+
+                        // Validate and constrain the input value
+                        if (inputValue < 100) inputValue = 100;
+                        if (inputValue > 220) inputValue = 220;
+
+                        // Update both the slider and the input (in case it was corrected)
+                        document.getElementById('Height').value = inputValue;
+                        document.getElementById('heightInput').value = inputValue;
+                    }
+
+                    // Weight synchronization functions
+                    function syncWeightFromSlider() {
+                        const sliderValue = document.getElementById('Weight').value;
+                        document.getElementById('weightInput').value = sliderValue;
+                    }
+
+                    function syncWeightFromInput() {
+                        let inputValue = document.getElementById('weightInput').value;
+
+                        // Validate and constrain the input value
+                        if (inputValue < 40) inputValue = 40;
+                        if (inputValue > 150) inputValue = 150;
+
+                        // Update both the slider and the input (in case it was corrected)
+                        document.getElementById('Weight').value = inputValue;
+                        document.getElementById('weightInput').value = inputValue;
+                    }
+                </script>
+
+                <!-- التدخين-->
+                <div class="mb-3">
+                    <style>
+
+                        .btn {
+                            padding: 15px 30px;
+                            margin: 2px;
+                            font-size: 16px;
+                            border: 2px solid #ccc;
+                            border-radius: 5px;
+                            cursor: pointer;
+                            transition: background 0.3s, color 0.3s;
+                            background: white;
+                            color: black;
+                        }
+
+                            .btn:hover {
+                                background: #3fbbc0;
+                                color: white;
+                                border-color: #3fbbc0;
+                            }
+
+                            .btn.selected {
+                                background: #3fbbc0;
+                                color: white;
+                                border-color: #00796b;
+                            }
+                    </style>
+                    <div class="container" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <span class="question" style="font-size: 18px; white-space: nowrap;">هل المريض مدخن؟</span>
+                        <span class="buttons" style="display: flex; gap: 30px;">
+                            <button class="btn" id="no" onclick="selectOption(event, 'no')">لا</button>
+                            <button class="btn" id="yes" onclick="selectOption(event, 'yes')">نعم</button>
+                        </span>
+                        <input type="hidden" name="IsSmoking" id="smokingValue" value="">
+                    </div>
+                    <script>
+                        function selectOption(event, option) {
+                            event.preventDefault();
+                            document.getElementById('no').classList.remove('selected');
+                            document.getElementById('yes').classList.remove('selected');
+                            document.getElementById(option).classList.add('selected');
+                            // Convert to boolean for the model
+                            document.getElementById('smokingValue').value = option === 'yes' ? 'true' : 'false';
+                        }
+                    </script>
+                </div>
+
+                <!-- هل تتناول اي ادوية؟-->
+                <!-- Medicine Section -->
+                <div class="mb-3">
+                    <style>
+                        /* Keeping all your original styles */
+                        .med-list, .disease-list {
+                            border: 2px solid #3fbbc0;
+                            padding: 10px;
+                            border-radius: 5px;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 10px;
+                            margin-top: 10px;
+                        }
+
+                            .med-list span, .disease-list span {
+                                color: #3fbbc0;
+                                font-size: 16px;
+                            }
+
+                        .checkbox {
+                            width: 20px;
+                            height: 20px;
+                            accent-color: #3fbbc0;
+                        }
+
+                        .remove-btn {
+                            background: red;
+                            color: white;
+                            border: none;
+                            border-radius: 50%;
+                            width: 25px;
+                            height: 25px;
+                            font-size: 16px;
+                            cursor: pointer;
+                            margin-right: 5px;
+                        }
+
+                        .add-med, .add-disease {
+                            display: flex;
+                            align-items: center;
+                            cursor: pointer;
+                            color: #3fbbc0;
+                            font-weight: bold;
+                            font-size: 16px;
+                        }
+
+                            .add-med button, .add-disease button {
+                                background: #3fbbc0;
+                                border: none;
+                                color: white;
+                                border-radius: 50%;
+                                width: 25px;
+                                height: 25px;
+                                font-size: 20px;
+                                cursor: pointer;
+                                margin-left: 5px;
+                            }
+
+                        .card {
+                            display: none;
+                            background: white;
+                            padding: 15px;
+                            border-radius: 10px;
+                            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                            margin-top: 15px;
+                        }
+
+                            .card select {
+                                width: 100%;
+                                padding: 8px;
+                                margin-top: 10px;
+                                border: 1px solid #ccc;
+                                border-radius: 5px;
+                                font-size: 16px;
+                            }
+
+                            .card button {
+                                margin-top: 10px;
+                                background: #3fbbc0;
+                                color: white;
+                                border: none;
+                                padding: 10px;
+                                width: 100%;
+                                border-radius: 5px;
+                                cursor: pointer;
+                            }
+
+                        .no-meds-btn, .no-disease-btn {
+                            margin-top: 20px;
+                            margin-bottom: 20px;
+                            background: #ff6b6b;
+                            color: white;
+                            border: none;
+                            padding: 10px;
+                            width: 100%;
+                            border-radius: 5px;
+                            cursor: pointer;
+                            font-size: 16px;
+                        }
+
+                        .medicine-disease-container {
+                            display: flex;
+                            gap: 20px;
+                            justify-content: center;
+                            flex-wrap: wrap;
+                        }
+                    </style>
+                    <!-- Medicine Container -->
+                    <div class="medicine-disease-container">
+
+                    <div class="container" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); width: 300px;">
+                        <div class="question" style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">هل تتناول أي أدوية؟</div>
+                        <div id="medContainer">
+                            <!-- Default example medicine (you can remove this) -->
+                            <div class="med-list">
+                                <span>Lanoxin</span>
+                                <input type="checkbox" class="checkbox" checked>
+                                <button type="button" class="remove-btn" onclick="removeMedicine(this, event)">−</button>
+                            </div>
+                        </div>
+                        <div class="add-med" onclick="showMedCard(event)">
+                            <button type="button">+</button>
+                            <span>إضافة دواء</span>
+                        </div>
+                        <div class="card" id="medCard">
+                            <label for="medSelect">اختر الدواء:</label>
+                            <select id="medSelect">
+                                <option value="">اختر الدواء</option>
+                            </select>
+                            <button type="button" onclick="addMedicine(event)">إضافة</button>
+                        </div>
+                        <button type="button" class="no-meds-btn" onclick="clearMedicines(event)">لا أتناول أي أدوية</button>
+                    </div>
+
+                    <!-- Disease Container -->
+                    <div class="container" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); width: 300px;">
+                        <div class="question" style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">هل تعاني من أي أمراض مزمنة؟</div>
+                        <div id="diseaseContainer">
+                            <!-- Default example disease (you can remove this) -->
+                            <div class="disease-list">
+                                <span>السكري</span>
+                                <input type="checkbox" class="checkbox" checked>
+                                <button type="button" class="remove-btn" onclick="removeDisease(this, event)">−</button>
+                            </div>
+                        </div>
+                        <div class="add-disease" onclick="showDiseaseCard(event)">
+                            <button type="button">+</button>
+                            <span>إضافة أمراض أخرى</span>
+                        </div>
+                        <div class="card" id="diseaseCard">
+                            <label for="diseaseSelect">اختر المرض:</label>
+                            <select id="diseaseSelect">
+                                <option value="">اختر المرض</option>
+                            </select>
+                            <button type="button" onclick="addDisease(event)">إضافة</button>
+                        </div>
+                        <button type="button" class="no-disease-btn" onclick="clearDiseases(event)">لا أعاني من أمراض</button>
+                    </div>
+                </div>
+                </div>
+                <!-- البريد الإلكتروني -->
+                <div class="mb-3">
+                    <label for="Email" class="form-label">البريد الإلكتروني</label>
+                    <input type="email" id="Email" name="Email" class="form-control"
+                           placeholder="name@example.com"
+                           value="@(ViewBag.Email ?? "ahmed@gmail.com")" required>
+                    <span class="text-danger">@Html.ValidationMessage("Email")</span>
+                </div>
+
+                <!-- كلمة المرور -->
+                <div class="mb-3">
+                    <label for="Password" class="form-label">كلمة المرور</label>
+                    <input type="password" id="Password" name="Password" class="form-control"
+                           value="@(ViewBag.Password ?? "123")" required>
+                    <span class="text-danger">@Html.ValidationMessage("Password")</span>
+                </div>
+
+
+                <!-- رقم الهاتف -->
+                <div class="mb-3">
+                    <label for="PhoneNumber" class="form-label">رقم الهاتف</label>
+                    <input type="tel" id="PhoneNumber" name="PhoneNumber" class="form-control"
+                           placeholder="01xxxxxxxxx"
+                           value="@(ViewBag.PhoneNumber ?? "01013406441")" required>
+                    <span class="text-danger">@Html.ValidationMessage("PhoneNumber")</span>
+                </div>
+
+                <!-- الرقم القومي -->
+                <div class="mb-3">
+                    <label for="SSN" class="form-label">الرقم القومي</label>
+                    <input type="text" id="SSN" name="SSN" class="form-control"
+                           maxlength="14"
+                           value="@(ViewBag.SSN ?? "30302101703739")" required>
+                    <span class="text-danger">@Html.ValidationMessage("SSN")</span>
+                </div>
+
+
+                <!-- التاريخ المرضي -->
+                <div class="mb-3">
+                    <label for="MedicalHistory" class="form-label">التاريخ المرضي</label>
+                    <textarea id="MedicalHistory" name="MedicalHistory" class="form-control" rows="4" placeholder="اكتب ملخصًا عن حالتك الصحية">@(
+        ViewBag.MedicalHistory ?? "لا توجد أمراض مزمنة حاليًا، الحالة الصحية مستقرة."
+    )</textarea>
+                    <span class="text-danger">@Html.ValidationMessage("MedicalHistory")</span>
+                </div>
+
+                <!-- معلومات التأمين الصحي -->
+                <div class="mb-3">
+                    <h5 class="form-section-title">معلومات التأمين الصحي</h5>
+                </div>
+
+                <!-- هل لديك تأمين صحي -->
+                <div class="mb-3">
+                    <label class="form-label">هل لديك تأمين صحي؟</label>
+                    <div>
+                        <input type="radio" id="hasInsuranceYes" name="HasInsurance" value="true"
+                               onchange="toggleInsuranceFields(true)"
+                        @(ViewBag.HasInsurance != null && ViewBag.HasInsurance == true ? "checked" : "")>
+                        <label for="hasInsuranceYes">نعم</label>
+
+                        <input type="radio" id="hasInsuranceNo" name="HasInsurance" value="false"
+                               onchange="toggleInsuranceFields(false)"
+                        @((ViewBag.HasInsurance == null || ViewBag.HasInsurance == false) ? "checked" : "")>
+                        <label for="hasInsuranceNo">لا</label>
+                    </div>
+                    <span class="text-danger">@Html.ValidationMessage("HasInsurance")</span>
+                </div>
+
+
+                <!-- حقول التأمين (تظهر فقط إذا كان لديه تأمين) -->
+                <div id="insuranceFields" style="display: none;">
+                    <!-- نوع التأمين -->
+                    <div class="mb-3">
+                        <label for="InsuranceType" class="form-label">نوع التأمين</label>
+                        <select id="InsuranceType" name="InsuranceType" class="form-select">
+                            <option value="">اختر نوع التأمين</option>
+                            <option value="حكومي" selected="@(ViewBag.InsuranceType == "حكومي")">تأمين حكومي</option>
+                            <option value="خاص" selected="@(ViewBag.InsuranceType == "خاص")">تأمين خاص</option>
+                            <option value="شركات" selected="@(ViewBag.InsuranceType == "شركات")">تأمين الشركات</option>
+                            <option value="اجتماعي" selected="@(ViewBag.InsuranceType == "اجتماعي")">التأمين الاجتماعي</option>
+                        </select>
+                        <span class="text-danger">@Html.ValidationMessage("InsuranceType")</span>
+                    </div>
+
+                    <!-- اسم شركة التأمين -->
+                    <div class="mb-3">
+                        <label for="InsuranceCompany" class="form-label">اسم شركة التأمين</label>
+                        <input type="text" id="InsuranceCompany" name="InsuranceCompany" class="form-control"
+                               placeholder="مثال: الشركة المصرية للتأمين" value="@ViewBag.InsuranceCompany">
+                        <span class="text-danger">@Html.ValidationMessage("InsuranceCompany")</span>
+                    </div>
+
+                    <!-- رقم بوليصة التأمين -->
+                    <div class="mb-3">
+                        <label for="InsurancePolicyNumber" class="form-label">رقم بوليصة التأمين</label>
+                        <input type="text" id="InsurancePolicyNumber" name="InsurancePolicyNumber" class="form-control"
+                               placeholder="أدخل رقم بوليصة التأمين" value="@ViewBag.InsurancePolicyNumber">
+                        <span class="text-danger">@Html.ValidationMessage("InsurancePolicyNumber")</span>
+                    </div>
+                </div>
+
+                <!-- المحافظة -->
+                <div class="mb-3">
+                    <label for="governorate" class="form-label">المحافظة</label>
+                    <select id="governorate" name="Governate" class="form-select" onchange="updateCities()" required>
+                        <option value="">اختر المحافظة</option>
+                        <option value="القاهرة">القاهرة</option>
+                        <option value="الإسكندرية">الإسكندرية</option>
+                        <option value="بورسعيد">بورسعيد</option>
+                        <option value="السويس">السويس</option>
+                        <option value="دمياط">دمياط</option>
+                        <option value="الدقهلية">الدقهلية</option>
+                        <option value="الشرقية">الشرقية</option>
+                        <option value="القليوبية">القليوبية</option>
+                        <option value="كفر الشيخ">كفر الشيخ</option>
+                        <option value="الغربية">الغربية</option>
+                        <option value="المنوفية">المنوفية</option>
+                        <option value="البحيرة">البحيرة</option>
+                        <option value="الإسماعيلية">الإسماعيلية</option>
+                        <option value="الجيزة">الجيزة</option>
+                        <option value="بني سويف">بني سويف</option>
+                        <option value="الفيوم">الفيوم</option>
+                        <option value="المنيا">المنيا</option>
+                        <option value="أسيوط">أسيوط</option>
+                        <option value="سوهاج">سوهاج</option>
+                        <option value="قنا">قنا</option>
+                        <option value="أسوان">أسوان</option>
+                        <option value="الأقصر">الأقصر</option>
+                        <option value="البحر الأحمر">البحر الأحمر</option>
+                        <option value="الوادي الجديد">الوادي الجديد</option>
+                        <option value="مطروح">مطروح</option>
+                        <option value="شمال سيناء">شمال سيناء</option>
+                        <option value="جنوب سيناء">جنوب سيناء</option>
+                        <option value="خارج الجمهورية">خارج الجمهورية</option>
+                    </select>
+                    <span class="text-danger">@Html.ValidationMessage("Governate")</span>
+                </div>
+
+                <!-- المدينة -->
+                <div class="mb-3">
+                    <label for="city" class="form-label">المدينة</label>
+                    <select id="city" name="City" class="form-select" required>
+                        <option value="">اختر المدينة</option>
+                    </select>
+                    <span class="text-danger">@Html.ValidationMessage("City")</span>
+                </div>
+
+                <!-- زر الإرسال -->
+                <div class="text-center">
+                    <button type="button" onclick="showConfirmation()" class="btn btn-primary">تسجيل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <style>
+        .card-container {
+            direction: rtl;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 400px;
+            margin: 30px auto;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .data-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            background-color: #fdfdfd;
+        }
+
+            .data-box strong {
+                font-weight: bold;
+                color: #444;
+                white-space: nowrap;
+                margin-left: 10px;
+                flex-shrink: 0;
+            }
+
+            .data-box span {
+                color: #333;
+                direction: ltr;
+                text-align: left;
+                font-weight: 500;
+                flex-grow: 1;
+            }
+
+        .confirm-btn {
+            background: #3fbbc0;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+            .confirm-btn:hover {
+                background: #2c9ea3;
+            }
+
+
+    </style>
+    <!--تأكيد صحة المعلومات-->
+    <div id="confirmationCard" class="card-container">
+        <h3 class="text-center">تأكيد صحة معلوماتي</h3>
+        <div class="data-box"><strong>الاسم:</strong> <span id="confirmName"></span></div>
+        <div class="data-box"><strong>الاسم الأخير:</strong> <span id="confirmLastName"></span></div>
+        <div class="data-box"><strong>العمر:</strong> <span id="confirmAge"></span></div>
+        <div class="data-box"><strong>الجنس:</strong> <span id="confirmGender"></span></div>
+        <div class="data-box"><strong>الطول:</strong> <span id="confirmHeight"></span> سم</div>
+        <div class="data-box"><strong>الوزن:</strong> <span id="confirmWeight"></span> كجم</div>
+        <div class="data-box"><strong>مدخن:</strong> <span id="confirmSmoking"></span></div>
+        <div class="data-box"><strong>البريد الإلكتروني:</strong> <span id="confirmEmail"></span></div>
+        <div class="data-box"><strong>رقم الهاتف:</strong> <span id="confirmPhone"></span></div>
+        <button class="confirm-btn" onclick="confirmAndSubmit()">متابعة</button>
+    </div>
+   
+    <script>
+
+                function collectFormData() {
+            // Collect medicines
+            const medicines = [];
+            document.querySelectorAll('#medContainer .med-list span').forEach(span => {
+                medicines.push(span.textContent);
+            });
+            document.getElementById('medicinesList').value = medicines.join(',');
+
+            // Collect diseases
+            const diseases = [];
+            document.querySelectorAll('#diseaseContainer .disease-list span').forEach(span => {
+                diseases.push(span.textContent);
+            });
+            document.getElementById('diseasesList').value = diseases.join(',');
+        }
+
+        function showConfirmation() {
+            // Collect dynamic data first
+            collectFormData();
+
+            document.getElementById("confirmName").textContent = document.getElementById("FirstName").value;
+            document.getElementById("confirmLastName").textContent = document.getElementById("LastName").value;
+            document.getElementById("confirmAge").textContent = document.getElementById("Age").value;
+
+            // Get selected gender
+            const gender = document.querySelector('input[name="Gender"]:checked');
+            document.getElementById("confirmGender").textContent = gender ? gender.nextElementSibling.textContent : '';
+
+            document.getElementById("confirmHeight").textContent = document.getElementById("Height").value;
+            document.getElementById("confirmWeight").textContent = document.getElementById("Weight").value;
+
+            // Get smoking value
+            const smokingValue = document.getElementById("smokingValue").value;
+            document.getElementById("confirmSmoking").textContent = smokingValue === 'yes' ? 'نعم' : 'لا';
+
+            // Add email and phone to confirmation
+            document.getElementById("confirmEmail").textContent = document.getElementById("Email").value;
+            document.getElementById("confirmPhone").textContent = document.getElementById("PhoneNumber").value;
+
+            document.getElementById("patientForm").style.display = "none";
+            document.getElementById("confirmationCard").style.display = "block";
+
+            setTimeout(() => {
+                document.getElementById("confirmationCard").scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 200);
+        }
+
+        // Add this new function
+        function confirmAndSubmit() {
+            collectFormData();
+            document.getElementById("patientForm").submit();
+        }
+                // Static medicine and disease lists
+        const medicinesList = [
+            "أسبرين", "باراسيتامول", "إيبوبروفين", "أموكسيسيلين", "أزيثرومايسين",
+            "ميتفورمين", "أتورفاستاتين", "ليسينوبريل", "لوسارتان", "أملوديبين",
+            "إنسولين", "وارفارين", "كلوبيدوجريل", "سيمفاستاتين", "رامبريل",
+            "كابتوبريل", "فوروسيميد", "هيدروكلوروثيازيد", "بريدنيزولون", "ديكساميثازون",
+            "أوميبرازول", "رانيتيدين", "سيتريزين", "لوراتادين", "ديفينهيدرامين",
+            "Lanoxin", "Digoxin", "Lipitor", "Zocor", "Crestor"
+        ];
+
+        const diseasesList = [
+            "السكري", "ضغط الدم المرتفع", "أمراض القلب", "الكوليسترول", "الربو",
+            "التهاب المفاصل", "هشاشة العظام", "الصداع النصفي", "الاكتئاب", "القلق",
+            "أمراض الكلى", "أمراض الكبد", "الغدة الدرقية", "فقر الدم", "الصرع",
+            "الجلطات الدموية", "قرحة المعدة", "التهاب القولون", "الحساسية", "الأكزيما",
+            "السرطان", "الزهايمر", "باركنسون", "التصلب المتعدد", "الذئبة الحمراء"
+        ];
+
+        // Medicine functions with dropdown
+        function showMedCard(event) {
+            event.preventDefault();
+            document.getElementById('medCard').style.display = 'block';
+            populateMedicineDropdown();
+        }
+
+        function populateMedicineDropdown() {
+            const select = document.getElementById('medSelect');
+            select.innerHTML = '<option value="">اختر الدواء</option>';
+
+            medicinesList.forEach(medicine => {
+                const option = document.createElement('option');
+                option.value = medicine;
+                option.textContent = medicine;
+                select.appendChild(option);
+            });
+        }
+
+        function addMedicine(event) {
+            event.preventDefault();
+            let selectedMedicine = document.getElementById('medSelect').value;
+            if (selectedMedicine !== '') {
+                // Check if medicine already exists
+                const existingMeds = Array.from(document.querySelectorAll('#medContainer .med-list span'))
+                    .map(span => span.textContent);
+
+                if (!existingMeds.includes(selectedMedicine)) {
+                    let newMed = document.createElement('div');
+                    newMed.classList.add('med-list');
+                    newMed.innerHTML = `<span>${selectedMedicine}</span><input type='checkbox' class='checkbox' checked><button type='button' class='remove-btn' onclick='removeMedicine(this, event)'>−</button>`;
+                    document.getElementById('medContainer').appendChild(newMed);
+                }
+
+                document.getElementById('medCard').style.display = 'none';
+                document.getElementById('medSelect').value = '';
+            }
+        }
+
+        function removeMedicine(button, event) {
+            event.preventDefault();
+            button.parentElement.remove();
+        }
+
+        function clearMedicines(event) {
+            event.preventDefault();
+            document.getElementById('medContainer').innerHTML = '';
+        }
+
+        // Disease functions with dropdown
+        function showDiseaseCard(event) {
+            event.preventDefault();
+            document.getElementById('diseaseCard').style.display = 'block';
+            populateDiseaseDropdown();
+        }
+
+        function populateDiseaseDropdown() {
+            const select = document.getElementById('diseaseSelect');
+            select.innerHTML = '<option value="">اختر المرض</option>';
+
+            diseasesList.forEach(disease => {
+                const option = document.createElement('option');
+                option.value = disease;
+                option.textContent = disease;
+                select.appendChild(option);
+            });
+        }
+
+        function addDisease(event) {
+            event.preventDefault();
+            let selectedDisease = document.getElementById('diseaseSelect').value;
+            if (selectedDisease !== '') {
+                // Check if disease already exists
+                const existingDiseases = Array.from(document.querySelectorAll('#diseaseContainer .disease-list span'))
+                    .map(span => span.textContent);
+
+                if (!existingDiseases.includes(selectedDisease)) {
+                    let newDisease = document.createElement('div');
+                    newDisease.classList.add('disease-list');
+                    newDisease.innerHTML = `<span>${selectedDisease}</span><input type='checkbox' class='checkbox' checked><button type='button' class='remove-btn' onclick='removeDisease(this, event)'>−</button>`;
+                    document.getElementById('diseaseContainer').appendChild(newDisease);
+                }
+
+                document.getElementById('diseaseCard').style.display = 'none';
+                document.getElementById('diseaseSelect').value = '';
+            }
+        }
+
+        function removeDisease(button, event) {
+            event.preventDefault();
+            button.parentElement.remove();
+        }
+
+        function clearDiseases(event) {
+            event.preventDefault();
+            document.getElementById('diseaseContainer').innerHTML = '';
+                    document.addEventListener('DOMContentLoaded', function() {
+            // Restore selected blood type
+            var selectedBloodType = '@ViewBag.BloodType';
+            if (selectedBloodType && selectedBloodType !== '') {
+                document.getElementById('BloodType').value = selectedBloodType;
+            }
+
+            // Restore selected governorate and city
+            var selectedGovernorate = '@ViewBag.Governate';
+            var selectedCity = '@ViewBag.City';
+
+            if (selectedGovernorate && selectedGovernorate !== '') {
+                document.getElementById('governorate').value = selectedGovernorate;
+                updateCities(); // Populate cities for the selected governorate
+
+                // After cities are populated, select the saved city
+                setTimeout(function() {
+                    if (selectedCity && selectedCity !== '') {
+                        document.getElementById('city').value = selectedCity;
+                    }
+                }, 100);
+            }
+
+            // Restore medicines
+            var medicinesList = '@ViewBag.MedicinesList';
+            if (medicinesList && medicinesList !== '') {
+                var medicines = medicinesList.split(',');
+                var medContainer = document.getElementById('medContainer');
+                medContainer.innerHTML = ''; // Clear existing
+
+                medicines.forEach(function(medicine) {
+                    if (medicine.trim() !== '') {
+                        var newMed = document.createElement('div');
+                        newMed.classList.add('med-list');
+                        newMed.innerHTML = `<span>${medicine.trim()}</span><input type='checkbox' class='checkbox' checked><button type='button' class='remove-btn' onclick='removeMedicine(this, event)'>−</button>`;
+                        medContainer.appendChild(newMed);
+                    }
+                });
+            }
+
+            // Restore diseases
+            var diseasesList = '@ViewBag.DiseasesList';
+            if (diseasesList && diseasesList !== '') {
+                var diseases = diseasesList.split(',');
+                var diseaseContainer = document.getElementById('diseaseContainer');
+                diseaseContainer.innerHTML = ''; // Clear existing
+
+                diseases.forEach(function(disease) {
+                    if (disease.trim() !== '') {
+                        var newDisease = document.createElement('div');
+                        newDisease.classList.add('disease-list');
+                        newDisease.innerHTML = `<span>${disease.trim()}</span><input type='checkbox' class='checkbox' checked><button type='button' class='remove-btn' onclick='removeDisease(this, event)'>−</button>`;
+                        diseaseContainer.appendChild(newDisease);
+                    }
+                });
+            }
+
+            // Restore smoking selection
+            var smokingValue = '@ViewBag.IsSmoking';
+            if (smokingValue === 'True') {
+                document.getElementById('yes').classList.add('selected');
+                document.getElementById('smokingValue').value = 'true';
+            } else if (smokingValue === 'False') {
+                document.getElementById('no').classList.add('selected');
+                document.getElementById('smokingValue').value = 'false';
+            }
+
+            // Restore insurance fields
+            var hasInsurance = '@ViewBag.HasInsurance';
+            if (hasInsurance === 'True') {
+                document.getElementById('hasInsuranceYes').checked = true;
+                document.getElementById('insuranceFields').style.display = 'block';
+                var insuranceType = '@ViewBag.InsuranceType';
+                if (insuranceType && insuranceType !== '') {
+                    document.getElementById('InsuranceType').value = insuranceType;
+                }
+                var insuranceCompany = '@ViewBag.InsuranceCompany';
+                if (insuranceCompany && insuranceCompany !== '') {
+                    document.getElementById('InsuranceCompany').value = insuranceCompany;
+                }
+                var insurancePolicyNumber = '@ViewBag.InsurancePolicyNumber';
+                if (insurancePolicyNumber && insurancePolicyNumber !== '') {
+                    document.getElementById('InsurancePolicyNumber').value = insurancePolicyNumber;
+                }
+            } else {
+                document.getElementById('hasInsuranceNo').checked = true;
+                document.getElementById('insuranceFields').style.display = 'none';
+            }
+        });
+        }
+    </script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        /* 🔹 الراديو */
+        input[type="radio"] {
+            accent-color: #3fbbc0;
+        }
+
+        /* 🔹 السلايدر */
+        input[type="range"] {
+            accent-color: #3fbbc0;
+        }
+
+            input[type="range"]::-webkit-slider-thumb {
+                background-color: #3fbbc0;
+            }
+
+            input[type="range"]::-moz-range-thumb {
+                background-color: #3fbbc0;
+            }
+
+        /* 🔹 القوائم المنسدلة */
+        select.form-select {
+            border: 2px solid #3fbbc0;
+            border-radius: 8px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            select.form-select:focus {
+                border-color: #3fbbc0;
+                box-shadow: 0 0 5px rgba(63, 187, 192, 0.5);
+                outline: none;
+            }
+        /* إزالة الحواف الصريحة وجعل التصميم أنظف */
+        input.form-control,
+        select.form-select,
+        textarea.form-control {
+            border: 1px solid #ccc !important;
+            border-radius: 8px;
+            box-shadow: none !important;
+            background-color: #fff;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            /* عند التركيز (focus): لون هادئ وبسيط */
+            input.form-control:focus,
+            select.form-select:focus,
+            textarea.form-control:focus {
+                border-color: #3fbbc0 !important;
+                box-shadow: 0 0 4px rgba(63, 187, 192, 0.3) !important;
+                outline: none;
+            }
+
+
+        input[type="range"] {
+            direction: ltr !important;
+            accent-color: #3fbbc0;
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            appearance: none;
+        }
+
+            input[type="range"]::-webkit-slider-thumb {
+                appearance: none;
+                height: 20px;
+                width: 20px;
+                border-radius: 50%;
+                background: #3fbbc0;
+                cursor: pointer;
+                border: none;
+                margin-top: -6px; /* لضبط تمركز الدائرة */
+            }
+
+            input[type="range"]::-moz-range-thumb {
+                height: 20px;
+                width: 20px;
+                border-radius: 50%;
+                background: #3fbbc0;
+                cursor: pointer;
+                border: none;
+            }
+
+       
+    </style>
+
+</body>
+</html>

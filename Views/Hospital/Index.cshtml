@@ -1,0 +1,341 @@
+@model List<CareConnectEgypt.Models.Hospital>
+@{
+    ViewData["Title"] = "المستشفيات";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row">
+        <!-- Search Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card search-sidebar">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter"></i>
+                        البحث والتصفية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="@Url.Action("Index")">
+                        <!-- Hospital Type Filter -->
+                        <div class="mb-3">
+                            <label for="hospitalTypeSelect" class="form-label">نوع المستشفى</label>
+                            <select name="hospitalType" id="hospitalTypeSelect" class="form-select">
+                                <option value="">جميع المستشفيات</option>
+                                <option value="public" selected="@(ViewBag.SelectedHospitalType == "public")">حكومي</option>
+                                <option value="private" selected="@(ViewBag.SelectedHospitalType == "private")">خاص</option>
+                            </select>
+                        </div>
+
+                        <!-- Location Filter -->
+                        <div class="mb-3">
+                            <label for="governorateSelect" class="form-label">المحافظة</label>
+                            <select name="governorate" id="governorateSelect" class="form-select">
+                                <option value="">جميع المحافظات</option>
+                                @foreach (var governorate in ViewBag.Governorates)
+                                {
+                                    <option value="@governorate" selected="@(ViewBag.SelectedGovernorate == governorate)">
+                                        @governorate
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="centerSelect" class="form-label">المركز</label>
+                            <select name="center" id="centerSelect" class="form-select">
+                                <option value="">جميع المراكز</option>
+                            </select>
+                        </div>
+
+                        <!-- Search Text -->
+                        <div class="mb-3">
+                            <label for="searchInput" class="form-label">البحث</label>
+                            <input type="text" name="search" id="searchInput" class="form-control" 
+                                   placeholder="اسم المستشفى، التخصص، أو المنطقة" value="@ViewBag.SearchTerm">
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-filled-accent">
+                                <i class="fas fa-search"></i> البحث
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-refresh"></i> إعادة تعيين
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Area -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1" style="color:#3fbbc0;">المستشفيات</h2>
+                    <p class="text-muted mb-0">
+                        تم العثور على @Model.Count() مستشفى
+                        @if (!string.IsNullOrEmpty(ViewBag.SelectedHospitalType as string))
+                        {
+                            <span class="badge bg-info ms-1">
+                                @(ViewBag.SelectedHospitalType == "public" ? "حكومي" : "خاص")
+                            </span>
+                        }
+                    </p>
+                </div>
+                <div>
+                    <!-- Quick Filter Buttons -->
+                    <div class="btn-group" role="group">
+                        <a href="@Url.Action("Index")"
+                           class="btn btn-sm w-100 @(string.IsNullOrEmpty(ViewBag.SelectedHospitalType as string) ? "btn-filled-accent" : "btn-outline-accent")">
+                            الكل
+                        </a>
+                        <a href="@Url.Action("Index", new { hospitalType = "public" })"
+                           class="btn btn-sm w-100 @(ViewBag.SelectedHospitalType == "public" ? "btn-filled-accent" : "btn-outline-accent")">
+                            حكومي
+                        </a>
+                        <a href="@Url.Action("Index", new { hospitalType = "private" })"
+                           class="btn btn-sm w-100 @(ViewBag.SelectedHospitalType == "private" ? "btn-filled-accent" : "btn-outline-accent")">
+                            خاص
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                @if (Model.Any())
+                {
+                    @foreach (var hospital in Model)
+                    {
+                        <div class="col-lg-6 col-xl-4 mb-4">
+                            <div class="card h-100 hospital-card">
+                                @if (!string.IsNullOrEmpty(hospital.ImageUrl))
+                                {
+                                    <img src="@hospital.ImageUrl" class="card-img-top hospital-photo" alt="@hospital.Name" onerror="this.src='/img/hospital_default.png'">
+                                }
+                                else
+                                {
+                                    <img src="/img/hospital_default.png" class="card-img-top hospital-photo" alt="@hospital.Name">
+                                }
+                                
+                                <div class="card-header hospital-header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="card-title mb-0">@hospital.Name</h5>
+                                            <span class="badge badge-accent mt-1">@hospital.GetHospitalTypeDisplay()</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="card-body">
+                                    <div class="hospital-details">
+                                        <p class="mb-1">
+                                            <i class="fas fa-map-marker-alt text-danger"></i>
+                                            @hospital.GetFullAddress()
+                                        </p>
+                                        
+                                        <p class="mb-1">
+                                            <i class="fas fa-phone text-success"></i>
+                                            @hospital.PhoneNumber
+                                        </p>
+                                        
+                                        <p class="mb-1">
+                                            <i class="fas fa-clock text-info"></i>
+                                            @hospital.WorkingHours
+                                        </p>
+                                        
+                                        <div class="specialties-section mt-3">
+                                            <h6 class="mb-2">
+                                                <i class="fas fa-stethoscope text-primary"></i>
+                                                التخصصات المتاحة:
+                                            </h6>
+                                            <div class="specialties-list">
+                                                @foreach (var specialty in hospital.GetSpecialtiesList())
+                                                {
+                                                    <span class="badge bg-light text-dark me-1 mb-1">@specialty</span>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(hospital.Description))
+                                        {
+                                            <div class="description-section mt-3">
+                                                <p class="text-muted small">@hospital.Description</p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <div class="card-footer bg-transparent">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <a href="@Url.Action("BookAppointment", new { id = hospital.Id })" 
+                                               class="btn btn-filled-accent btn-sm w-100">
+                                                <i class="fas fa-calendar-plus"></i>
+                                                حجز موعد
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            @if (!string.IsNullOrEmpty(hospital.GoogleMapsUrl))
+                                            {
+                                                <a href="@hospital.GoogleMapsUrl" target="_blank" 
+                                                   class="btn btn-outline-info btn-sm w-100">
+                                                    <i class="fas fa-map"></i>
+                                                    الموقع
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                    <i class="fas fa-map"></i>
+                                                    الموقع
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-hospital fa-3x text-muted mb-3"></i>
+                            <h4>لا توجد مستشفيات تطابق معايير البحث</h4>
+                            <p class="text-muted">جرب تعديل معايير البحث أو إعادة تعيينها</p>
+                            <a href="@Url.Action("Index")" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i>
+                                عرض جميع المستشفيات
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .search-sidebar {
+        position: sticky;
+        top: 100px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+    }
+    /* Remove old .hospital-card, .hospital-header, .public-hospital, .public-header, etc. */
+    /* Modern card style is now in main.css */
+    .specialties-section {
+        border-top: 1px solid #e9ecef;
+        padding-top: 1rem;
+    }
+    .specialties-list {
+        max-height: 80px;
+        overflow-y: auto;
+    }
+    .description-section {
+        border-top: 1px solid #e9ecef;
+        padding-top: 0.5rem;
+    }
+    .btn-filled-accent {
+        background: #3fbbc0 !important;
+        color: #fff !important;
+        border: 1.5px solid #3fbbc0 !important;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-filled-accent:hover, .btn-filled-accent:focus {
+        background: #36a3a7 !important;
+        color: #fff !important;
+        border-color: #36a3a7 !important;
+    }
+    .btn-outline-accent {
+        background: #fff !important;
+        color: #3fbbc0 !important;
+        border: 1.5px solid #3fbbc0 !important;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-outline-accent:hover, .btn-outline-accent:focus {
+        background: #3fbbc0 !important;
+        color: #fff !important;
+        border-color: #3fbbc0 !important;
+    }
+    .badge-accent {
+        background: #3fbbc0 !important;
+        color: #fff !important;
+        border-radius: 0.6rem !important;
+        font-size: 0.95rem !important;
+        font-weight: 600;
+        padding: 0.4em 1em !important;
+        box-shadow: 0 2px 8px rgba(63, 187, 192, 0.08);
+        letter-spacing: 0.01em;
+        display: inline-block;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const governorateSelect = document.getElementById('governorateSelect');
+        const centerSelect = document.getElementById('centerSelect');
+        const searchForm = document.querySelector('form');
+        const searchInput = document.getElementById('searchInput');
+        
+        // Enhanced center loading with loading indicator
+        governorateSelect.addEventListener('change', function() {
+            const selectedGovernorate = this.value;
+            
+            // Show loading state
+            centerSelect.innerHTML = '<option value="">جاري التحميل...</option>';
+            centerSelect.disabled = true;
+            
+            if (selectedGovernorate) {
+                // Fetch centers for the selected governorate
+                fetch(`/Hospital/GetCentersForGovernorate?governorate=${encodeURIComponent(selectedGovernorate)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        centerSelect.innerHTML = '<option value="">جميع المراكز</option>';
+                        centerSelect.disabled = false;
+                        
+                        if (data.success && data.centers) {
+                            data.centers.forEach(center => {
+                                const option = document.createElement('option');
+                                option.value = center;
+                                option.textContent = center;
+                                if (center === '@ViewBag.SelectedCenter') {
+                                    option.selected = true;
+                                }
+                                centerSelect.appendChild(option);
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching centers:', error);
+                        centerSelect.innerHTML = '<option value="">خطأ في التحميل</option>';
+                        centerSelect.disabled = false;
+                    });
+            } else {
+                centerSelect.innerHTML = '<option value="">جميع المراكز</option>';
+                centerSelect.disabled = false;
+            }
+        });
+        
+        // Load centers on page load if governorate is selected
+        if (governorateSelect.value) {
+            governorateSelect.dispatchEvent(new Event('change'));
+        }
+        
+        // Real-time search with debouncing
+        let searchTimeout;
+        searchInput?.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (this.value.length >= 2 || this.value.length === 0) {
+                    // Optional: Auto-submit search form for real-time results
+                    // searchForm.submit();
+                }
+            }, 500);
+        });
+    });
+</script> 

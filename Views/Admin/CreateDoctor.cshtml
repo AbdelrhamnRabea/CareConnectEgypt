@@ -1,0 +1,598 @@
+﻿@model CareConnectEgypt.Models.Doctor
+@{
+    ViewData["Title"] = "إضافة طبيب جديد";
+    Layout = null;
+}
+
+<style>
+    .create-doctor-container {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(135deg, #f7fcfc 0%, #ffffff 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    .form-card {
+        background: var(--surface-color);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border: none;
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        padding: 25px 30px;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s linear infinite;
+        }
+
+    @@keyframes float {
+        0%
+
+    {
+        transform: translateX(0) translateY(0);
+    }
+
+    100% {
+        transform: translateX(-50px) translateY(-50px);
+    }
+
+    }
+
+    .form-header h3 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-body {
+        padding: 40px 30px;
+    }
+
+    .section-title {
+        color: var(--heading-color);
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--accent-color);
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-title i {
+            color: var(--accent-color);
+            margin-left: 10px;
+            font-size: 22px;
+        }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        color: var(--heading-color);
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .required {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: var(--surface-color);
+        color: var(--default-color);
+        width: 100%;
+    }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(63, 187, 192, 0.25);
+            outline: none;
+        }
+
+        .form-control:invalid {
+            border-color: #dc3545;
+        }
+
+    .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: var(--surface-color);
+        color: var(--default-color);
+        width: 100%;
+    }
+
+        .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(63, 187, 192, 0.25);
+            outline: none;
+        }
+
+    .work-type-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .work-type-option {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: var(--surface-color);
+        position: relative;
+    }
+
+        .work-type-option:hover {
+            border-color: var(--accent-color);
+            background: rgba(63, 187, 192, 0.05);
+        }
+
+        .work-type-option.selected {
+            border-color: var(--accent-color);
+            background: rgba(63, 187, 192, 0.1);
+        }
+
+        .work-type-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+    .work-type-icon {
+        font-size: 32px;
+        color: var(--accent-color);
+        margin-bottom: 10px;
+    }
+
+    .work-type-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--heading-color);
+        margin-bottom: 5px;
+    }
+
+    .work-type-desc {
+        font-size: 12px;
+        color: var(--default-color);
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-primary-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary-custom:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+    .btn-outline-custom {
+        border: 2px solid var(--accent-color);
+        color: var(--accent-color);
+        background: transparent;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-outline-custom:hover {
+            background: var(--accent-color);
+            color: var(--contrast-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+    .form-help {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .validation-summary {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid #dc3545;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        color: #721c24;
+    }
+
+        .validation-summary ul {
+            margin: 0;
+            padding-right: 20px;
+        }
+
+    .section-divider {
+        margin: 40px 0;
+        border: none;
+        height: 1px;
+        background: linear-gradient(to left, transparent, var(--accent-color), transparent);
+    }
+
+    @@media (max-width: 768px) {
+        .form-body
+
+    {
+        padding: 25px 20px;
+    }
+
+    .work-type-selector {
+        grid-template-columns: 1fr;
+    }
+
+    .work-type-option {
+        padding: 15px;
+    }
+
+    }
+</style>
+
+<div class="create-doctor-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="form-card">
+                    <div class="form-header">
+                        <h3>
+                            <i class="fas fa-user-md"></i>
+                            إضافة طبيب جديد
+                        </h3>
+                    </div>
+                    <div class="form-body">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="validation-summary">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>يرجى تصحيح الأخطاء التالية:</h6>
+                                <ul>
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <form asp-action="CreateDoctor" method="post">
+                            <div asp-validation-summary="All" class="validation-summary"></div>
+
+                            <!-- Personal Information -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-user"></i>
+                                    المعلومات الشخصية
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="FullName" class="form-label">
+                                                الاسم الكامل <span class="required">*</span>
+                                            </label>
+                                            <input asp-for="FullName" class="form-control"
+                                                   placeholder="د. أحمد محمد عبد الله" required>
+                                            <span asp-validation-for="FullName" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Email" class="form-label">
+                                                البريد الإلكتروني <span class="required">*</span>
+                                            </label>
+                                            <input asp-for="Email" class="form-control" type="email"
+                                                   placeholder="doctor@example.com" required>
+                                            <span asp-validation-for="Email" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="PhoneNumber" class="form-label">
+                                                رقم الهاتف <span class="required">*</span>
+                                            </label>
+                                            <input asp-for="PhoneNumber" class="form-control"
+                                                   placeholder="01012345678" required>
+                                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="YearsOfExperience" class="form-label">
+                                                سنوات الخبرة
+                                            </label>
+                                            <input asp-for="YearsOfExperience" class="form-control" type="number"
+                                                   min="0" max="50" placeholder="10">
+                                            <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <!-- Medical Information -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-stethoscope"></i>
+                                    المعلومات الطبية
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Specialty" class="form-label">
+                                                التخصص <span class="required">*</span>
+                                            </label>
+                                            <select asp-for="Specialty" class="form-select" required>
+                                                <option value="">اختر التخصص</option>
+                                                @foreach (var specialty in Model.AvailableSpecialties)
+                                                {
+                                                    <option value="@specialty">@specialty</option>
+                                                }
+                                            </select>
+                                            <span asp-validation-for="Specialty" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="ConsultationFees" class="form-label">
+                                                رسوم الكشف (بالجنيه)
+                                            </label>
+                                            <input asp-for="ConsultationFees" class="form-control" type="number"
+                                                   min="0" step="0.01" placeholder="200">
+                                            <span asp-validation-for="ConsultationFees" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <!-- Location Information -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    معلومات الموقع
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="Governate" class="form-label">
+                                                المحافظة <span class="required">*</span>
+                                            </label>
+                                            <select asp-for="Governate" class="form-select" required>
+                                                <option value="">اختر المحافظة</option>
+                                                @foreach (var governate in Model.AvailableGovernorates)
+                                                {
+                                                    <option value="@governate">@governate</option>
+                                                }
+                                            </select>
+                                            <span asp-validation-for="Governate" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label asp-for="City" class="form-label">
+                                                المدينة <span class="required">*</span>
+                                            </label>
+                                            <input asp-for="City" class="form-control"
+                                                   placeholder="مدينة نصر" required>
+                                            <span asp-validation-for="City" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="ClinicAddress" class="form-label">
+                                        عنوان العيادة <span class="required">*</span>
+                                    </label>
+                                    <input asp-for="ClinicAddress" class="form-control"
+                                           placeholder="شارع الجامعة - مجمع العيادات الطبية - الدور الثاني" required>
+                                    <span asp-validation-for="ClinicAddress" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <!-- Work Type -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-briefcase"></i>
+                                    نوع العمل
+                                </h5>
+                                <div class="work-type-selector">
+                                    <div class="work-type-option">
+                                        <input type="radio" asp-for="WorkType" value="ClinicOnly" id="clinicOnly" required>
+                                        <label for="clinicOnly">
+                                            <div class="work-type-icon">
+                                                <i class="fas fa-clinic-medical"></i>
+                                            </div>
+                                            <div class="work-type-title">عيادة خاصة فقط</div>
+                                            <div class="work-type-desc">يعمل في العيادة الخاصة فقط</div>
+                                        </label>
+                                    </div>
+                                    <div class="work-type-option">
+                                        <input type="radio" asp-for="WorkType" value="ClinicAndInsurance" id="clinicAndInsurance" required>
+                                        <label for="clinicAndInsurance">
+                                            <div class="work-type-icon">
+                                                <i class="fas fa-shield-alt"></i>
+                                            </div>
+                                            <div class="work-type-title">عيادة خاصة + تأمين</div>
+                                            <div class="work-type-desc">يعمل في العيادة ويقبل التأمين</div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="WorkType" class="text-danger"></span>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <!-- Additional Information -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    معلومات إضافية
+                                </h5>
+                                <div class="form-group">
+                                    <label asp-for="WorkingHours" class="form-label">
+                                        ساعات العمل
+                                    </label>
+                                    <input asp-for="WorkingHours" class="form-control"
+                                           placeholder="السبت-الخميس: 6:00 مساءً - 10:00 مساءً">
+                                    <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Notes" class="form-label">
+                                        ملاحظات
+                                    </label>
+                                    <textarea asp-for="Notes" class="form-control" rows="3"
+                                              placeholder="أي ملاحظات إضافية عن الطبيب..."></textarea>
+                                    <span asp-validation-for="Notes" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="d-flex gap-3 justify-content-end">
+                                <a href="@Url.Action("DoctorsList", "Admin")" class="btn-outline-custom">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    إلغاء
+                                </a>
+                                <button type="submit" class="btn-primary-custom">
+                                    <i class="fas fa-save me-2"></i>
+                                    حفظ الطبيب
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Work type selector
+        const workTypeOptions = document.querySelectorAll('.work-type-option');
+        const workTypeRadios = document.querySelectorAll('input[name="WorkType"]');
+
+        workTypeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                updateWorkTypeSelection();
+            });
+        });
+
+        workTypeRadios.forEach(radio => {
+            radio.addEventListener('change', updateWorkTypeSelection);
+        });
+
+        function updateWorkTypeSelection() {
+            workTypeOptions.forEach(option => {
+                const radio = option.querySelector('input[type="radio"]');
+                if (radio.checked) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+
+        // Initial selection
+        updateWorkTypeSelection();
+
+        // Form validation
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value) {
+                    field.style.borderColor = '#dc3545';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = '#e9ecef';
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('يرجى ملء جميع الحقول المطلوبة');
+            }
+        });
+
+        // Smooth form animation
+        const sections = document.querySelectorAll('.form-section');
+        sections.forEach(function(section, index) {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'all 0.5s ease';
+
+            setTimeout(function() {
+                section.style.opacity = '1';
+                section.style.transform = 'translateY(0)';
+            }, index * 200);
+        });
+    });
+</script>

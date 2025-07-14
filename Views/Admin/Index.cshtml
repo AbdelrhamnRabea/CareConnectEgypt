@@ -1,0 +1,383 @@
+﻿@{
+    ViewData["Title"] = "لوحة تحكم الإدارة";
+    Layout = null;
+
+}
+
+<style>
+    .admin-dashboard {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(135deg, #f7fcfc 0%, #ffffff 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    .stats-card {
+        background: var(--surface-color);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--accent-color);
+        transition: all 0.3s ease;
+    }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-card .icon {
+            font-size: 48px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        .stats-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--heading-color);
+            margin-bottom: 10px;
+        }
+
+        .stats-card .label {
+            font-size: 18px;
+            color: var(--default-color);
+            font-weight: 500;
+        }
+
+    .quick-actions {
+        background: var(--surface-color);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+        .quick-actions h3 {
+            color: var(--heading-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+    .action-btn {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        border: none;
+        padding: 15px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        margin: 10px 10px 10px 0;
+        transition: all 0.3s ease;
+    }
+
+        .action-btn:hover {
+            color: var(--contrast-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+            .action-btn.secondary:hover {
+                box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+            }
+
+    .admin-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+        .admin-header h1 {
+            color: var(--heading-color);
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .admin-header p {
+            color: var(--default-color);
+            font-size: 16px;
+        }
+
+    .recent-activity {
+        background: var(--surface-color);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+        .recent-activity h3 {
+            color: var(--heading-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+    .activity-item {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+    }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+    .activity-icon {
+        background: var(--accent-color);
+        color: var(--contrast-color);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 15px;
+        font-size: 16px;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+        .activity-content .title {
+            font-weight: 600;
+            color: var(--heading-color);
+            margin-bottom: 5px;
+        }
+
+        .activity-content .time {
+            color: var(--default-color);
+            font-size: 14px;
+        }
+
+    @@media (max-width: 768px) {
+        .stats-card {
+            margin-bottom: 20px;
+        }
+
+        .quick-actions {
+            padding: 20px;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin: 5px 0;
+        }
+    }
+</style>
+
+<div class="admin-dashboard">
+    <div class="container">
+        <div class="admin-header">
+            <h1>
+                <i class="fas fa-tachometer-alt me-3"></i>
+                لوحة تحكم الإدارة
+            </h1>
+            <p>إدارة الأطباء والعيادات والتأمين الصحي</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="number">@ViewBag.Stats.TotalDoctors</div>
+                    <div class="label">إجمالي الأطباء</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="number">@ViewBag.Stats.ActiveDoctors</div>
+                    <div class="label">الأطباء النشطون</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="icon">
+                        <i class="fas fa-clinic-medical"></i>
+                    </div>
+                    <div class="number">@ViewBag.Stats.ClinicOnlyDoctors</div>
+                    <div class="label">عيادات خاصة فقط</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="number">@ViewBag.Stats.InsuranceDoctors</div>
+                    <div class="label">أطباء التأمين</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>
+                        <i class="fas fa-bolt me-2"></i>
+                        الإجراءات السريعة
+                    </h3>
+                    <a href="@Url.Action("CreateDoctor", "Admin")" class="action-btn">
+                        <i class="fas fa-plus me-2"></i>
+                        إضافة طبيب جديد
+                    </a>
+                    <a href="@Url.Action("DoctorsList", "Admin")" class="action-btn secondary">
+                        <i class="fas fa-list me-2"></i>
+                        عرض جميع الأطباء
+                    </a>
+                    <a href="@Url.Action("DoctorDashboard", "Insurance")" class="action-btn secondary">
+                        <i class="fas fa-stethoscope me-2"></i>
+                        لوحة الأطباء
+                    </a>
+                    <a href="@Url.Action("MyRequests", "Insurance")" class="action-btn secondary">
+                        <i class="fas fa-file-medical me-2"></i>
+                        طلبات التأمين
+                    </a>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <h3>
+                        <i class="fas fa-clock me-2"></i>
+                        النشاط الأخير
+                    </h3>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">تم إضافة طبيب جديد</div>
+                            <div class="time">منذ ساعتين</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">تم تحديث بيانات طبيب</div>
+                            <div class="time">منذ 4 ساعات</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">طلب تأمين جديد</div>
+                            <div class="time">منذ 6 ساعات</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- System Info -->
+                <div class="quick-actions">
+                    <h3>
+                        <i class="fas fa-info-circle me-2"></i>
+                        معلومات النظام
+                    </h3>
+                    <div class="mb-3">
+                        <strong>إصدار النظام:</strong> 1.0.0
+                    </div>
+                    <div class="mb-3">
+                        <strong>آخر تحديث:</strong> اليوم
+                    </div>
+                    <div class="mb-3">
+                        <strong>حالة النظام:</strong> <span class="text-success">نشط</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>عدد المستخدمين:</strong> @ViewBag.Stats.ActiveDoctors
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="recent-activity">
+                    <h3>
+                        <i class="fas fa-link me-2"></i>
+                        روابط سريعة
+                    </h3>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">
+                                <a href="#" class="text-decoration-none">إعدادات النظام</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">
+                                <a href="#" class="text-decoration-none">التقارير</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="title">
+                                <a href="#" class="text-decoration-none">المساعدة</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate stats cards on load
+        const statsCards = document.querySelectorAll('.stats-card');
+        statsCards.forEach(function(card, index) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+
+            setTimeout(function() {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 200);
+        });
+
+        // Animate numbers counting up
+        const numbers = document.querySelectorAll('.number');
+        numbers.forEach(function(number) {
+            const finalValue = parseInt(number.textContent);
+            let currentValue = 0;
+            const increment = finalValue / 30;
+
+            const counter = setInterval(function() {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    number.textContent = finalValue;
+                    clearInterval(counter);
+                } else {
+                    number.textContent = Math.floor(currentValue);
+                }
+            }, 50);
+        });
+    });
+</script>

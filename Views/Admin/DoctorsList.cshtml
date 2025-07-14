@@ -1,0 +1,546 @@
+﻿@model List<CareConnectEgypt.Models.Doctor>
+@{
+    ViewData["Title"] = "قائمة الأطباء";
+    Layout = null;
+
+}
+
+<style>
+    .doctors-list-container {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(135deg, #f7fcfc 0%, #ffffff 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    .doctor-card {
+        background: var(--surface-color);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--accent-color);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+        .doctor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .doctor-card.inactive {
+            opacity: 0.7;
+            border-left-color: #6c757d;
+        }
+
+    .doctor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 20px;
+    }
+
+    .doctor-name {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--heading-color);
+        margin-bottom: 5px;
+    }
+
+    .doctor-specialty {
+        color: var(--accent-color);
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+    .doctor-location {
+        color: var(--default-color);
+        font-size: 14px;
+    }
+
+    .work-type-badge {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+        .work-type-badge.clinic-only {
+            background: rgba(108, 117, 125, 0.1);
+            color: #495057;
+            border: 1px solid #6c757d;
+        }
+
+        .work-type-badge.clinic-insurance {
+            background: rgba(63, 187, 192, 0.1);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+    .doctor-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        color: var(--default-color);
+        font-size: 14px;
+    }
+
+        .info-item i {
+            color: var(--accent-color);
+            margin-left: 8px;
+            width: 16px;
+            text-align: center;
+        }
+
+    .doctor-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .action-btn.view {
+            background: rgba(63, 187, 192, 0.1);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+            .action-btn.view:hover {
+                background: var(--accent-color);
+                color: var(--contrast-color);
+            }
+
+        .action-btn.edit {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+
+            .action-btn.edit:hover {
+                background: #ffc107;
+                color: #212529;
+            }
+
+        .action-btn.delete {
+            background: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+            border: 1px solid #dc3545;
+        }
+
+            .action-btn.delete:hover {
+                background: #dc3545;
+                color: var(--contrast-color);
+            }
+
+        .action-btn.toggle {
+            background: rgba(40, 167, 69, 0.1);
+            color: #155724;
+            border: 1px solid #28a745;
+        }
+
+            .action-btn.toggle:hover {
+                background: #28a745;
+                color: var(--contrast-color);
+            }
+
+            .action-btn.toggle.inactive {
+                background: rgba(108, 117, 125, 0.1);
+                color: #495057;
+                border: 1px solid #6c757d;
+            }
+
+                .action-btn.toggle.inactive:hover {
+                    background: #6c757d;
+                    color: var(--contrast-color);
+                }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: var(--surface-color);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        color: var(--heading-color);
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .add-doctor-btn {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .add-doctor-btn:hover {
+            color: var(--contrast-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+    .filters {
+        background: var(--surface-color);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--heading-color);
+            font-size: 14px;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            background: var(--surface-color);
+            color: var(--default-color);
+            font-size: 14px;
+        }
+
+            .filter-group select:focus {
+                border-color: var(--accent-color);
+                outline: none;
+            }
+
+    .filter-btn {
+        background: var(--accent-color);
+        color: var(--contrast-color);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        height: fit-content;
+    }
+
+        .filter-btn:hover {
+            background: #2c9ea3;
+            transform: translateY(-1px);
+        }
+
+    .status-indicator {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #28a745;
+    }
+
+        .status-indicator.inactive {
+            background: #6c757d;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--default-color);
+    }
+
+        .empty-state i {
+            font-size: 64px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: var(--heading-color);
+            margin-bottom: 15px;
+        }
+
+    @@media (max-width: 768px) {
+        .doctor-info
+
+    {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .filter-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .doctor-actions {
+        justify-content: center;
+    }
+
+    }
+</style>
+
+<div class="doctors-list-container">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-user-md me-2"></i>
+                قائمة الأطباء (@Model.Count)
+            </h1>
+            <a href="@Url.Action("CreateDoctor", "Admin")" class="add-doctor-btn">
+                <i class="fas fa-plus"></i>
+                إضافة طبيب جديد
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="specialtyFilter">التخصص</label>
+                    <select id="specialtyFilter">
+                        <option value="">جميع التخصصات</option>
+                        @foreach (var specialty in CareConnectEgypt.Models.DoctorConstants.Specialties)
+                        {
+                            <option value="@specialty">@specialty</option>
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="governateFilter">المحافظة</label>
+                    <select id="governateFilter">
+                        <option value="">جميع المحافظات</option>
+                        @foreach (var governate in CareConnectEgypt.Models.DoctorConstants.Governorates)
+                        {
+                            <option value="@governate">@governate</option>
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="workTypeFilter">نوع العمل</label>
+                    <select id="workTypeFilter">
+                        <option value="">جميع الأنواع</option>
+                        <option value="ClinicOnly">عيادة خاصة فقط</option>
+                        <option value="ClinicAndInsurance">عيادة خاصة + تأمين</option>
+                    </select>
+                </div>
+                <button class="filter-btn" onclick="applyFilters()">
+                    <i class="fas fa-filter me-1"></i>
+                    تطبيق
+                </button>
+            </div>
+        </div>
+
+        <!-- Doctors List -->
+        <div id="doctorsList">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty-state">
+                    <i class="fas fa-user-md"></i>
+                    <h3>لا توجد أطباء مسجلين</h3>
+                    <p>ابدأ بإضافة أول طبيب في النظام</p>
+                    <a href="@Url.Action("CreateDoctor", "Admin")" class="add-doctor-btn">
+                        <i class="fas fa-plus"></i>
+                        إضافة طبيب جديد
+                    </a>
+                </div>
+            }
+            else
+            {
+                @foreach (var doctor in Model)
+                {
+                    <div class="doctor-card @(doctor.IsActive ? "" : "inactive")"
+                         data-specialty="@doctor.Specialty"
+                         data-governate="@doctor.Governate"
+                         data-work-type="@doctor.WorkType">
+                        <div class="status-indicator @(doctor.IsActive ? "" : "inactive")"></div>
+
+                        <div class="doctor-header">
+                            <div>
+                                <div class="doctor-name">@doctor.FullName</div>
+                                <div class="doctor-specialty">@doctor.Specialty</div>
+                                <div class="doctor-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    @doctor.Governate - @doctor.City
+                                </div>
+                            </div>
+                            <div class="work-type-badge @(doctor.WorkType == CareConnectEgypt.Models.WorkType.ClinicOnly ? "clinic-only" : "clinic-insurance")">
+                                @if (doctor.WorkType == CareConnectEgypt.Models.WorkType.ClinicOnly)
+                                {
+                                    <i class="fas fa-clinic-medical me-1"></i>
+                                    <span>عيادة خاصة</span>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-shield-alt me-1"></i>
+                                    <span>عيادة + تأمين</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="doctor-info">
+                            <div class="info-item">
+                                <i class="fas fa-phone"></i>
+                                <span>@doctor.PhoneNumber</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>@doctor.Email</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>@doctor.YearsOfExperience سنة خبرة</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>@doctor.ConsultationFees جنيه</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span>@doctor.WorkingHours</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>@doctor.CreatedDate.ToString("yyyy/MM/dd")</span>
+                            </div>
+                        </div>
+
+                        <div class="doctor-actions">
+                            <a href="@Url.Action("DoctorDetails", "Admin", new { id = doctor.Id })" class="action-btn view">
+                                <i class="fas fa-eye"></i>
+                                عرض
+                            </a>
+                            <a href="@Url.Action("EditDoctor", "Admin", new { id = doctor.Id })" class="action-btn edit">
+                                <i class="fas fa-edit"></i>
+                                تعديل
+                            </a>
+                            <form method="post" action="@Url.Action("ToggleActiveStatus", "Admin")" style="display: inline;">
+                                <input type="hidden" name="id" value="@doctor.Id" />
+                                <button type="submit" class="action-btn toggle @(doctor.IsActive ? "" : "inactive")"
+                                        onclick="return confirm('@(doctor.IsActive ? "هل تريد تعطيل هذا الطبيب؟" : "هل تريد تفعيل هذا الطبيب؟")')">
+                                    <i class="fas fa-@(doctor.IsActive ? "pause" : "play")"></i>
+                                    @(doctor.IsActive ? "تعطيل" : "تفعيل")
+                                </button>
+                            </form>
+                            <form method="post" action="@Url.Action("DeleteDoctor", "Admin")" style="display: inline;">
+                                <input type="hidden" name="id" value="@doctor.Id" />
+                                <button type="submit" class="action-btn delete"
+                                        onclick="return confirm('هل أنت متأكد من حذف @doctor.FullName؟ هذا الإجراء لا يمكن التراجع عنه.')">
+                                    <i class="fas fa-trash"></i>
+                                    حذف
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function applyFilters() {
+        const specialty = document.getElementById('specialtyFilter').value;
+        const governate = document.getElementById('governateFilter').value;
+        const workType = document.getElementById('workTypeFilter').value;
+
+        const cards = document.querySelectorAll('.doctor-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const cardSpecialty = card.getAttribute('data-specialty');
+            const cardGovernate = card.getAttribute('data-governate');
+            const cardWorkType = card.getAttribute('data-work-type');
+
+            const matchesSpecialty = !specialty || cardSpecialty === specialty;
+            const matchesGovernate = !governate || cardGovernate === governate;
+            const matchesWorkType = !workType || cardWorkType === workType;
+
+            if (matchesSpecialty && matchesGovernate && matchesWorkType) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Update the count in the header
+        document.querySelector('.page-title').innerHTML =
+            `<i class="fas fa-user-md me-2"></i>قائمة الأطباء (${visibleCount})`;
+    }
+
+    // Clear filters
+    function clearFilters() {
+        document.getElementById('specialtyFilter').value = '';
+        document.getElementById('governateFilter').value = '';
+        document.getElementById('workTypeFilter').value = '';
+        applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate cards on load
+        const cards = document.querySelectorAll('.doctor-card');
+        cards.forEach(function(card, index) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+
+            setTimeout(function() {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>

@@ -1,0 +1,879 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Favicons -->
+    <link href="/img/favicon.png" rel="icon">
+    <link href="/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="/vendor/aos/aos.css" rel="stylesheet">
+    <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+    <!-- Main CSS File -->
+    <link href="/css/main.css" rel="stylesheet">
+
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>@ViewData["Title"]</title>
+
+    <style>
+        /* Styles for user welcome section */
+        .user-welcome {
+            background: linear-gradient(135deg, #3fbbc0, #2c9ea3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-left: 10px;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(63, 187, 192, 0.3);
+        }
+
+        .user-dropdown {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+            .user-dropdown .dropdown-menu {
+                position: absolute !important;
+                right: 0 !important;
+                left: auto !important;
+                min-width: 200px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                transform-origin: top right;
+                box-sizing: border-box;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.15s ease, visibility 0.15s ease;
+            }
+
+                .user-dropdown .dropdown-menu.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+        /* Fix for all dropdowns in RTL to prevent shifting */
+        .nav-item.dropdown {
+            flex-shrink: 0;
+        }
+
+        .navmenu .nav-link {
+            font-weight: 700 !important;
+        }
+
+        .nav-item.dropdown .dropdown-menu {
+            position: absolute !important;
+            right: 0 !important;
+            left: auto !important;
+            transform-origin: top right;
+            box-sizing: border-box;
+            transition: background-color 0.15s ease;
+        }
+
+        .login-form {
+            padding: 20px;
+            min-width: 280px;
+        }
+
+        .welcome-message {
+            background: #e8f5f5;
+            border: 1px solid #3fbbc0;
+            color: #2c9ea3;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        /* Alert styles */
+        .alert-custom {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideInRight 0.5s ease;
+        }
+
+        @@keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Enhanced styles for clinic features */
+        .nav-item .badge {
+            font-size: 0.7rem;
+            padding: 0.25em 0.4em;
+            margin-left: 0.5rem;
+        }
+
+        .dropdown-item.new-feature {
+            background: linear-gradient(45deg, #e3f2fd, #f3e5f5);
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+            .dropdown-item.new-feature:hover {
+                background: linear-gradient(45deg, #bbdefb, #e1bee7);
+            }
+
+        /* Notification badge */
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Login Prompt Styles */
+        .login-prompt-glow {
+            animation: loginPromptGlow 2s ease-in-out infinite alternate;
+            border: 2px solid #007bff !important;
+            box-shadow: 0 0 20px rgba(0, 123, 255, 0.6) !important;
+        }
+
+        .login-prompt-message {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @@keyframes loginPromptGlow {
+            from {
+                box-shadow: 0 0 20px rgba(0, 123, 255, 0.4);
+                border-color: rgba(0, 123, 255, 0.8);
+            }
+
+            to {
+                box-shadow: 0 0 30px rgba(0, 123, 255, 0.8);
+                border-color: #007bff;
+            }
+        }
+
+        @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-form-enhanced {
+            padding: 20px;
+            min-width: 320px;
+            background: linear-gradient(135deg, #f8f9ff, #fff);
+            border-radius: 10px;
+        }
+
+            .login-form-enhanced .form-control {
+                border-radius: 8px;
+                border: 2px solid #e3e6f0;
+                padding: 0.75rem 1rem;
+                transition: all 0.3s ease;
+            }
+
+                .login-form-enhanced .form-control:focus {
+                    border-color: #4e73df;
+                    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+                }
+
+            .login-form-enhanced .btn {
+                border-radius: 8px;
+                padding: 0.75rem;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+                .login-form-enhanced .btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                }
+
+        /* Ensure all text areas are editable */
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+            textarea:disabled,
+            textarea[readonly] {
+                background-color: #f8f9fa !important;
+                cursor: not-allowed !important;
+            }
+
+        /* Ensure proper page layout and footer spacing */
+        body {
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .container {
+            margin-bottom: 0; /* Reduced space for footer */
+        }
+
+        footer {
+            margin-top: auto;
+            background: #343a40;
+            color: white;
+            padding: 20px 0;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+
+        /* Prevent form elements from being accidentally disabled */
+        .form-control:not([readonly]):not([disabled]) {
+            background-color: #fff;
+            cursor: text;
+        }
+
+        .form-control:focus {
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        /* تغيير لون أيقونة العيادات الخاصة */
+        .custom-icon-color {
+            color: #3fbbc0 !important;
+        }
+
+        .user-dropdown .dropdown-menu {
+            transition: opacity 0.3s ease;
+            display: block; /* يعطل اختفاء المفاجئ */
+        }
+
+        .dropdown-menu .dropdown-item:focus,
+        .dropdown-menu .dropdown-item:active,
+        .dropdown-menu .dropdown-item:hover {
+            background-color: #e8f5f5 !important;
+            color: #2c9ea3 !important;
+            outline: none !important;
+        }
+
+        .dropdown-menu .dropdown-item {
+            background-color: transparent !important;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+            /* إزالة اللون الثابت بعد الضغط */
+            .dropdown-menu .dropdown-item:focus:not(:hover),
+            .dropdown-menu .dropdown-item:active:not(:hover) {
+                background-color: transparent !important;
+                color: #3fbbc0 !important;
+            }
+
+            .dropdown-menu .dropdown-item:focus,
+            .dropdown-menu .dropdown-item:active {
+                background-color: transparent !important;
+                color: #3fbbc0 !important;
+                outline: none !important;
+                box-shadow: none !important;
+            }
+
+        a.logo .sitename {
+            color: #3fbbc0 !important;
+            font-family: 'Arial', sans-serif;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+            a.logo .sitename:hover {
+                color: #319c8e !important;
+                transform: scale(1.05);
+            }
+
+
+
+        header.header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .navmenu .nav-link {
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 14px;
+            color: #333 !important;
+            transition: all 0.3s ease-in-out;
+            border-radius: 8px;
+        }
+
+            .navmenu .nav-link:hover,
+            .navmenu .nav-link:focus,
+            .navmenu .nav-link.active {
+                background-color: #e8f5f5;
+                color: #3fbbc0 !important;
+                transform: translateY(-1px);
+            }
+
+        .dropdown-menu .dropdown-item {
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+            .dropdown-menu .dropdown-item:hover {
+                background: linear-gradient(135deg, #dff7f9, #e0f2f1);
+                color: #2c9ea3;
+            }
+
+        .mobile-nav-toggle {
+            font-size: 24px;
+            color: #3fbbc0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+            .mobile-nav-toggle:hover {
+                transform: scale(1.1);
+            }
+    </style>
+</head>
+<body>
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible alert-custom" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible alert-custom" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info alert-dismissible alert-custom" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            @TempData["InfoMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Header -->
+    <header id="header" class="header sticky-top">
+        <div class="branding d-flex align-items-center">
+            <div class="container position-relative d-flex align-items-center justify-content-end">
+                <a href="/home/index" class="logo d-flex align-items-center me-auto">
+                    <h1 class="sitename">CareConnect Egypt</h1>
+                </a>
+
+                <nav id="navmenu" class="navmenu" style="direction: rtl; text-align: right;">
+                    <ul style="display: flex; flex-direction: row-reverse; gap: 5px;">
+                        <li class="nav-item"><a class="nav-link" href="/home/about">من نحن؟</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات أخرى</a>
+                            <ul class="dropdown-menu" aria-labelledby="firstAidDropdown">
+                                <li><a class="dropdown-item" href="/home/FirstAid">الاسعافات الأولية</a></li>
+                                <li><a class="dropdown-item" href="/home/calculate">مؤشر كتلة الجسم</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/home/chat">الدردشة الطبية</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Forum" asp-action="Index"><b>المنتدى الطبي</b></a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="insuranceDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات التأمين</a>
+                            <ul class="dropdown-menu" aria-labelledby="insuranceDropdown">
+                                <li><a class="dropdown-item" asp-controller="Insurance" asp-action="RequestInsurance">طلب دواء من التأمين</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Clinics Navigation -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="clinicsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-clinic-medical custom-icon-color"></i>
+                                العيادات الخاصة
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="clinicsDropdown">
+                                <li>
+                                    <a class="dropdown-item" href="/Clinic/AllClinics">
+                                        <i class="fas fa-clinic-medical me-2"></i>جميع العيادات الخاصة
+                                        <small class="d-block text-muted">بحث متقدم • تقييمات • حجز فوري</small>
+                                    </a>
+                                </li>
+
+                                @if (Context.Session.GetInt32("UserId") != null)
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Clinic/MyAppointments">
+                                            <i class="fas fa-calendar-check me-2"></i>مواعيدي في العيادات
+                                            <span class="badge bg-primary ms-2" id="clinicAppointmentCount" style="display: none;">0</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+
+                        <!-- Hospitals Navigation -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="hospitalsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-hospital" style="color: #3fbbc0;"></i>
+                                المستشفيات
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="hospitalsDropdown">
+                                <li>
+                                    <a class="dropdown-item" href="/Hospital/Index">
+                                        <i class="fas fa-hospital me-2"></i>جميع المستشفيات
+                                        <small class="d-block text-muted">حكومية وخاصة • حجز بالتخصص</small>
+                                    </a>
+                                </li>
+
+                                @if (Context.Session.GetInt32("UserId") != null)
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Hospital/MyAppointments">
+                                            <i class="fas fa-calendar-check me-2"></i>مواعيدي في المستشفيات
+                                            <span class="badge bg-info ms-2" id="hospitalAppointmentCount" style="display: none;">0</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+
+                        <!-- Conditional Navigation for Login/Registration -->
+                        @if (Context.Session.GetInt32("UserId") != null)
+                        {
+                            <!-- User is logged in - Show welcome and logout -->
+                            <li class="nav-item dropdown user-dropdown">
+                                <a class="nav-link dropdown-toggle user-welcome" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+
+                                    <i class="fas fa-user-circle me-1"></i>
+                                    مرحباً @Context.Session.GetString("UserName")
+                                    <!-- Notification badge for new reviews/appointments -->
+                                    <span class="notification-badge" id="globalNotificationBadge" style="display: none;">!</span>
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                                    <li class="dropdown-header">
+                                        <strong>@Context.Session.GetString("UserFullName")</strong><br>
+                                        <small class="text-muted">@Context.Session.GetString("UserEmail")</small>
+                                    </li>
+
+                                    <!-- NEW: Enhanced Clinic Management -->
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="dropdown-header" style="color: #3fbbc0;">
+                                        <i class="fas fa-clinic-medical me-1" style="color: #3fbbc0;"></i> إدارة المواعيد
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Clinic/MyAppointments">
+                                            <i class="fas fa-calendar-alt me-2"></i>مواعيدي
+                                            <span class="badge bg-info ms-2" id="upcomingAppointments" style="display: none;">0</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Clinic/PrivateClinics">
+                                            <i class="fas fa-search me-2"></i>البحث عن عيادات
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="/Insurance/MyRequests">
+                                            <i class="fas fa-inbox me-2"></i>صندوق الوارد
+                                            <span class="badge bg-danger rounded-pill ms-2" id="unreadCount" style="display: none;">0</span>
+                                        </a>
+                                    </li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-history me-2"></i>سجل المواعيد</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="/user/logout"><i class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج</a></li>
+
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- User not logged in - Show login/registration options -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="authDropdown" role="button" aria-expanded="false">
+                                    <i class="fas fa-user me-1"></i> حسابي
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="authDropdown">
+                                    <li>
+                                        <div class="text-center py-2" style="background: linear-gradient(135deg, #3fbbc0, #2c9ea3); border-radius: 10px 10px 0 0;">
+                                            <a href="/doctor/login" class="text-white text-decoration-none d-block py-2">
+                                                <i class="fas fa-user-md me-2"></i>
+                                                اضغط هنا لتسجيل الدخول كطبيب
+                                            </a>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-0"></li>
+                                    <li>
+                                        <div class="login-form" id="loginFormContainer">
+                                            <!-- Login required message will be inserted here by JavaScript -->
+                                            <h6 class="mb-3 text-center">
+                                                <i class="fas fa-sign-in-alt me-1" style="color: #3fbbc0;"></i>
+                                                تسجيل الدخول
+                                            </h6>
+                                            <form action="/user/login" method="post" id="quickLoginForm">
+                                                @if (TempData["ReturnUrl"] != null)
+                                                {
+                                                    <input type="hidden" name="returnUrl" value="@TempData["ReturnUrl"]" />
+                                                }
+                                                <div class="mb-3">
+                                                    <label class="form-label small">البريد الإلكتروني</label>
+                                                    <input type="email" class="form-control" name="email" placeholder="أدخل بريدك الإلكتروني" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label small">كلمة المرور</label>
+                                                    <input type="password" class="form-control" name="password" placeholder="أدخل كلمة المرور" required>
+                                                </div>
+                                                <button type="submit" class="btn btn-success w-100 mb-2">
+                                                    <i class="fas fa-sign-in-alt me-1"></i> دخول
+                                                </button>
+
+                                            </form>
+                                            <hr class="my-3">
+                                            <div class="text-center">
+                                                <p class="small mb-2">ليس لديك حساب؟</p>
+                                                <a href="/user/register" class="btn btn-outline-success w-100">
+                                                    <i class="fas fa-user-plus me-1"></i>إنشاء حساب جديد
+                                                </a>
+
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Welcome Message Bar (if just registered/logged in) -->
+    @if (TempData["WelcomeMessage"] != null)
+    {
+        <div class="welcome-message">
+            <i class="fas fa-hand-sparkles me-2"></i>
+            @TempData["WelcomeMessage"]
+        </div>
+    }
+
+    <!-- Preloader -->
+    <div id="preloader"></div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main role="main" class="py-2" style="margin-bottom: 60px; min-height: calc(100vh - 150px);">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Vendor JS Files -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/php-email-form/validate.js"></script>
+    <script src="/vendor/aos/aos.js"></script>
+    <script src="/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="/vendor/swiper/swiper-bundle.min.js"></script>
+
+    <!-- Main JS File -->
+    <script src="/js/main.js"></script>
+
+    <!-- Enhanced JavaScript for New Features -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-hide alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert-custom');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Load unread insurance requests count
+            if (document.getElementById('unreadCount')) {
+                fetch('/Insurance/GetUnreadRequestsCount')
+                    .then(response => response.json())
+                    .then(data => {
+                        const badge = document.getElementById('unreadCount');
+                        if (data.count > 0) {
+                            badge.textContent = data.count;
+                            badge.style.display = 'inline-block';
+                        }
+                    })
+                    .catch(error => {
+                        console.log('Could not load unread count:', error);
+                    });
+            }
+
+            // NEW: Load upcoming appointments count
+            if (document.getElementById('upcomingAppointments')) {
+                fetch('/Clinic/GetUpcomingAppointmentsCount')
+                    .then(response => response.json())
+                    .then(data => {
+                        const badge = document.getElementById('upcomingAppointments');
+                        const appointmentBadge = document.getElementById('appointmentCount');
+
+                        if (data.count > 0) {
+                            badge.textContent = data.count;
+                            badge.style.display = 'inline-block';
+
+                            if (appointmentBadge) {
+                                appointmentBadge.textContent = data.count;
+                                appointmentBadge.style.display = 'inline-block';
+                            }
+
+                            // Show global notification badge
+                            const globalBadge = document.getElementById('globalNotificationBadge');
+                            if (globalBadge) {
+                                globalBadge.style.display = 'flex';
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.log('Could not load appointments count:', error);
+                    });
+            }
+
+            // NEW: Add active navigation highlighting
+            const currentPath = window.location.pathname.toLowerCase();
+            const navLinks = document.querySelectorAll('.nav-link, .dropdown-item');
+
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href')?.toLowerCase();
+                if (href && currentPath.includes(href) && href !== '/' && href !== '#') {
+                    link.classList.add('active');
+
+                    // If it's a dropdown item, also highlight the parent dropdown
+                    const parentDropdown = link.closest('.dropdown');
+                    if (parentDropdown) {
+                        const dropdownToggle = parentDropdown.querySelector('.dropdown-toggle');
+                        if (dropdownToggle) {
+                            dropdownToggle.classList.add('active');
+                        }
+                    }
+                }
+            });
+
+            // NEW: Enhanced tooltip for new features
+            const newFeatures = document.querySelectorAll('.new-feature');
+            newFeatures.forEach(feature => {
+                feature.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(-5px)';
+                    this.style.transition = 'transform 0.2s ease';
+                });
+
+                feature.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+
+            // NEW: Check for appointment reminders
+            if (document.getElementById('globalNotificationBadge')) {
+                checkAppointmentReminders();
+            }
+
+            // NEW: Handle login prompt
+            const loginPrompt = new URLSearchParams(window.location.search).get('loginPrompt');
+            if (loginPrompt) {
+                setTimeout(() => {
+                    handleLoginPrompt();
+                }, 100);
+            }
+
+            function handleLoginPrompt() {
+                const authDropdown = document.getElementById('authDropdown');
+                const loginFormContainer = document.getElementById('loginFormContainer');
+
+                if (authDropdown && loginFormContainer) {
+                    // Add glowing effect to the dropdown button
+                    authDropdown.classList.add('login-prompt-glow');
+
+                    // Automatically open the dropdown
+                    const dropdownToggle = new bootstrap.Dropdown(authDropdown);
+                    dropdownToggle.show();
+
+                    // Enhanced the login form
+                    loginFormContainer.classList.add('login-form-enhanced');
+
+                    // Add login required message
+                    const loginMessage = '@TempData["LoginRequired"]' || 'يرجى تسجيل الدخول للوصول إلى هذه الميزة';
+                    if (loginMessage && loginMessage !== '') {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'login-prompt-message';
+                        messageDiv.innerHTML = <i class="fas fa-exclamation-circle me-2"></i>${loginMessage};
+                        loginFormContainer.insertBefore(messageDiv, loginFormContainer.firstChild);
+                    }
+
+                    // Auto-focus on email field after animation
+                    setTimeout(() => {
+                        const emailInput = loginFormContainer.querySelector('input[type="email"]');
+                        if (emailInput) {
+                            emailInput.focus();
+                        }
+                    }, 600);
+
+                    // Remove glow effect after some time
+                    setTimeout(() => {
+                        authDropdown.classList.remove('login-prompt-glow');
+                    }, 4000);
+
+                    // Remove the loginPrompt parameter from URL without page reload
+                    const url = new URL(window.location);
+                    url.searchParams.delete('loginPrompt');
+                    window.history.replaceState(null, '', url);
+                }
+            }
+        });
+
+        // NEW: Function to check for upcoming appointment reminders
+        function checkAppointmentReminders() {
+            fetch('/Clinic/GetAppointmentReminders')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.hasReminders) {
+                        const globalBadge = document.getElementById('globalNotificationBadge');
+                        if (globalBadge) {
+                            globalBadge.style.display = 'flex';
+                            globalBadge.title = 'لديك مواعيد قريبة';
+                        }
+
+                        // Show notification for urgent reminders
+                        if (data.urgentCount > 0) {
+                            showNotification(لديك ${data.urgentCount} موعد غداً, 'warning');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.log('Could not load appointment reminders:', error);
+                });
+        }
+
+        // NEW: Enhanced notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = alert alert-${type} alert-dismissible alert-custom;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+
+        }
+                document.addEventListener('DOMContentLoaded', function () {
+            const userDropdown = document.querySelector('.user-dropdown');
+
+
+        });
+                document.addEventListener("DOMContentLoaded", function () {
+            const dropdownToggle = document.getElementById('authDropdown');
+            const dropdownMenu = dropdownToggle?.parentElement?.querySelector('.dropdown-menu');
+
+            if (dropdownToggle && dropdownMenu) {
+                dropdownToggle.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // غلق كل القوائم المفتوحة أولاً
+                    document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                        menu.classList.remove('show');
+                    });
+
+                    // فتح القائمة الحالية فقط
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // غلق القائمة عند الضغط خارجها
+                document.addEventListener('click', function (e) {
+                    if (!dropdownMenu.contains(e.target) && !dropdownToggle.contains(e.target)) {
+                        dropdownMenu.classList.remove('show');
+                    }
+                });
+            }
+        });
+
+
+    </script>
+    <script>
+        // إغلاق القائمة المنسدلة عند الضغط خارجها
+        document.addEventListener('click', function (event) {
+            const userDropdownToggle = document.getElementById('userDropdown');
+            const userDropdownMenu = document.querySelector('#userDropdown + .dropdown-menu');
+
+            if (!userDropdownToggle.contains(event.target) && !userDropdownMenu.contains(event.target)) {
+                const dropdown = bootstrap.Dropdown.getInstance(userDropdownToggle);
+                if (dropdown) {
+                    dropdown.hide();
+                } else {
+                    // fallback: إزالة الكلاس يدويًا
+                    userDropdownMenu.classList.remove('show');
+                }
+            }
+        });
+
+        // التأكد من إزالة الـ hover/focus بعد الضغط
+        document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(item => {
+            item.addEventListener('click', function () {
+                this.blur();
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,449 @@
+@model List<Clinic>
+@{
+    ViewBag.Title = "العيادات الخاصة";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-clinic-medical text-primary"></i>
+                        العيادات الخاصة
+                    </h3>
+                    <span class="badge badge-primary badge-pill">
+                        @Model.Count عيادة
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Search and Filter Section -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-search"></i>
+                                        البحث والفلترة
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <form asp-action="PrivateClinics" method="get" class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">البحث العام</label>
+                                            <input type="text" name="search" class="form-control" 
+                                                   placeholder="ابحث عن طبيب، عيادة، أو تخصص..." 
+                                                   value="@ViewBag.SearchTerm">
+                                        </div>
+                                        
+                                        <div class="col-md-3">
+                                            <label class="form-label">التخصص</label>
+                                            <select name="specialty" class="form-select">
+                                                <option value="">جميع التخصصات</option>
+                                                @foreach (var specialty in ViewBag.Specialties)
+                                                {
+                                                    <option value="@specialty" selected="@(ViewBag.SelectedSpecialty == specialty)">
+                                                        @specialty
+                                                    </option>
+                                                }
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-md-3">
+                                            <label class="form-label">المحافظة</label>
+                                            <select name="governorate" id="governorateSelect" class="form-select">
+                                                <option value="">جميع المحافظات</option>
+                                                @foreach (var governorate in ViewBag.Governorates)
+                                                {
+                                                    <option value="@governorate" selected="@(ViewBag.SelectedGovernorate == governorate)">
+                                                        @governorate
+                                                    </option>
+                                                }
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-md-3">
+                                            <label class="form-label">المدينة</label>
+                                            <select name="city" id="citySelect" class="form-select">
+                                                <option value="">جميع المدن</option>
+                                                @if (ViewBag.Cities != null)
+                                                {
+                                                    @foreach (var city in ViewBag.Cities)
+                                                    {
+                                                        <option value="@city" selected="@(ViewBag.SelectedCity == city)">
+                                                            @city
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-12">
+                                            <button type="submit" class="btn text-white" style="background-color: #3fbbc0; border-color: #3fbbc0;">
+                                                <i class="fas fa-search"></i>
+                                                بحث
+                                            </button>
+
+                                            <a href="@Url.Action("PrivateClinics")" class="btn btn-outline-secondary">
+                                                <i class="fas fa-times"></i>
+                                                إعادة تعيين
+                                            </a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Section -->
+                    @if (Model.Any())
+                    {
+                        <div class="row">
+                            @foreach (var clinic in Model)
+                            {
+                                <div class="col-lg-6 col-xl-4 mb-4">
+                                    <div class="card h-100 clinic-card">
+                                        @if (!string.IsNullOrEmpty(clinic.PhotoUrl))
+                                        {
+                                            <img src="@clinic.PhotoUrl" class="card-img-top clinic-photo" alt="@clinic.Name" onerror="this.src='/img/clinics/default_clinic.jpg'">
+                                        }
+                                        else
+                                        {
+                                            <img src="/img/clinics/default_clinic.jpg" class="card-img-top clinic-photo" alt="@clinic.Name">
+                                        }
+                                        
+                                        <div class="card-header clinic-header">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="card-title mb-0">@clinic.Name</h5>
+                                                @if (clinic.ReviewCount > 0)
+                                                {
+                                                    <div class="rating-display">
+                                                        <span class="rating-stars">
+                                                            @for (int i = 1; i <= 5; i++)
+                                                            {
+                                                                if (i <= clinic.AverageRating)
+                                                                {
+                                                                    <i class="fas fa-star text-warning"></i>
+                                                                }
+                                                                else if (i - 0.5 <= clinic.AverageRating)
+                                                                {
+                                                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="far fa-star text-warning"></i>
+                                                                }
+                                                            }
+                                                        </span>
+                                                        <small class="text-muted">(@clinic.ReviewCount)</small>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">لا توجد تقييمات</small>
+                                                }
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="card-body">
+                                            <div class="doctor-info mb-3">
+                                                <h6 class="doctor-name">
+                                                    <i class="fas fa-user-md text-primary"></i>
+                                                    @clinic.Doctor.FullName
+                                                </h6>
+                                                <p class="specialty text-muted mb-2">
+                                                    <i class="fas fa-stethoscope"></i>
+                                                    @clinic.Doctor.Specialty
+                                                </p>
+                                                @if (clinic.Doctor.YearsOfExperience > 0)
+                                                {
+                                                    <p class="experience text-muted mb-0">
+                                                        <i class="fas fa-medal"></i>
+                                                        @clinic.Doctor.YearsOfExperience سنة خبرة
+                                                    </p>
+                                                }
+                                            </div>
+                                            
+                                            <div class="clinic-details">
+                                                <p class="mb-1">
+                                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                                    @clinic.GetFullAddress()
+                                                </p>
+                                                
+                                                <p class="mb-1">
+                                                    <i class="fas fa-phone text-success"></i>
+                                                    @clinic.PhoneNumber
+                                                </p>
+                                                
+                                                <p class="mb-1">
+                                                    <i class="fas fa-clock text-info"></i>
+                                                    @clinic.GetFormattedWorkingHours()
+                                                </p>
+                                                
+                                                @if (clinic.ConsultationFees.HasValue)
+                                                {
+                                                    <p class="mb-1">
+                                                        <i class="fas fa-money-bill-wave text-warning"></i>
+                                                        رسوم الكشف: @clinic.ConsultationFees.Value.ToString("C", new System.Globalization.CultureInfo("ar-EG"))
+                                                    </p>
+                                                }
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="card-footer bg-transparent">
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <a href="@Url.Action("BookAppointment", new { id = clinic.Id })" 
+                                                       class="btn btn-primary btn-sm w-100">
+                                                        <i class="fas fa-calendar-plus"></i>
+                                                        حجز موعد
+                                                    </a>
+                                                </div>
+                                                <div class="col-6">
+                                                    <a href="@Url.Action("ClinicReviews", "Review", new { id = clinic.Id })" 
+                                                       class="btn btn-outline-info btn-sm w-100">
+                                                        <i class="fas fa-star"></i>
+                                                        التقييمات
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h4>لا توجد عيادات تطابق معايير البحث</h4>
+                            <p class="text-muted">جرب تعديل معايير البحث أو إعادة تعيينها</p>
+                            <a href="@Url.Action("PrivateClinics")" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i>
+                                عرض جميع العيادات
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .clinic-card {
+        transition: transform 0.2s ease-in-out;
+        border: 1px solid #e3e6f0;
+        overflow: hidden;
+    }
+    
+    .clinic-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .clinic-photo {
+        height: 200px;
+        object-fit: cover;
+        width: 100%;
+    }
+    
+    .clinic-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-bottom: 1px solid #dee2e6;
+        padding: 1rem;
+    }
+    
+    .clinic-header .card-title {
+        color: #495057;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .doctor-info {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .doctor-name {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .doctor-name i {
+        margin-left: 0.5rem;
+    }
+    
+    .specialty, .experience {
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .specialty i, .experience i {
+        margin-left: 0.5rem;
+        width: 16px;
+    }
+    
+    .rating-display {
+        font-size: 0.9rem;
+    }
+    
+    .rating-stars {
+        color: #ffc107;
+    }
+    
+    .clinic-details {
+        font-size: 0.9rem;
+    }
+    
+    .clinic-details i {
+        width: 20px;
+        text-align: center;
+        margin-left: 0.5rem;
+    }
+    
+    .clinic-details p {
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const governorateSelect = document.getElementById('governorateSelect');
+        const citySelect = document.getElementById('citySelect');
+        const searchForm = document.querySelector('form');
+        const searchInput = document.querySelector('input[name="search"]');
+        
+        // Enhanced city loading with loading indicator
+        governorateSelect.addEventListener('change', function() {
+            const selectedGovernorate = this.value;
+            
+            // Show loading state
+            citySelect.innerHTML = '<option value="">جاري التحميل...</option>';
+            citySelect.disabled = true;
+            
+            if (selectedGovernorate) {
+                // Fetch cities for the selected governorate
+                fetch(`/Clinic/GetCitiesForGovernorate?governorate=${encodeURIComponent(selectedGovernorate)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        citySelect.innerHTML = '<option value="">جميع المدن</option>';
+                        citySelect.disabled = false;
+                        
+                        if (data.success && data.cities) {
+                            data.cities.forEach(city => {
+                                const option = document.createElement('option');
+                                option.value = city;
+                                option.textContent = city;
+                                citySelect.appendChild(option);
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching cities:', error);
+                        citySelect.innerHTML = '<option value="">خطأ في التحميل</option>';
+                        citySelect.disabled = false;
+                    });
+            } else {
+                citySelect.innerHTML = '<option value="">جميع المدن</option>';
+                citySelect.disabled = false;
+            }
+        });
+        
+        // Real-time search with debouncing
+        let searchTimeout;
+        searchInput?.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (this.value.length >= 2 || this.value.length === 0) {
+                    searchForm.submit();
+                }
+            }, 500);
+        });
+        
+        // Smooth animations for clinic cards
+        const clinicCards = document.querySelectorAll('.clinic-card');
+        clinicCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.3s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+        
+        // Enhanced booking modal functionality
+        const bookingButtons = document.querySelectorAll('a[href*="BookAppointment"]');
+        bookingButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Add loading state
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+                this.classList.add('disabled');
+                
+                // Reset after a delay if navigation fails
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-calendar-plus"></i> حجز موعد';
+                    this.classList.remove('disabled');
+                }, 3000);
+            });
+        });
+        
+        // Star rating hover effects
+        const ratingStars = document.querySelectorAll('.rating-stars');
+        ratingStars.forEach(stars => {
+            const starElements = stars.querySelectorAll('i');
+            starElements.forEach(star => {
+                star.addEventListener('mouseenter', function() {
+                    star.style.transform = 'scale(1.2)';
+                });
+                star.addEventListener('mouseleave', function() {
+                    star.style.transform = 'scale(1)';
+                });
+            });
+        });
+        
+        // Quick search functionality
+        const quickSearchButtons = document.querySelectorAll('[data-quick-search]');
+        quickSearchButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const searchTerm = this.getAttribute('data-quick-search');
+                searchInput.value = searchTerm;
+                searchForm.submit();
+            });
+        });
+        
+        // Auto-submit form when specialty or governorate changes
+        const autoSubmitSelects = document.querySelectorAll('select[name="specialty"], select[name="governorate"]');
+        autoSubmitSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                // Add small delay for better UX
+                setTimeout(() => {
+                    searchForm.submit();
+                }, 300);
+            });
+        });
+        
+        // Add loading overlay for form submissions
+        searchForm.addEventListener('submit', function() {
+            const submitButton = this.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري البحث...';
+                submitButton.disabled = true;
+            }
+        });
+        
+        // Tooltip initialization for rating displays
+        const ratingElements = document.querySelectorAll('.rating-display');
+        ratingElements.forEach(element => {
+            element.setAttribute('title', `متوسط التقييم: ${element.textContent.trim()}`);
+        });
+    });
+</script> 

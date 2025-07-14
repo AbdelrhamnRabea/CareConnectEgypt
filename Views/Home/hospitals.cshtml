@@ -1,0 +1,449 @@
+﻿@{
+    ViewData["Title"] = "المستشفيات";
+}
+
+<style>
+    /* General Styles */
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f7fa;
+    }
+
+    /* Container Styles */
+    .container {
+    }
+
+    /* Card Styles */
+    .card {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        background-color: #fff;
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .card-img-top {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    /* Card Body Styling */
+    .card-body {
+        direction:rtl;
+        padding: 25px;
+    }
+
+    .card-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .card-text {
+        font-size: 16px;
+        color: #555;
+        margin-bottom: 15px;
+    }
+
+    /* Dropdown Styles */
+    .dropdown-container {
+        margin-bottom: 20px;
+    }
+
+    .search-input {
+        direction:rtl;
+        width: 60%;
+        padding: 20px;
+        margin: 20px;
+        font-size: 18px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        outline: none;
+    }
+
+    .search-button {
+        background-color: #3fbbc0;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+  
+    }
+
+        .search-button:hover {
+            background-color: #49d3d8;
+        }
+</style>
+
+<!-- Dropdown for selecting governorate and center -->
+<head>
+
+
+    <!----------------------------------------------------------------------------------->
+
+
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Pod Talk - Free Bootstrap 5 CSS Template</title>
+
+    <!-- CSS FILES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&family=Sono:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+
+    <link rel="stylesheet" href="css/bootstrap-icons.css">
+
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+
+    <link rel="stylesheet" href="css/owl.theme.default.min.css">
+
+    <link href="css/templatemo-pod-talk.css" rel="stylesheet">
+ 
+                     
+<div class="dropdown-container">
+    <h2 class="text-center mb-4" style="font-family: 'Arial', sans-serif; color: #3fbbc0; font-size:40px; margin-top: 20px;">المستشفيات</h2>
+    <div dir="rtl">
+    <select id="governorate" class="search-input" onchange="updateCenters()">
+            <option value="">اختر محافظة</option>
+            <option value="الجيزة">الجيزة</option>
+            <option value="القاهرة">القاهرة</option>
+            <option value="المنوفية">المنوفية</option>
+            <option value="الإسكندرية">الإسكندرية</option>
+            <option value="الشرقية">الشرقية</option>
+            <option value="الدقهلية">الدقهلية</option>
+            <option value="كفر الشيخ">كفر الشيخ</option>
+            <option value="الفيوم">الفيوم</option>
+            <option value="أسيوط">أسيوط</option>
+            <option value="سوهاج">سوهاج</option>
+            <option value="أسوان">أسوان</option>
+            <option value="الأقصر">الأقصر</option>
+            <option value="قنا">قنا</option>
+            <option value="بني سويف">بني سويف</option>
+            <option value="المنيا">المنيا</option>
+            <option value="مطروح">مطروح</option>
+            <option value="شمال سيناء">شمال سيناء</option>
+            <option value="جنوب سيناء">جنوب سيناء</option>
+            <option value="السويس">السويس</option>
+            <option value="البحر الأحمر">البحر الأحمر</option>
+            <option value="دمياط">دمياط</option>
+            <option value="الإسماعيلية">الإسماعيلية</option>
+            <option value="الجيزة">الجيزة</option>
+            <option value="الوادى الجديد">الوادى الجديد</option>
+    </select>
+    
+    <select id="center" class="search-input">
+        <option value="">اختر المركز</option>
+    </select>
+       
+   
+
+    <button class="search-button" onclick="filterHospitals()">بحث</button>
+
+    </div>
+</div>
+
+<!-- Hospitals List -->
+<div class="row row-cols-1 row-cols-md-2 g-4" id="hospitals-list">
+    <div class="col" data-governorate="المنوفية" data-center="قويسنا">
+        <div class="card">
+            <img src="~/img/Quesna.jpg" class="card-img-top">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى قويسنا المركزي</h5>
+                <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة - جراحة - أشعة)</p>
+                <p class="card-text">الموقع:📍 طريق القاهرة – الإسكندرية الزراعي، قويسنا مستشفى حكومي يقدم خدمات طبية متنوعة</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/3RVnfLLFMSvgE5TD7' style='color:red;display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button">حجز موعد</a>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col" data-governorate="المنوفية" data-center="قويسنا">
+        <div class="card">
+            <img src="~/img/elaraby.webp" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى العربي</h5>
+                <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة - عظام)</p>
+                <p class="card-text">الموقع: 📍 شارع عبد المحسن الصباحي، قويسنا مستشفى خاص يقدم خدمات طبية متقدمة</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/qwKuxsGotaRTUXS89' style='color:red; display: block; margin-bottom:15px;' >   خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col" data-governorate="المنوفية" data-center="شبين الكوم">
+        <div class="card">
+            <img src="~/img/شبين الكوم التعليمي.jpg" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى شبين الكوم التعليمي</h5>
+                <p class="card-text">التخصص: شامل جميع التخصصات</p>
+                <p class="card-text">الموقع: 📍 شبين الكوم مستشفى تعليمي يقدم خدمات طبية متنوعة</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/axepWGNuZEUTru7fA' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col" data-governorate="المنوفية" data-center="شبين الكوم">
+        <div class="card">
+            <img src="~/img/elshefaa.png" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى الشفاء التخصصي</h5>
+                <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة - عظام)</p>
+                <p class="card-text">الموقع: 📍 شارع جمال عبد الناصر، شبين الكوم مستشفى خاص يقدم خدمات طبية متخصصة</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/SMqo3MmmMks54wim8' style='color:red; display: block; margin-bottom:15px;'>   خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col" data-governorate="المنوفية" data-center="شبين الكوم">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipO6GwEP6qSTV2HkcS63MmBX0PqDghb16cq5eRrr=w408-h354-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى المواساة الإسلامي التخصصي</h5>
+                <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة - عظام)</p>
+                <p class="card-text">الموقع: 📍 شارع البر الشرقي، شبين الكوم مستشفى خاص يقدم خدمات طبية متنوعة</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/DkPwL4A94RT39J627' style='color:red; display: block; margin-bottom:15px;'>   خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <div class="col" data-governorate="المنوفية" data-center="شبين الكوم">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipP1bORhbX3Rs6Yfexeza2C_JuqmZwgaLcgoXv8B=w408-h725-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى الصدر</h5>
+                <p class="card-text">التخصص: أمراض صدر)</p>
+                <p class="card-text">الموقع:  📍 مجمع المستشفيات، شبين الكوم مستشفى حكومي متخصص في أمراض الصدر</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/okPE5GrxM8adLnRJ9' style='color:red; display: block; margin-bottom:15px;'>   خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <div class="col" data-governorate="المنوفية" data-center="شبين الكوم">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipOuJaqIXX_6mdP00j0XMPDeeO_5ZzIByj9IFxC_=w408-h306-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى شبين الكوم للصحة النفسية وعلاج الإدمان</h5>
+                <p class="card-text">التخصص: الصحة النفسية وعلاج الإدمان)</p>
+                <p class="card-text">الموقع: 📍 قرية ميت خلف، شبين الكوم مستشفى حكومي متخصص في الصحة النفسية وعلاج الإدمان</p>
+                <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                <a href='https://maps.app.goo.gl/DWTBDd83CKyDP7Y69' style='color:red; display: block; margin-bottom:15px;'>   خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+        <div class="col" data-governorate="المنوفية" data-center="قويسنا">
+            <div class="card">
+                <img src="https://scontent.faly2-2.fna.fbcdn.net/v/t39.30808-6/327269975_482460297409927_5173610153655816844_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=XEESSkrxCGsQ7kNvwEB2018&_nc_oc=AdnNyiLf8nfrKdYqWg-Mp3121cSKvFFstmcRktUMKtDg3tj650ks6oLGZzKRhe9nFYo&_nc_zt=23&_nc_ht=scontent.faly2-2.fna&_nc_gid=nCrhd-Ll1SqGZbHqb6vLsQ&oh=00_AfHTvj2slyymY2rgzeFNssumRmfcKJmFcnwLuQELr8FsXQ&oe=68082409" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">مستشفى الصفوة التخصصي</h5>
+                    <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة - عظام)</p>
+                    <p class="card-text">الموقع:📍 شارع صلاح سالم، قويسنا مستشفى خاص يقدم خدمات طبية متخصص </p>
+                    <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                    <a href='https://maps.app.goo.gl/jJx9snNPtAvsBRdB9' style='color:red;display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                    <a href="/home/Booking" class="search-button">حجز موعد</a>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col" data-governorate="المنوفية" data-center="قويسنا">
+            <div class="card">
+                <img src="https://scontent.faly2-2.fna.fbcdn.net/v/t39.30808-6/305651321_454262783388744_6998937012085957767_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=ywtHAzAde5AQ7kNvwFoqcqt&_nc_oc=Adkv-pV4pziMy3Mp1Z6QrHKW_uvmssx3gtmkIV61V7FaR9ts8XK5_ONdkQDbu7yf7as&_nc_zt=23&_nc_ht=scontent.faly2-2.fna&_nc_gid=Prm1Kp-v9WEa9Sh0Kfosvg&oh=00_AfEq1P9Iaj3RbQHco6Q46-eVrEJQwaZz9DZsrqKCDs-5cg&oe=68083E9B" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title">مستشفى الهدى التخصصي</h5>
+                    <p class="card-text">التخصص: شامل (أطفال - نساء - باطنة)</p>
+                    <p class="card-text">الموقع:   📍 شارع الصباحي، قويسنا مستشفى خاص يقدم خدمات طبية متنوعة</p>
+                    <p class="card-text">مواعيد العمل: طوال اليوم</p>
+                    <a href='https://maps.app.goo.gl/kU6RgCJPrLmPAgT36' style='color:red;display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                    <a href="/home/Booking" class="search-button">حجز موعد</a>
+                </div>
+            </div>
+        </div>
+    <!-- الدقهلية -->
+    <div class="col" data-governorate="الدقهلية" data-center="المنصورة">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipNG5AJHVlnD7bA6JiKCenmKTtOWR9log4DAap0s=w408-h544-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى المنصورة التخصصي</h5>
+                <p class="card-text">التخصص: الرعاية الصحية العامة</p>
+                <p class="card-text">الموقع: 📍 المنصورة، الدقهلية مستشفى حكومي متعدد التخصصات</p>
+                <p class="card-text">مواعيد العمل: 8 صباحًا - 8 مساءً</p>
+                <a href='https://maps.app.goo.gl/CSudXgwbzAKU1wQu7' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشرقية -->
+    <div class="col" data-governorate="الشرقية" data-center="الزقازيق">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipOoI17Q_E1fnwvClCpxienHxlfDLczh-yS-Yyw=w408-h306-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى الزقازيق الجامعي</h5>
+                <p class="card-text">التخصص: جراحة وأمراض باطنية</p>
+                <p class="card-text">الموقع: 📍 الزقازيق، الشرقية مستشفى حكومي متعدد التخصصات</p>
+                <p class="card-text">مواعيد العمل: 8 صباحًا - 5 مساءً</p>
+                <a href='https://maps.app.goo.gl/VSUqpK3zvrBNWKch7' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <!-- الإسكندرية -->
+    <div class="col" data-governorate="الإسكندرية" data-center="المندرة">
+        <div class="card">
+            <img src="https://lh6.googleusercontent.com/8qgaDc43icw9EviZmJ96lzBol0liVh4jjY8I8yiZPVkWvu1HYjK9QNi9LLyefBZ5=w426-h240-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى السعد التخصصى فرع المندرة</h5>
+                <p class="card-text">التخصص: رعاية طبية شاملة</p>
+                <p class="card-text">الموقع: 📍 المندرة، الإسكندرية مستشفى حكومي تقدم خدمات صحية متكاملة</p>
+                <p class="card-text">مواعيد العمل: 8 صباحًا - 8 مساءً</p>
+                <a href='https://maps.app.goo.gl/GwA8Xh22PWr1cF9QA' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <!-- القاهرة -->
+    <div class="col" data-governorate="القاهرة" data-center="مدينة نصر">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipNjiK4qhojWPFj-8GFJWTSsZ643w5s198gIq1_X=w408-h306-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى مدينة نصر التخصصي</h5>
+                <p class="card-text">التخصص: التخصصات الطبية المختلفة</p>
+                <p class="card-text">الموقع: 📍 مدينة نصر، القاهرة مستشفى متخصصة في جميع التخصصات</p>
+                <p class="card-text">مواعيد العمل: 24 ساعة</p>
+                <a href='https://maps.app.goo.gl/4LAaZaYaFZDhjKtT6' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <div class="col" data-governorate="القاهرة" data-center="مصر الجديدة">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipO4Eqf0taNTiaRlGDBZmPuUYCjWkJuPXDU6XtD_=w408-h306-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى مصر الجديدة</h5>
+                <p class="card-text">التخصص: جراحة وأمراض باطنية</p>
+                <p class="card-text">الموقع: 📍 مصر الجديدة، القاهرة مستشفى متخصصة في الجراحة</p>
+                <p class="card-text">مواعيد العمل: 8 صباحًا - 5 مساءً</p>
+                <a href='https://maps.app.goo.gl/afe7kz6fxFV6CphT9' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+    <!-- الجيزة -->
+    <div class="col" data-governorate="الجيزة" data-center="الهرم">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipOePYywTfMwLQ718pMcr3TbXLWzKVM6Ak-oHLQC=w408-h306-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى الهرم العام</h5>
+                <p class="card-text">التخصص: رعاية طبية شاملة</p>
+                <p class="card-text">الموقع: 📍 شارع الهرم، الجيزة مستشفى حكومي تقدم كافة الخدمات الطبية</p>
+                <p class="card-text">مواعيد العمل: 8 صباحًا - 8 مساءً</p>
+                <a href='https://maps.app.goo.gl/6ioJopb64JXDbzSZ7' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col" data-governorate="الجيزة" data-center="الشيخ زايد">
+        <div class="card">
+            <img src="https://lh3.googleusercontent.com/p/AF1QipPgYvqBycsN0ul61dB0Nh1jHHKrrCou98JAyBki=w408-h725-k-no" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">مستشفى الشيخ زايد التخصصي</h5>
+                <p class="card-text">التخصص: الرعاية التخصصية</p>
+                <p class="card-text">الموقع: 📍 الشيخ زايد، الجيزة مستشفى متخصص في جراحة العظام والتجميل</p>
+                <p class="card-text">مواعيد العمل: 9 صباحًا - 7 مساءً</p>
+                <a href='https://maps.app.goo.gl/uF35svT2Yhof2B5x5' style='color:red; display: block; margin-bottom:15px;'>خرائط جوجل</a>
+                <a href="/home/Booking" class="search-button" display: block>حجز موعد</a>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+</head>
+
+<script>
+    // Function to update the center dropdown based on selected governorate
+    function updateCenters() {
+        var governorate = document.getElementById("governorate").value;
+        var centerDropdown = document.getElementById("center");
+
+        // Clear current options
+        centerDropdown.innerHTML = "<option value=''>اختر المركز</option>";
+
+        // Define center options based on governorate
+        var centers = {
+            "الجيزة": ["الهرم", "الشيخ زايد","الدقي", "العجوزة", "الجيزة الجديدة", "أكتوبر", "أبو النمرس", "البدرشين", "إمبابة", "الواحات البحرية"],
+            "القاهرة": ["مدينة نصر", "مصر الجديدة", "الزمالك","العباسية","المعادي","حلوان","الشارع الغربي","القاهرة الجديدة","المنطقة الصناعية","التجمع الخامس"],
+            "المنوفية": ["قويسنا", "الباجور","شبين الكوم","منوف","سرس الليان","الشهداء","بركة السبع","ملوي","أشمون","ديروط"],
+            "الإسكندرية": ["المندرة","الكرم","سموحة","رأس التين","العصافرة","المنتزه","برج العرب","الجمرك","أبيس","محرم بك"],
+            "الشرقية": ["الزقازيق","بلبيس","العاشر من رمضان","مشتول السوق","أبوحماد","فاقوس","ديروط","قرية ميت غمر","فاقوس","الإبراهيمية"],
+            "الدقهلية": ["المنصورة","ميت غمر","ديروط","نبروة","المنزلة","أجا","الكردي","بلقاس","تمي الأمديد","ميت الخولي"],
+            "كفر الشيخ": ["كفر الشيخ","دسوق","بلطيم","الرياض","سيدي سالم","فوه","برج البرلس","مطوبس","بيلا","الحامول"],
+            "الفيوم": ["الفيوم","إطسا","سنورس","طامية","يوسف الصديق","ديروط","الفيوم الجديدة","الحواتم","كوم أوشيم"],
+            "أسيوط": ["أسيوط","ديروط","القوصية","منفلوط","البداري","ساحل سليم","الغنايم","الفرفارة","ديروط","الزرابي"],
+            "سوهاج": ["سوهاج","جرجا","طهطا","أخميم","البلينا","دار السلام","ساقلته","المنشاة","جهينة","الشوابة"],
+            "أسوان": ["أسوان","دراو","كوم أمبو","نصر النوبة","إدفو","الرديسية","البحيرة","الفنكوس","إسنا"],
+            "الأقصر": ["الأقصر","القرنة","طيبة","أرمنت","الزينية","البياضية","الطفالة","المساكن"]
+        };
+
+        // Add relevant center options to the dropdown
+        if (governorate) {
+            centers[governorate].forEach(function(center) {
+                var option = document.createElement("option");
+                option.value = center;
+                option.text = center;
+                centerDropdown.appendChild(option);
+            });
+        }
+    }
+
+    // Function to filter hospitals based on governorate and center
+    function filterHospitals() {
+        var governorate = document.getElementById("governorate").value;
+        var center = document.getElementById("center").value;
+        var hospitals = document.querySelectorAll("#hospitals-list .col");
+
+        hospitals.forEach(function(hospital) {
+            var hospitalGovernorate = hospital.getAttribute("data-governorate");
+            var hospitalCenter = hospital.getAttribute("data-center");
+
+            if ((governorate === "" || hospitalGovernorate === governorate) && (center === "" || hospitalCenter === center)) {
+                hospital.style.display = "block";
+            } else {
+                hospital.style.display = "none";
+            }
+        });
+    }
+</script>

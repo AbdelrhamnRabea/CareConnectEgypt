@@ -1,0 +1,395 @@
+﻿@{
+    ViewData["Title"] = "الملف الشخصي";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+@model CareConnectEgypt.Models.Doctor
+
+<style>
+    .profile-overview {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--doctor-primary), var(--doctor-secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: white;
+        border: 4px solid #e2e8f0;
+    }
+
+    .profile-info h2 {
+        color: var(--doctor-dark);
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .profile-specialty {
+        color: var(--doctor-secondary);
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .profile-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-active {
+        background: #f0fff4;
+        color: #276749;
+        border: 1px solid #9ae6b4;
+    }
+
+    .status-inactive {
+        background: #fed7d7;
+        color: #742a2a;
+        border: 1px solid #feb2b2;
+    }
+
+    .work-type-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .work-clinic-only {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 1px solid #cbd5e0;
+    }
+
+    .work-clinic-insurance {
+        background: #e6fffa;
+        color: #234e52;
+        border: 1px solid #81e6d9;
+    }
+
+    .info-sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .info-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+        color: var(--doctor-dark);
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--doctor-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title i {
+            color: var(--doctor-primary);
+            font-size: 20px;
+        }
+
+    .info-grid {
+        display: grid;
+        gap: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .info-label i {
+            color: var(--doctor-primary);
+            width: 16px;
+            text-align: center;
+        }
+
+    .info-value {
+        color: var(--doctor-dark);
+        font-size: 16px;
+        font-weight: 500;
+        padding: 8px 12px;
+        background: #f8fafc;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--doctor-primary), var(--doctor-secondary));
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-primary-custom:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(44, 82, 130, 0.4);
+        }
+
+    .btn-secondary-custom {
+        background: #f8fafc;
+        color: var(--doctor-dark);
+        border: 2px solid #e2e8f0;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-custom:hover {
+            color: var(--doctor-dark);
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+    @@media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+    .info-sections {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    }
+</style>
+
+<!-- Profile Overview -->
+<div class="profile-overview">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user-md"></i>
+        </div>
+        <div class="profile-info">
+            <h2>@Model.FullName</h2>
+            <div class="profile-specialty">@Model.Specialty</div>
+            <div class="profile-status">
+                <span class="status-badge @(Model.IsActive ? "status-active" : "status-inactive")">
+                    <i class="fas @(Model.IsActive ? "fa-check-circle" : "fa-pause-circle")"></i>
+                    @(Model.IsActive ? "نشط" : "معطل")
+                </span>
+                <span class="work-type-badge @(Model.WorkType == CareConnectEgypt.Models.WorkType.ClinicOnly ? "work-clinic-only" : "work-clinic-insurance")">
+                    <i class="fas @(Model.WorkType == CareConnectEgypt.Models.WorkType.ClinicOnly ? "fa-clinic-medical" : "fa-shield-alt")"></i>
+                    @(Model.WorkType == CareConnectEgypt.Models.WorkType.ClinicOnly ? "عيادة خاصة" : "عيادة + تأمين")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        @if (Model.WorkType == CareConnectEgypt.Models.WorkType.ClinicAndInsurance)
+        {
+            <a href="/Insurance/DoctorDashboard" class="btn-primary-custom">
+                <i class="fas fa-shield-alt"></i>
+                طلبات التأمين
+            </a>
+        }
+        <a href="/Doctor/Settings" class="btn-secondary-custom">
+            <i class="fas fa-cog"></i>
+            تعديل البيانات
+        </a>
+    </div>
+</div>
+
+<!-- Information Sections -->
+<div class="info-sections">
+    <!-- Contact Information -->
+    <div class="info-section">
+        <h3 class="section-title">
+            <i class="fas fa-address-card"></i>
+            معلومات الاتصال
+        </h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-envelope"></i>
+                    البريد الإلكتروني
+                </div>
+                <div class="info-value">@Model.Email</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-phone"></i>
+                    رقم الهاتف
+                </div>
+                <div class="info-value">@Model.PhoneNumber</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Information -->
+    <div class="info-section">
+        <h3 class="section-title">
+            <i class="fas fa-map-marker-alt"></i>
+            الموقع والعيادة
+        </h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-map"></i>
+                    المحافظة
+                </div>
+                <div class="info-value">@Model.Governate</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-city"></i>
+                    المدينة
+                </div>
+                <div class="info-value">@Model.City</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-clinic-medical"></i>
+                    عنوان العيادة
+                </div>
+                <div class="info-value">@Model.ClinicAddress</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Information -->
+    <div class="info-section">
+        <h3 class="section-title">
+            <i class="fas fa-graduation-cap"></i>
+            المعلومات المهنية
+        </h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-calendar-alt"></i>
+                    سنوات الخبرة
+                </div>
+                <div class="info-value">@Model.YearsOfExperience سنة</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-money-bill-wave"></i>
+                    رسوم الكشف
+                </div>
+                <div class="info-value">@Model.ConsultationFees جنيه</div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.WorkingHours))
+            {
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-clock"></i>
+                        ساعات العمل
+                    </div>
+                    <div class="info-value">@Model.WorkingHours</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Notes))
+    {
+        <!-- Additional Notes -->
+        <div class="info-section">
+            <h3 class="section-title">
+                <i class="fas fa-sticky-note"></i>
+                ملاحظات إضافية
+            </h3>
+            <div class="info-item">
+                <div class="info-value">@Model.Notes</div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate sections on load
+        const sections = document.querySelectorAll('.info-section, .profile-overview');
+        sections.forEach(function(section, index) {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'all 0.5s ease';
+
+            setTimeout(function() {
+                section.style.opacity = '1';
+                section.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script> 

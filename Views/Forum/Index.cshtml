@@ -1,0 +1,235 @@
+@model List<CareConnectEgypt.Models.ForumPost>
+@{
+    ViewData["Title"] = "المنتدى الطبي";
+    Layout = "_CustomizedLayout";
+    var userId = Context.Session.GetInt32("UserId");
+}
+
+<style>
+    .content-rtl { direction: rtl; text-align: right; }
+    .post-card { background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.05); transition: box-shadow 0.3s ease; }
+    .post-card:hover { box-shadow: 0 4px 16px rgba(63,187,192,0.2); }
+    .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .post-header i { font-size: 40px; color: #3fbbc0; margin-left: 10px; }
+    .user-info { flex-grow: 1; }
+    .username { font-weight: bold; }
+    .post-time { font-size: 12px; color: #777; }
+    .post-content { font-size: 18px; margin-bottom: 10px; }
+    .post-media { margin-top: 10px; }
+    .comments-section { margin-top: 20px; }
+    .comment { background: #f1f1f1; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+    .like-button, .comment-button { background-color: #3fbbc0; color: white; border: none; padding: 8px 12px; font-size: 14px; border-radius: 5px; cursor: pointer; }
+    .like-button:hover, .comment-button:hover { background-color: #339a8d; }
+    .comment-input { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; border: 1px solid #ddd; }
+    .post-container { display: flex; flex-direction: column; gap: 20px; }
+    .like-count { font-size: 14px; color: #777; margin-right: 10px; }
+    .post-actions-buttons { display: flex; gap: 6px; }
+    .btn-icon-sm { padding: 2px 4px; font-size: 11px; display: flex; align-items: center; gap: 2px; min-width: 24px; min-height: 24px; }
+    .post-action-mini { padding: 2px 4px !important; font-size: 11px !important; min-width: 24px; min-height: 24px; }
+    .comment-actions { display: flex; gap: 4px; }
+    .comment-actions .btn { transition: all 0.3s ease; }
+    .comment-actions .btn:hover { transform: scale(1.1); }
+
+    .post-actions-buttons .btn-icon-sm {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        margin-left: 5px;
+
+    }
+
+        /* تحسين hover */
+        .post-actions-buttons .btn-icon-sm:hover {
+            opacity: 0.85;
+            transform: scale(1.05);
+        }
+
+    .btn-sm {
+        padding: 2px 6px !important;
+        font-size: 11px !important;
+        line-height: 1 !important;
+    }
+
+    .post-actions-buttons .btn,
+    .comment-actions .btn {
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .post-actions-buttons .btn-sm {
+        padding: 2px 6px !important;
+        font-size: 12px !important;
+        line-height: 1.2;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 4px;
+    }
+
+    .post-actions-buttons .btn-sm,
+    .comment-actions .btn-sm {
+        padding: 2px 6px !important;
+        font-size: 11px !important;
+        line-height: 1.2;
+        border-radius: 4px;
+        margin-left: 4px;
+    }
+
+    .post-actions-buttons i,
+    .comment-actions i {
+        font-size: 12px;
+    }
+
+
+</style>
+
+<div class="container mt-5 content-rtl">
+    <h2 class="text-center mb-4" style="font-size: 22px; color:#3fbbc0;">هنا تجد كل ما تحتاجه من تواصل ورعاية صحية، حيث يلتقي الأطباء والمرضى لتبادل الخبرات الصحية</h2>
+    <div class="mb-4">
+        @if (userId != null)
+        {
+            <a href="@Url.Action("Create")" class="btn btn-success">نشر منشور جديد</a>
+        }
+        else
+        {
+            <div class="alert alert-info text-center" style="background:#e3faff; color:#0097a7; border-color:#b2ebf2; font-size:17px;">
+                <span><a href="@Url.Action("Register", "User")" style="color:#3fbbc0; font-weight:bold;">أنشئ حسابك</a> لإضافة منشور جديد</span>
+            </div>
+        }
+    </div>
+    <div class="post-container" id="postContainer">
+        @foreach (var post in Model)
+        {
+            <div class="post-card" id="post-@post.Id">
+                <div class="post-header">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-info">
+                        <span class="username">@post.UserName</span>
+                        <span class="post-time">@GetTimeAgo(post.CreatedAt)</span>
+                    </div>
+                    @if (userId != null && post.UserId == userId)
+                    {
+                        <div class="post-actions-buttons" style="margin-right: 10px;">
+                            <a href="@Url.Action("Edit", new { id = post.Id })"
+                               title="تعديل المنشور"
+                               class="btn btn-warning btn-sm"
+                               style="padding: 2px 6px; font-size: 11px;">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@post.Id" method="post" style="display:inline;">
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        title="حذف المنشور"
+                                        style="padding: 2px 6px; font-size: 11px;"
+                                        onclick="return confirm('هل أنت متأكد من حذف المنشور؟');">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    }
+
+
+                </div>
+                <div class="post-content">
+                    <p>@Html.Raw(post.Content)</p>
+                </div>
+                <!-- قسم التعليقات -->
+                <div class="comments-section mt-3">
+                    <h6 style="font-size:15px; color:#3fbbc0;">التعليقات:</h6>
+                    @if (ViewBag.CommentError != null && TempData["CommentError"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["CommentError"]</div>
+                    }
+                    @{
+                        var postComments = typeof(CareConnectEgypt.Controllers.ForumController)
+                            .GetField("_comments", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                            ?.GetValue(null) as List<CareConnectEgypt.Models.Comment>;
+                        var comments = postComments?.Where(c => c.PostId == post.Id).OrderByDescending(c => c.CreatedAt).ToList() ?? new List<CareConnectEgypt.Models.Comment>();
+                    }
+                    <div>
+                        @if (comments.Any())
+                        {
+                            foreach (var comment in comments)
+                            {
+                                <div class="comment mb-2">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <span style="font-weight:bold; color:#3fbbc0;">@comment.UserName</span>
+                                            <span style="font-size:11px; color:#888; margin-right:8px;">@GetTimeAgo(comment.CreatedAt)</span>
+                                            <div>@comment.Content</div>
+                                        </div>
+                                        @if (userId != null && comment.UserId == userId && !(comment.UserName == "سارة أحمد" && comment.PostId == 1))
+                                        {
+                                            <div class="comment-actions" style="margin-right: 10px;">
+                                                <a class="btn btn-warning btn-sm" href="@Url.Action("EditComment", new { id = comment.Id })" title="تعديل التعليق" style="padding: 2px 6px; font-size: 11px;">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form asp-action="DeleteComment" asp-route-id="@comment.Id" method="post" style="display:inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('هل أنت متأكد من حذف هذا التعليق؟');" title="حذف التعليق" style="padding: 2px 6px; font-size: 11px;">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div style="color:#888; font-size:13px;">لا توجد تعليقات بعد.</div>
+                        }
+                    </div>
+                    @if (userId != null)
+                    {
+                        <form action="/Forum/AddComment" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="postId" value="@post.Id" />
+                            <div class="input-group">
+                                <input type="text" name="commentContent" class="form-control" placeholder="أضف تعليقك..." required style="text-align:right;" />
+                                <button type="submit" class="btn btn-success">إرسال</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div style="margin-top:10px; color:#3fbbc0; font-size:15px;"></div>
+                    }
+                </div>
+            </div>
+        }
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">لا توجد منشورات إضافية بعد.</div>
+        }
+    </div>
+</div>
+
+@functions {
+    public string GetTimeAgo(DateTime dateTime)
+    {
+        var span = DateTime.Now - dateTime;
+        if (span.TotalMinutes < 1) return "الآن";
+        if (span.TotalMinutes < 60) return $"منذ {Math.Floor(span.TotalMinutes)} دقيقة";
+        if (span.TotalHours < 24) return $"منذ {Math.Floor(span.TotalHours)} ساعة";
+        return $"منذ {Math.Floor(span.TotalDays)} يوم";
+    }
+} 
+<script>
+function openLoginDropdown() {
+    var dropdown = document.getElementById('authDropdown');
+    if (dropdown) {
+        dropdown.click();
+    }
+}
+</script> 

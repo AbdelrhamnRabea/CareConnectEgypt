@@ -1,0 +1,501 @@
+﻿@model ReviewSubmissionRequest
+@{
+    ViewBag.Title = "تقييم العيادة";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var appointment = ViewBag.Appointment as Appointment;
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-star text-warning"></i>
+                        تقييم العيادة
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    @if (appointment != null)
+                    {
+                        <!-- Appointment Details -->
+                        <div class="alert alert-info mb-4">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-calendar-check"></i>
+                                تفاصيل الموعد
+                            </h5>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>الطبيب:</strong> @appointment.Clinic.Doctor.FullName
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>التخصص:</strong> @appointment.Clinic.Doctor.Specialty
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>العيادة:</strong> @appointment.Clinic.Name
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>التاريخ:</strong> @appointment.GetFormattedDateTime()
+                                </div>
+                                <div class="col-12">
+                                    <strong>العنوان:</strong> @appointment.Clinic.GetFullAddress()
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Review Form -->
+                    <form asp-action="SubmitReview" method="post">
+                        <input type="hidden" asp-for="AppointmentId" />
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-star text-warning"></i>
+                                التقييم العام
+                            </label>
+                            <div class="rating-input">
+                                <input type="hidden" asp-for="Rating" id="ratingValue" />
+                                <div class="star-rating" id="starRating">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="fas fa-star star" data-rating="@i"></i>
+                                    }
+                                </div>
+                                <div class="rating-text" id="ratingText">اختر تقييماً</div>
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Comment" class="form-label">
+                                <i class="fas fa-comment text-primary"></i>
+                                التعليق
+                            </label>
+                            <textarea asp-for="Comment"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="اكتب تعليقك حول تجربتك مع العيادة والطبيب..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i>
+                                يرجى كتابة تعليق صادق ومفيد للمرضى الآخرين
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-lightbulb text-warning"></i>
+                                        اقتراحات لكتابة تقييم مفيد
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li>كيف كان تعامل الطبيب والطاقم الطبي؟</li>
+                                        <li>هل كان الانتظار طويلاً؟</li>
+                                        <li>هل كانت العيادة نظيفة ومرتبة؟</li>
+                                        <li>هل تنصح الآخرين بزيارة هذه العيادة؟</li>
+                                        <li>أي معلومات إضافية قد تفيد المرضى الآخرين؟</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-paper-plane"></i>
+                                    إرسال التقييم
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="@Url.Action("MyAppointments", "Clinic")" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-arrow-left"></i>
+                                    العودة لمواعيدي
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .star-rating {
+        font-size: 2rem;
+        cursor: pointer;
+        margin-bottom: 10px;
+    }
+
+        .star-rating .star {
+            color: #ddd;
+            transition: color 0.2s;
+        }
+
+            .star-rating .star:hover,
+            .star-rating .star.active {
+                color: #ffc107;
+            }
+
+    .rating-text {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #6c757d;
+    }
+
+    .rating-input {
+        text-align: center;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.star');
+        const ratingValue = document.getElementById('ratingValue');
+        const ratingText = document.getElementById('ratingText');
+
+        const ratingTexts = {
+            1: 'سيء جداً',
+            2: 'سيء',
+            3: 'متوسط',
+            4: 'جيد',
+            5: 'ممتاز'
+        };
+
+        // Set initial rating if exists
+        const initialRating = parseInt(ratingValue.value) || 0;
+        if (initialRating > 0) {
+            updateRating(initialRating);
+        }
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                updateRating(rating);
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                highlightStars(rating);
+            });
+        });
+
+        document.getElementById('starRating').addEventListener('mouseleave', function() {
+            const currentRating = parseInt(ratingValue.value) || 0;
+            highlightStars(currentRating);
+        });
+
+        function updateRating(rating) {
+            ratingValue.value = rating;
+            ratingText.textContent = ratingTexts[rating] || 'اختر تقييماً';
+            highlightStars(rating);
+        }
+
+        function highlightStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+    });
+
+    // Enhanced JavaScript functionality for better review experience
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.rating-star');
+        const ratingInput = document.getElementById('rating');
+        const reviewForm = document.getElementById('reviewForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const commentTextarea = document.getElementById('comment');
+        const charCount = document.getElementById('charCount');
+
+        // Enhanced star rating with animations
+        stars.forEach(star => {
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                highlightStars(rating);
+                showRatingDescription(rating);
+            });
+
+            star.addEventListener('mouseleave', function() {
+                const currentRating = parseInt(ratingInput.value) || 0;
+                highlightStars(currentRating);
+                showRatingDescription(currentRating);
+            });
+
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.rating);
+                ratingInput.value = rating;
+                highlightStars(rating);
+                showRatingDescription(rating);
+
+                // Add click animation
+                this.style.transform = 'scale(1.3)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 200);
+
+                updateSubmitButton();
+            });
+        });
+
+        // Character count for comment
+        commentTextarea.addEventListener('input', function() {
+            const currentLength = this.value.length;
+            const maxLength = 500;
+            charCount.textContent = `${currentLength}/${maxLength}`;
+
+            if (currentLength > maxLength * 0.9) {
+                charCount.classList.add('text-warning');
+            } else {
+                charCount.classList.remove('text-warning');
+            }
+
+            if (currentLength >= maxLength) {
+                charCount.classList.add('text-danger');
+                charCount.classList.remove('text-warning');
+            } else {
+                charCount.classList.remove('text-danger');
+            }
+
+            updateSubmitButton();
+        });
+
+        // Auto-save draft functionality
+        let autoSaveInterval;
+        const draftKey = `review_draft_${document.querySelector('[name="AppointmentId"]').value}`;
+
+        // Load saved draft
+        const savedDraft = localStorage.getItem(draftKey);
+        if (savedDraft) {
+            const draft = JSON.parse(savedDraft);
+            if (draft.comment) {
+                commentTextarea.value = draft.comment;
+                commentTextarea.dispatchEvent(new Event('input'));
+            }
+            if (draft.rating) {
+                ratingInput.value = draft.rating;
+                highlightStars(draft.rating);
+                showRatingDescription(draft.rating);
+            }
+
+            // Show restore notification
+            showNotification('تم استعادة المسودة المحفوظة', 'info');
+        }
+
+        // Auto-save every 10 seconds
+        autoSaveInterval = setInterval(() => {
+            if (commentTextarea.value.trim() || ratingInput.value) {
+                const draft = {
+                    comment: commentTextarea.value,
+                    rating: ratingInput.value,
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem(draftKey, JSON.stringify(draft));
+            }
+        }, 10000);
+
+        // Form submission with validation
+        reviewForm.addEventListener('submit', function(e) {
+            if (!validateForm()) {
+                e.preventDefault();
+                return;
+            }
+
+            // Show loading state
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+            submitBtn.disabled = true;
+
+            // Disable all form elements
+            const formElements = this.querySelectorAll('input, textarea, button');
+            formElements.forEach(element => element.disabled = true);
+
+            // Clear auto-save draft
+            localStorage.removeItem(draftKey);
+            clearInterval(autoSaveInterval);
+        });
+
+        // Real-time validation
+        function validateForm() {
+            const rating = parseInt(ratingInput.value);
+            const comment = commentTextarea.value.trim();
+            const errors = [];
+
+            if (!rating || rating < 1 || rating > 5) {
+                errors.push('يرجى اختيار تقييم من 1 إلى 5 نجوم');
+            }
+
+            if (!comment) {
+                errors.push('يرجى كتابة تعليق');
+            } else if (comment.length < 10) {
+                errors.push('التعليق يجب أن يكون على الأقل 10 أحرف');
+            }
+
+            if (errors.length > 0) {
+                showNotification(errors.join('<br>'), 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Update submit button state
+        function updateSubmitButton() {
+            const rating = parseInt(ratingInput.value);
+            const comment = commentTextarea.value.trim();
+
+            const isValid = rating >= 1 && rating <= 5 && comment.length >= 10;
+
+            submitBtn.disabled = !isValid;
+            submitBtn.classList.toggle('btn-primary', isValid);
+            submitBtn.classList.toggle('btn-secondary', !isValid);
+
+            if (isValid) {
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال التقييم';
+            } else {
+                submitBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> يرجى إكمال المعلومات';
+            }
+        }
+
+        // Highlight stars function
+        function highlightStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                    star.style.color = '#ffc107';
+                    star.style.transform = 'scale(1.1)';
+                } else {
+                    star.classList.remove('active');
+                    star.style.color = '#ddd';
+                    star.style.transform = 'scale(1)';
+                }
+            });
+        }
+
+        // Show rating description
+        function showRatingDescription(rating) {
+            const descriptions = {
+                1: 'ضعيف جداً',
+                2: 'ضعيف',
+                3: 'متوسط',
+                4: 'جيد',
+                5: 'ممتاز'
+            };
+
+            const ratingDescription = document.getElementById('ratingDescription');
+            if (ratingDescription) {
+                ratingDescription.textContent = descriptions[rating] || '';
+                ratingDescription.style.opacity = rating ? '1' : '0';
+            }
+        }
+
+        // Add rating description element if not exists
+        if (!document.getElementById('ratingDescription')) {
+            const ratingDescription = document.createElement('div');
+            ratingDescription.id = 'ratingDescription';
+            ratingDescription.className = 'text-center text-muted mt-2';
+            ratingDescription.style.opacity = '0';
+            ratingDescription.style.transition = 'opacity 0.3s ease';
+
+            const ratingContainer = document.querySelector('.rating-container');
+            if (ratingContainer) {
+                ratingContainer.appendChild(ratingDescription);
+            }
+        }
+
+        // Add helpful review tips
+        const tipsContainer = document.createElement('div');
+        tipsContainer.className = 'alert alert-info mt-3';
+        tipsContainer.innerHTML = `
+            <h6><i class="fas fa-lightbulb"></i> نصائح لكتابة تقييم مفيد:</h6>
+            <ul class="mb-0">
+                <li>اذكر تجربتك مع الطبيب والعيادة</li>
+                <li>تحدث عن جودة الخدمة ووقت الانتظار</li>
+                <li>اذكر ما إذا كان الطبيب واضحاً في التشخيص</li>
+                <li>كن صادقاً ومفيداً للآخرين</li>
+            </ul>
+        `;
+
+        if (commentTextarea.parentNode) {
+            commentTextarea.parentNode.appendChild(tipsContainer);
+        }
+
+        // Add quick review templates
+        const quickTemplates = document.createElement('div');
+        quickTemplates.className = 'mb-3';
+        quickTemplates.innerHTML = `
+            <label class="form-label">
+                <i class="fas fa-magic"></i> نماذج سريعة (اختياري):
+            </label>
+            <div class="btn-group-vertical w-100">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('positive')">
+                    <i class="fas fa-thumbs-up"></i> تجربة إيجابية
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('neutral')">
+                    <i class="fas fa-minus"></i> تجربة متوسطة
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('negative')">
+                    <i class="fas fa-thumbs-down"></i> تجربة سلبية
+                </button>
+            </div>
+        `;
+
+        if (commentTextarea.parentNode) {
+            commentTextarea.parentNode.insertBefore(quickTemplates, commentTextarea);
+        }
+
+        // Initialize form state
+        updateSubmitButton();
+    });
+
+    // Template functions
+    function useTemplate(type) {
+        const templates = {
+            positive: 'كان الطبيب محترفاً ومتعاوناً، وتم تشخيص حالتي بدقة. العيادة نظيفة ومنظمة، ووقت الانتظار كان معقولاً. أنصح بالتعامل مع هذه العيادة.',
+            neutral: 'تجربة متوسطة مع الطبيب. الخدمة كانت مقبولة ولكن هناك مجال للتحسين في بعض الجوانب.',
+            negative: 'لم تكن التجربة كما توقعت. هناك بعض الأمور التي تحتاج إلى تحسين في الخدمة المقدمة.'
+        };
+
+        const commentTextarea = document.getElementById('comment');
+        if (commentTextarea && templates[type]) {
+            commentTextarea.value = templates[type];
+            commentTextarea.dispatchEvent(new Event('input'));
+            commentTextarea.focus();
+        }
+    }
+
+    // Notification system
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible`;
+        notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} 

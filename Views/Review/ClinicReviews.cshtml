@@ -1,0 +1,294 @@
+﻿@model List<Review>
+@{
+    ViewBag.Title = "تقييمات العيادة";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var clinic = ViewBag.Clinic as Clinic;
+    var ratingCounts = ViewBag.RatingCounts as Dictionary<int, int>;
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card shadow">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="card-title mb-0">
+                                <i class="fas fa-star text-warning"></i>
+                                تقييمات العيادة
+                            </h3>
+                            @if (clinic != null)
+                            {
+                                <p class="text-muted mb-0">
+                                    @clinic.Name - @clinic.Doctor.FullName
+                                </p>
+                            }
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="@Url.Action("PrivateClinics", "Clinic")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i>
+                                العودة للعيادات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    @if (clinic != null)
+                    {
+                        <!-- Clinic Overview -->
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title">@clinic.Name</h5>
+                                        <p class="card-text">
+                                            <strong>الطبيب:</strong> @clinic.Doctor.FullName<br>
+                                            <strong>التخصص:</strong> @clinic.Doctor.Specialty<br>
+                                            <strong>العنوان:</strong> @clinic.GetFullAddress()
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h2 class="text-warning">@clinic.AverageRating.ToString("F1")</h2>
+                                        <div class="rating-stars mb-2">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= clinic.AverageRating)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                                else if (i - 0.5 <= clinic.AverageRating)
+                                                {
+                                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star text-warning"></i>
+                                                }
+                                            }
+                                        </div>
+                                        <p class="text-muted">@ViewBag.TotalReviews تقييم</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Rating Distribution -->
+                        @if (ratingCounts != null && ratingCounts.Any(x => x.Value > 0))
+                        {
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-chart-bar"></i>
+                                        توزيع التقييمات
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        @for (int i = 5; i >= 1; i--)
+                                        {
+                                            var count = ratingCounts.ContainsKey(i) ? ratingCounts[i] : 0;
+                                            var percentage = ViewBag.TotalReviews > 0 ? (count * 100 / (int)ViewBag.TotalReviews) : 0;
+                                            
+                                            <div class="col-md-2 text-center">
+                                                <div class="rating-bar">
+                                                    <div class="stars">
+                                                        @for (int j = 1; j <= i; j++)
+                                                        {
+                                                            <i class="fas fa-star text-warning"></i>
+                                                        }
+                                                    </div>
+                                                    <div class="progress mt-2" style="height: 20px;">
+                                                        <div class="progress-bar bg-warning" 
+                                                             style="width: @percentage%"></div>
+                                                    </div>
+                                                    <small class="text-muted">@count تقييم</small>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    
+                    <!-- Filters and Sorting -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-filter"></i>
+                                        الفلترة والترتيب
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <form method="get" class="row g-3">
+                                        <div class="col-md-3">
+                                            <select name="rating" class="form-select">
+                                                <option value="">جميع التقييمات</option>
+                                                @for (int i = 5; i >= 1; i--)
+                                                {
+                                                    <option value="@i" selected="@(ViewBag.SelectedRating == i)">
+                                                        @i نجوم
+                                                    </option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select name="sortBy" class="form-select">
+                                                <option value="newest" selected="@(ViewBag.SortBy == "newest")">الأحدث</option>
+                                                <option value="oldest" selected="@(ViewBag.SortBy == "oldest")">الأقدم</option>
+                                                <option value="highest" selected="@(ViewBag.SortBy == "highest")">الأعلى تقييماً</option>
+                                                <option value="lowest" selected="@(ViewBag.SortBy == "lowest")">الأقل تقييماً</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fas fa-filter"></i>
+                                                فلترة
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reviews List -->
+                    @if (Model.Any())
+                    {
+                        <div class="reviews-list">
+                            @foreach (var review in Model)
+                            {
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="rating-stars me-3">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            if (i <= review.Rating)
+                                                            {
+                                                                <i class="fas fa-star text-warning"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="far fa-star text-warning"></i>
+                                                            }
+                                                        }
+                                                    </div>
+                                                    <span class="badge badge-primary">@review.GetRatingText()</span>
+                                                </div>
+                                                
+                                                <p class="review-comment">@review.Comment</p>
+                                            </div>
+                                            
+                                            <div class="col-md-4 text-end">
+                                                <div class="review-meta">
+                                                    <div class="reviewer-name">
+                                                        <i class="fas fa-user"></i>
+                                                        @review.User.FullName
+                                                    </div>
+                                                    <div class="review-date text-muted">
+                                                        <i class="fas fa-clock"></i>
+                                                        @review.GetTimeAgo()
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        
+                        <!-- Pagination -->
+                        @if (ViewBag.TotalPages > 1)
+                        {
+                            <div class="d-flex justify-content-center mt-4">
+                                <nav>
+                                    <ul class="pagination">
+                                        @if (ViewBag.CurrentPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page=@(ViewBag.CurrentPage - 1)&rating=@ViewBag.SelectedRating&sortBy=@ViewBag.SortBy">السابق</a>
+                                            </li>
+                                        }
+                                        
+                                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                        {
+                                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                                <a class="page-link" href="?page=@i&rating=@ViewBag.SelectedRating&sortBy=@ViewBag.SortBy">@i</a>
+                                            </li>
+                                        }
+                                        
+                                        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page=@(ViewBag.CurrentPage + 1)&rating=@ViewBag.SelectedRating&sortBy=@ViewBag.SortBy">التالي</a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </nav>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                            <h4>لا توجد تقييمات بعد</h4>
+                            <p class="text-muted">كن أول من يقيم هذه العيادة</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-stars {
+        font-size: 1.2rem;
+    }
+    
+    .rating-bar {
+        padding: 10px;
+    }
+    
+    .rating-bar .stars {
+        font-size: 0.9rem;
+    }
+    
+    .review-comment {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+    
+    .review-meta {
+        font-size: 0.9rem;
+    }
+    
+    .reviewer-name {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .review-date {
+        font-size: 0.8rem;
+    }
+    
+    .reviews-list .card {
+        border-left: 4px solid #007bff;
+    }
+    
+    .reviews-list .card:hover {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+</style> 

@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "اختبار DeepSeek API";
+}
+
+<div class="container mt-5">
+    <h2>اختبار DeepSeek API</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5>معلومات API:</h5>
+            <div id="api-info">جاري التحميل...</div>
+            
+            <hr>
+            
+            <h5>اختبار الدردشة:</h5>
+            <div class="form-group">
+                <input type="text" id="test-message" class="form-control" placeholder="اكتب رسالة للاختبار" value="مرحبا">
+                <button onclick="testChat()" class="btn btn-primary mt-2">اختبار الدردشة</button>
+            </div>
+            
+            <div id="chat-result" class="mt-3"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadApiInfo() {
+    try {
+        const response = await fetch('/Chat/TestAPI');
+        const data = await response.json();
+        
+        document.getElementById('api-info').innerHTML = `
+            <p><strong>مفتاح API موجود:</strong> ${data.ApiKeyExists ? 'نعم' : 'لا'}</p>
+            <p><strong>طول المفتاح:</strong> ${data.ApiKeyLength}</p>
+            <p><strong>URL:</strong> ${data.ApiUrl}</p>
+            <p><strong>استجابة API:</strong> ${data.ApiResponse}</p>
+        `;
+    } catch (error) {
+        document.getElementById('api-info').innerHTML = `<p class="text-danger">خطأ: ${error.message}</p>`;
+    }
+}
+
+async function testChat() {
+    const message = document.getElementById('test-message').value;
+    const resultDiv = document.getElementById('chat-result');
+    
+    resultDiv.innerHTML = '<p>جاري الإرسال...</p>';
+    
+    try {
+        const response = await fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        const data = await response.json();
+        
+        resultDiv.innerHTML = `
+            <div class="alert ${data.success ? 'alert-success' : 'alert-danger'}">
+                <h6>النتيجة:</h6>
+                <p><strong>النجاح:</strong> ${data.success ? 'نعم' : 'لا'}</p>
+                <p><strong>الرد:</strong> ${data.reply}</p>
+                <p><strong>الوقت:</strong> ${data.timestamp}</p>
+            </div>
+        `;
+    } catch (error) {
+        resultDiv.innerHTML = `<div class="alert alert-danger">خطأ: ${error.message}</div>`;
+    }
+}
+
+// تحميل معلومات API عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', loadApiInfo);
+</script> 

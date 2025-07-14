@@ -1,0 +1,991 @@
+﻿@{
+    ViewData["Title"] = "طلب تأمين صحي";
+}
+
+<style>
+    /* Custom styles for insurance request form using site colors */
+    .insurance-form-container {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(135deg, #f7fcfc 0%, #ffffff 100%);
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+
+    .insurance-card {
+        background: var(--surface-color);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .insurance-card-header {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        padding: 25px 30px;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .insurance-card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s linear infinite;
+        }
+
+    @@keyframes float {
+        0% {
+            transform: translateX(0) translateY(0);
+        }
+
+        100% {
+            transform: translateX(-50px) translateY(-50px);
+        }
+    }
+
+    .insurance-card-header h3 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .insurance-card-body {
+        padding: 40px 30px;
+        background: var(--surface-color);
+    }
+
+    .section-title {
+        color: var(--heading-color);
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--accent-color);
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-title i {
+            color: var(--accent-color);
+            margin-left: 10px;
+            font-size: 22px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-color), transparent);
+        }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        color: var(--heading-color);
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: var(--surface-color);
+        color: var(--default-color);
+    }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(63, 187, 192, 0.25);
+            outline: none;
+        }
+
+        .form-control[readonly] {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+            color: #6c757d;
+        }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--accent-color), #2c9ea3);
+        color: var(--contrast-color);
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-primary-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary-custom:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+    .btn-outline-custom {
+        border: 2px solid var(--accent-color);
+        color: var(--accent-color);
+        background: transparent;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-custom:hover {
+            background: var(--accent-color);
+            color: var(--contrast-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 187, 192, 0.4);
+        }
+
+    .required-mark {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .form-text {
+        color: #6c757d;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        border: 2px dashed var(--accent-color);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        background: rgba(63, 187, 192, 0.05);
+        transition: all 0.3s ease;
+    }
+
+        .file-input-wrapper:hover {
+            border-color: #2c9ea3;
+            background: rgba(63, 187, 192, 0.1);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+    .file-input-label {
+        color: var(--accent-color);
+        font-weight: 500;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .info-card {
+        background: linear-gradient(135deg, #f7fcfc, #ffffff);
+        border: 1px solid rgba(63, 187, 192, 0.2);
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 30px;
+    }
+
+        .info-card .card-title {
+            color: var(--heading-color);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+            .info-card .card-title i {
+                color: var(--accent-color);
+                margin-left: 8px;
+            }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .info-card ul li {
+                padding: 8px 0;
+                position: relative;
+                padding-right: 20px;
+                color: var(--default-color);
+            }
+
+                .info-card ul li::before {
+                    content: '✓';
+                    position: absolute;
+                    right: 0;
+                    color: var(--accent-color);
+                    font-weight: bold;
+                }
+
+    .form-check {
+        margin-bottom: 20px;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .form-check-label {
+        color: var(--default-color);
+        font-weight: 500;
+    }
+
+        .form-check-label a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+            .form-check-label a:hover {
+                text-decoration: underline;
+            }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 100%;
+            height: 2px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+    .progress-step {
+        background: var(--accent-color);
+        color: var(--contrast-color);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        position: relative;
+        z-index: 2;
+    }
+
+    .section-divider {
+        margin: 40px 0;
+        border: none;
+        height: 1px;
+        background: linear-gradient(to left, transparent, var(--accent-color), transparent);
+    }
+
+    @@media (max-width: 768px) {
+        .insurance-form-container {
+            padding: 20px 0;
+        }
+
+        .insurance-card-body {
+            padding: 25px 20px;
+        }
+
+        .insurance-card-header {
+            padding: 20px;
+        }
+
+            .insurance-card-header h3 {
+                font-size: 24px;
+            }
+    }
+</style>
+
+<div class="insurance-form-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <!-- Progress Steps -->
+                <div class="progress-steps">
+                    <div class="progress-step">1</div>
+                    <div class="progress-step">2</div>
+                    <div class="progress-step">3</div>
+                    <div class="progress-step">4</div>
+                </div>
+
+                <!-- Main Form Card -->
+                <div class="insurance-card">
+                    <div class="insurance-card-header">
+                        <h3>
+                            <i class="fas fa-shield-alt"></i>
+                            @(ViewBag.IsEdit == true ? "تعديل طلب التأمين الصحي" : "طلب تأمين صحي جديد")
+                        </h3>
+                    </div>
+                    <div class="insurance-card-body">
+                        <form action="@(ViewBag.IsEdit == true ? "/Insurance/UpdateRequest" : "/Insurance/RequestInsurance")" method="post" enctype="multipart/form-data">
+                            @if (ViewBag.IsEdit == true && ViewBag.RequestId != null)
+                            {
+                                <input type="hidden" name="RequestId" value="@ViewBag.RequestId" />
+                            }
+
+                            <!-- Doctor Modification Request Section (for edits) -->
+                            @if (ViewBag.IsEdit == true && !string.IsNullOrEmpty(ViewBag.ModificationRequests))
+                            {
+                                <div class="alert alert-warning border-0 shadow-sm mb-4" style="background: linear-gradient(45deg, #fff3cd, #ffeaa7); border-radius: 12px;">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="alert-icon me-3" style="width: 40px; height: 40px; background: #ffc107; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-exclamation-triangle text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="alert-heading mb-1" style="color: #856404; font-weight: 600;">طلب تعديل من الطبيب</h6>
+                                            <small style="color: #856404; opacity: 0.8;">يرجى مراجعة التعديلات المطلوبة أدناه وتحديث طلبك</small>
+                                        </div>
+                                    </div>
+                                    <div class="modification-content" style="background: rgba(255,255,255,0.7); padding: 15px; border-radius: 8px; border-right: 4px solid #ffc107;">
+                                        <p class="mb-2" style="color: #856404; font-weight: 500;">
+                                            <i class="fas fa-user-md me-2"></i>التعديلات المطلوبة:
+                                        </p>
+                                        <p style="color: #495057; margin-bottom: 0;">@ViewBag.ModificationRequests</p>
+                                    </div>
+                                </div>
+                            }
+                            <!-- User Information Section -->
+                            <div class="form-section">
+                                <h5 class="section-title">
+                                    <i class="fas fa-user"></i>
+                                    بياناتك الشخصية
+                                </h5>
+
+
+                                <div class="row">
+                                    <!-- الاسم الكامل -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                الاسم الكامل <span class="required-mark">*</span>
+                                            </label>
+                                            <input type="text" name="UserName" id="UserName"
+                                                   class="form-control"
+                                                   placeholder="اكتب اسمك الكامل"
+                                                   required
+                                                   pattern="^[\u0600-\u06FF\s]+$"
+                                                   title="يُسمح باستخدام الحروف العربية والمسافات فقط"
+                                                   >
+
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle"></i>
+                                                يمكنك تعديل الاسم إذا كان مختلفاً عن الاسم المسجل
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- الرقم القومي -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">الرقم القومي</label>
+                                            <input type="text" class="form-control" name="UserSSN" id="UserSSN"  
+                                                   required
+                                                   pattern="^\d{14}$"
+                                                   title="يجب أن يتكون الرقم القومي من 14 رقمًا ويحتوي على أرقام فقط"
+                                                   oninput="checkSSNForGovernate()">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <!-- المحافظة -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">المحافظة</label>
+                                            <select class="form-control" name="UserGovernate" id="governateSelect" required onchange="populateCities()">
+                                                <option value="">اختر المحافظة</option>
+                                                <option value="القاهرة">القاهرة</option>
+                                                <option value="الإسكندرية">الإسكندرية</option>
+                                                <option value="بورسعيد">بورسعيد</option>
+                                                <option value="السويس">السويس</option>
+                                                <option value="دمياط">دمياط</option>
+                                                <option value="الدقهلية">الدقهلية</option>
+                                                <option value="الشرقية">الشرقية</option>
+                                                <option value="القليوبية">القليوبية</option>
+                                                <option value="كفر الشيخ">كفر الشيخ</option>
+                                                <option value="الغربية">الغربية</option>
+                                                <option value="المنوفية">المنوفية</option>
+                                                <option value="البحيرة">البحيرة</option>
+                                                <option value="الإسماعيلية">الإسماعيلية</option>
+                                                <option value="الجيزة">الجيزة</option>
+                                                <option value="بني سويف">بني سويف</option>
+                                                <option value="الفيوم">الفيوم</option>
+                                                <option value="المنيا">المنيا</option>
+                                                <option value="أسيوط">أسيوط</option>
+                                                <option value="سوهاج">سوهاج</option>
+                                                <option value="قنا">قنا</option>
+                                                <option value="أسوان">أسوان</option>
+                                                <option value="الأقصر">الأقصر</option>
+                                                <option value="البحر الأحمر">البحر الأحمر</option>
+                                                <option value="الوادي الجديد">الوادي الجديد</option>
+                                                <option value="مطروح">مطروح</option>
+                                                <option value="شمال سيناء">شمال سيناء</option>
+                                                <option value="جنوب سيناء">جنوب سيناء</option>
+                                                <option value="خارج الجمهورية">خارج الجمهورية</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- المدينة -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">المدينة</label>
+                                            <select class="form-control" name="UserCity" id="citySelect" required>
+                                                <option value="">اختر المدينة</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <script>
+                                    // جدول أكواد المحافظات
+                                                                        const governateCodes = {
+                                        "01": "القاهرة",
+                                        "02": "الإسكندرية",
+                                        "03": "بورسعيد",
+                                        "04": "السويس",
+                                        "11": "دمياط",
+                                        "12": "الدقهلية",
+                                        "13": "الشرقية",
+                                        "14": "القليوبية",
+                                        "15": "كفر الشيخ",
+                                        "16": "الغربية",
+                                        "17": "المنوفية",
+                                        "18": "البحيرة",
+                                        "19": "الإسماعيلية",
+                                        "21": "الجيزة",
+                                        "22": "بني سويف",
+                                        "23": "الفيوم",
+                                        "24": "المنيا",
+                                        "25": "أسيوط",
+                                        "26": "سوهاج",
+                                        "27": "قنا",
+                                        "28": "أسوان",
+                                        "29": "الأقصر",
+                                        "31": "البحر الأحمر",
+                                        "32": "الوادي الجديد",
+                                        "33": "مطروح",
+                                        "34": "شمال سيناء",
+                                        "35": "جنوب سيناء",
+                                        "88": "خارج الجمهورية"
+                                    };
+
+
+                                                                        const citiesByGovernate = {
+                                        "القاهرة": ["مدينة نصر", "المعادي", "حلوان", "شبرا", "الزيتون"],
+                                        "الإسكندرية": ["سيدي جابر", "العصافرة", "محرم بك", "المنتزه", "اللبان"],
+                                        "بورسعيد": ["الزهور", "المناخ", "الضواحي"],
+                                        "السويس": ["السويس", "عتاقة", "الجناين"],
+                                        "دمياط": ["دمياط", "رأس البر", "كفر سعد"],
+                                        "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "السنبلاوين"],
+                                        "الشرقية": ["الزقازيق", "بلبيس", "العاشر من رمضان", "أبو حماد"],
+                                        "القليوبية": ["بنها", "شبرا الخيمة", "طوخ", "قليوب"],
+                                        "كفر الشيخ": ["كفر الشيخ", "دسوق", "بلطيم", "سيدي سالم"],
+                                        "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى"],
+                                        "المنوفية": ["شبين الكوم", "منوف", "السادات", "أشمون","قويسنا"],
+                                        "البحيرة": ["دمنهور", "كفر الدوار", "إيتاي البارود", "رشيد"],
+                                        "الإسماعيلية": ["الإسماعيلية", "فايد", "القنطرة شرق", "القنطرة غرب"],
+                                        "الجيزة": ["الهرم", "فيصل", "6 أكتوبر", "العجوزة", "إمبابة"],
+                                        "بني سويف": ["بني سويف", "الواسطى", "إهناسيا", "ناصر"],
+                                        "الفيوم": ["الفيوم", "سنورس", "إطسا", "طامية"],
+                                        "المنيا": ["المنيا", "مطاي", "ملوي", "بني مزار"],
+                                        "أسيوط": ["أسيوط", "ديروط", "البداري", "منفلوط"],
+                                        "سوهاج": ["سوهاج", "طهطا", "جرجا", "أخميم"],
+                                        "قنا": ["قنا", "نجع حمادي", "دشنا", "أبوتشت"],
+                                        "أسوان": ["أسوان", "إدفو", "دراو", "كوم أمبو"],
+                                        "الأقصر": ["الأقصر", "القرنة", "أرمنت", "البياضية"],
+                                        "البحر الأحمر": ["الغردقة", "رأس غارب", "سفاجا", "القصير"],
+                                        "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس"],
+                                        "مطروح": ["مرسى مطروح", "الحمام", "الضبعة", "سيوة"],
+                                        "شمال سيناء": ["العريش", "رفح", "الشيخ زويد", "بئر العبد"],
+                                        "جنوب سيناء": ["شرم الشيخ", "طور سيناء", "نويبع", "دهب"],
+                                        "خارج الجمهورية": ["غير محدد"]
+                                    };
+                                    function checkSSNForGovernate() {
+                                        const ssn = document.getElementById("UserSSN").value;
+                                        if (ssn.length >= 9) {
+                                            const code = ssn.substring(7, 9); // الرقم 8 و9 (مؤشر يبدأ من صفر)
+                                            const governate = governateCodes[code];
+
+                                            if (governate) {
+                                                // تعيين المحافظة تلقائيًا
+                                                const govSelect = document.getElementById("governateSelect");
+                                                govSelect.value = governate;
+
+                                                // تعبئة المدن بناءً على المحافظة المختارة
+                                                populateCities();
+                                            }
+                                        }
+                                    }
+
+                                    function populateCities() {
+                                        const govSelect = document.getElementById("governateSelect");
+                                        const citySelect = document.getElementById("citySelect");
+                                        const selectedGovernate = govSelect.value;
+
+                                        // مسح القائمة الحالية
+                                        citySelect.innerHTML = '<option value="">اختر المدينة</option>';
+
+                                        if (citiesByGovernate[selectedGovernate]) {
+                                            citiesByGovernate[selectedGovernate].forEach(city => {
+                                                const option = document.createElement("option");
+                                                option.value = city;
+                                                option.textContent = city;
+                                                citySelect.appendChild(option);
+                                            });
+                                        }
+                                    }
+                                </script>
+
+
+
+                                <hr class="section-divider">
+
+                                <!-- Medical Information Section -->
+                                <div class="form-section">
+                                    <h5 class="section-title">
+                                        <i class="fas fa-heartbeat"></i>
+                                        المعلومات الطبية
+                                    </h5>
+                                    <div class="form-group">
+                                        <label class="form-label">التاريخ المرضي</label>
+                                        <textarea class="form-control" rows="3">@ViewBag.MedicalHistory</textarea>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label">الأدوية الحالية</label>
+                                                <textarea class="form-control" rows="3">@ViewBag.Medicines</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label">الأمراض المزمنة</label>
+                                                <textarea class="form-control" rows="3">@ViewBag.RequestedDiseases</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="section-divider">
+
+                                <!-- Requested Specialty and Location Section -->
+                                <div class="form-section">
+                                    <h5 class="section-title">
+                                        <i class="fas fa-user-md"></i>
+                                        التخصص والموقع المطلوب
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="RequestedSpecialty" class="form-label">
+                                                    التخصص المطلوب <span class="required-mark">*</span>
+                                                </label>
+                                                <select name="RequestedSpecialty" id="RequestedSpecialty"
+                                                        class="form-control" required>
+                                                    <option value="">اختر التخصص</option>
+                                                    @if (ViewBag.AvailableSpecialties != null)
+                                                    {
+                                                        @foreach (var specialty in ViewBag.AvailableSpecialties)
+                                                        {
+                                                            if (ViewBag.RequestedSpecialty != null && ViewBag.RequestedSpecialty.ToString() == specialty)
+                                                            {
+                                                                <option value="@specialty" selected>@specialty</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@specialty">@specialty</option>
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                                <div class="form-text">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    سيتم توجيه طلبك للأطباء المتخصصين في هذا المجال
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="PreferredGovernate" class="form-label">
+                                                    المحافظة المفضلة <span class="required-mark">*</span>
+                                                </label>
+                                                <select name="PreferredGovernate" id="PreferredGovernate"
+                                                        class="form-control" required>
+                                                    <option value="">اختر المحافظة</option>
+                                                    @if (ViewBag.AvailableGovernorates != null)
+                                                    {
+                                                        @foreach (var governate in ViewBag.AvailableGovernorates)
+                                                        {
+                                                            if (ViewBag.PreferredGovernate != null && ViewBag.PreferredGovernate.ToString() == governate)
+                                                            {
+                                                                <option value="@governate" selected>@governate</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@governate">@governate</option>
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                                <div class="form-text">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    سيتم عرض الأطباء المتاحين في هذه المحافظة
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="PreferredCity" class="form-label">
+                                                    المدينة المفضلة (اختيارية)
+                                                </label>
+                                                <input name="PreferredCity" id="PreferredCity"
+                                                       class="form-control" value="@ViewBag.PreferredCity" placeholder="مدينة نصر، الإسكندرية، إلخ">
+                                                <div class="form-text">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    تحديد المدينة يساعد في الحصول على أقرب طبيب
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label">الأطباء المتاحون</label>
+                                                <div id="availableDoctors" class="form-control" style="height: auto; min-height: 60px; padding: 12px;">
+                                                    <div class="text-muted">
+                                                        <i class="fas fa-search me-2"></i>
+                                                        اختر التخصص والمحافظة لمعرفة الأطباء المتاحين
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="section-divider">
+
+                                <!-- Requested Medicines Section -->
+                                <div class="form-section">
+                                    <h5 class="section-title">
+                                        <i class="fas fa-pills"></i>
+                                        الأدوية المطلوب تغطيتها بالتأمين
+                                    </h5>
+                                    <div class="form-group">
+                                        <label for="RequestedMedicines" class="form-label">
+                                            قائمة الأدوية المطلوب تغطيتها <span class="required-mark">*</span>
+                                        </label>
+                                        <textarea name="RequestedMedicines" id="RequestedMedicines"
+                                                  class="form-control" rows="4" required
+                                                  placeholder="اكتب أسماء الأدوية المطلوب تغطيتها بالتأمين، مفصولة بفاصلة">@ViewBag.RequestedMedicines</textarea>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle"></i>
+                                            سيحدد الطبيب نسبة التغطية والرسوم المطلوبة لكل دواء
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="section-divider">
+
+                                <!-- File Attachments Section -->
+                                <div class="form-section">
+                                    <h5 class="section-title">
+                                        <i class="fas fa-paperclip"></i>
+                                        المرفقات المطلوبة
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    شهادة الميلاد <span class="required-mark">*</span>
+                                                </label>
+                                                <div class="file-input-wrapper">
+                                                    <input type="file" name="BirthCertificate" id="BirthCertificate"
+                                                           accept=".pdf,.jpg,.jpeg,.png" required>
+                                                    <div class="file-input-label">
+                                                        <i class="fas fa-upload"></i>
+                                                        اختر ملف شهادة الميلاد
+                                                    </div>
+                                                    <div class="form-text">PDF, JPG, PNG (حد أقصى 5MB)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="form-label">
+                                                    الروشتة الطبية <span class="required-mark">*</span>
+                                                </label>
+                                                <div class="file-input-wrapper">
+                                                    <input type="file" name="Prescription" id="Prescription"
+                                                           accept=".pdf,.jpg,.jpeg,.png" required>
+                                                    <div class="file-input-label">
+                                                        <i class="fas fa-upload"></i>
+                                                        اختر ملف الروشتة الطبية
+                                                    </div>
+                                                    <div class="form-text">PDF, JPG, PNG (حد أقصى 5MB)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="section-divider">
+
+                                <!-- Additional Notes Section -->
+                                <div class="form-section">
+                                    <h5 class="section-title">
+                                        <i class="fas fa-comment"></i>
+                                        ملاحظات إضافية
+                                    </h5>
+                                    <div class="form-group">
+                                        <label for="AdditionalNotes" class="form-label">ملاحظات أو طلبات خاصة</label>
+                                        <textarea name="AdditionalNotes" id="AdditionalNotes"
+                                                  class="form-control" rows="3"
+                                                  placeholder="أي ملاحظات أو طلبات خاصة تريد إبلاغ الطبيب بها">@ViewBag.AdditionalNotes</textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                    <label class="form-check-label" for="agreeTerms">
+                                        أوافق على <a href="#">الشروط والأحكام</a> و
+                                        <a href="#">سياسة الخصوصية</a>
+                                        <span class="required-mark">*</span>
+                                    </label>
+                                </div>
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex gap-3 justify-content-end">
+                                    <a href="/Insurance/MyRequests" class="btn btn-outline-custom">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        العودة للطلبات
+                                    </a>
+                                    <button type="submit" class="btn btn-primary-custom">
+                                        <i class="fas fa-paper-plane"></i>
+                                        @if (ViewBag.IsEdit == true && !string.IsNullOrEmpty(ViewBag.ModificationRequests))
+                                        {
+                                            @:إرسال طلب معدل
+                                        }
+                                        else if (ViewBag.IsEdit == true)
+                                        {
+                                            @:حفظ التعديلات
+                                        }
+                                        else
+                                        {
+                                            @:إرسال الطلب
+                                        }
+                                    </button>
+                                </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Information Card -->
+                <div class="info-card">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle"></i>
+                        معلومات مهمة عن التأمين الصحي
+                    </h6>
+                    <ul>
+                        <li>هذا الطلب للحصول على تغطية تأمينية للأدوية</li>
+                        <li>سيقوم الطبيب بتحديد نسبة التغطية والرسوم</li>
+                        <li>قد تستغرق عملية المراجعة من 24-72 ساعة</li>
+                        <li>ستتلقى رداً بتفاصيل التغطية في صندوق الوارد</li>
+                        <li>يجب إرفاق الروشتة الطبية وشهادة الميلاد</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // File upload validation and styling
+        const fileInputs = document.querySelectorAll('input[type="file"]');
+        fileInputs.forEach(function(input) {
+            input.addEventListener('change', function() {
+                const file = this.files[0];
+                const wrapper = this.closest('.file-input-wrapper');
+                const label = wrapper.querySelector('.file-input-label');
+
+                if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('حجم الملف يجب أن يكون أقل من 5 ميجابايت');
+                        this.value = '';
+                        label.innerHTML = '<i class="fas fa-upload"></i> اختر ملف';
+                        wrapper.style.borderColor = 'var(--accent-color)';
+                    } else {
+                        label.innerHTML = '<i class="fas fa-check"></i> ' + file.name;
+                        wrapper.style.borderColor = '#28a745';
+                        wrapper.style.background = 'rgba(40, 167, 69, 0.1)';
+                    }
+                }
+            });
+        });
+
+        // Form submission confirmation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (!confirm('هل أنت متأكد من إرسال الطلب؟ تأكد من صحة جميع البيانات.')) {
+                e.preventDefault();
+                return;
+            }
+
+            // Show loading state
+            var submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+                submitBtn.disabled = true;
+            }
+        });
+
+        // Smooth scroll animation for form sections
+        const sections = document.querySelectorAll('.form-section');
+        sections.forEach(function(section, index) {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'all 0.5s ease';
+
+            setTimeout(function() {
+                section.style.opacity = '1';
+                section.style.transform = 'translateY(0)';
+            }, index * 200);
+        });
+
+        // Dynamic doctor lookup
+        const specialtySelect = document.getElementById('RequestedSpecialty');
+        const governateSelect = document.getElementById('PreferredGovernate');
+        const availableDoctorsDiv = document.getElementById('availableDoctors');
+
+        function updateAvailableDoctors() {
+            const specialty = specialtySelect.value;
+            const governate = governateSelect.value;
+
+            if (!specialty || !governate) {
+                availableDoctorsDiv.innerHTML = `
+                    <div class="text-muted">
+                        <i class="fas fa-search me-2"></i>
+                        اختر التخصص والمحافظة لمعرفة الأطباء المتاحين
+                    </div>
+                `;
+                return;
+            }
+
+            availableDoctorsDiv.innerHTML = `
+                <div class="text-muted">
+                    <i class="fas fa-spinner fa-spin me-2"></i>
+                    جاري البحث عن الأطباء...
+                </div>
+            `;
+
+            // Make AJAX request to get available doctors
+            fetch(`/Admin/GetInsuranceDoctors?specialty=${encodeURIComponent(specialty)}&governate=${encodeURIComponent(governate)}`)
+                .then(response => response.json())
+                .then(doctors => {
+                    console.log('API Response:', doctors); // Debug log
+
+                    if (doctors.length === 0) {
+                        availableDoctorsDiv.innerHTML = `
+                            <div class="text-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                لا توجد أطباء متاحون في ${specialty} بمحافظة ${governate}
+                            </div>
+                        `;
+                    } else {
+                        let doctorsHtml = `
+                            <div class="text-success mb-2">
+                                <i class="fas fa-check me-2"></i>
+                                ${doctors.length} طبيب متاح للتأمين الصحي في ${specialty} - ${governate}
+                            </div>
+                        `;
+
+                        doctors.forEach(doctor => {
+                            console.log('Doctor data:', doctor); // Debug log
+
+                            const doctorName = doctor.FullName || doctor.fullName || 'غير محدد';
+                            const doctorCity = doctor.City || doctor.city || 'غير محدد';
+                            const doctorExperience = doctor.YearsOfExperience || doctor.yearsOfExperience || 0;
+
+                            doctorsHtml += `
+                                <div class="doctor-item mb-2 p-2 border rounded" style="background: rgba(63, 187, 192, 0.05);">
+                                    <div class="fw-bold text-primary">${doctorName}</div>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        ${doctorCity} - ${doctorExperience} سنة خبرة
+                                    </div>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-shield-alt me-1"></i>
+                                        يقبل طلبات التأمين الصحي للأدوية
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        availableDoctorsDiv.innerHTML = doctorsHtml;
+                    }
+                })
+                .catch(error => {
+                    console.error('API Error:', error); // Debug log
+                    availableDoctorsDiv.innerHTML = `
+                        <div class="text-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            حدث خطأ في البحث عن الأطباء
+                        </div>
+                    `;
+                });
+        }
+
+        specialtySelect.addEventListener('change', updateAvailableDoctors);
+        governateSelect.addEventListener('change', updateAvailableDoctors);
+    });
+</script>
+
+
