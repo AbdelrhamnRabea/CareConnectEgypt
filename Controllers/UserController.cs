@@ -35,10 +35,10 @@ namespace CareConnectEgypt.Controllers
         // POST: Register
         [HttpPost]
         public IActionResult Register(string FirstName, string LastName, int Age, string Gender,
-                            string BloodType, int Height, int Weight, string IsSmoking,
-                            string Email, string Password, string PhoneNumber, string SSN,
-                            string MedicalHistory, string Governate, string City,
-                            string medicinesList, string diseasesList,
+                            string BloodType, int Height, int Weight, string? IsSmoking = null,
+                            string Email = "", string Password = "", string PhoneNumber = "", string SSN = "",
+                            string? MedicalHistory = null, string Governate = "", string City = "",
+                            string? medicinesList = null, string? diseasesList = null,
                             bool HasInsurance = false, string? InsuranceType = null,
                             string? InsuranceCompany = null, string? InsurancePolicyNumber = null)
         {
@@ -82,7 +82,11 @@ namespace CareConnectEgypt.Controllers
                 if (string.IsNullOrWhiteSpace(Governate)) ModelState.AddModelError("Governate", "Governorate is required");
                 if (string.IsNullOrWhiteSpace(City)) ModelState.AddModelError("City", "City is required");
 
-                if (!ModelState.IsValid) return View();
+                if (!ModelState.IsValid)
+                {
+                    Console.WriteLine("REGISTER INVALID: " + string.Join(" | ", ModelState.SelectMany(kv => kv.Value.Errors.Select(e => kv.Key + ": " + (e.ErrorMessage ?? e.Exception?.Message)))));
+                    return View();
+                }
 
                 if (!Enum.TryParse<User.Genders>(Gender, out var userGender))
                 {
@@ -134,9 +138,11 @@ namespace CareConnectEgypt.Controllers
                 TempData["WelcomeMessage"] = $"Welcome, {newUser.FirstName}";
                 return RedirectToAction("Index", "Home");
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine("REGISTER ERROR: " + ex);
                 ModelState.AddModelError("", "An error occurred while registering. Please try again.");
+                ViewBag.RegistrationError = "An error occurred while registering. Please try again.";
                 return View();
             }
         }

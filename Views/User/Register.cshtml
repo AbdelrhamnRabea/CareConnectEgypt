@@ -135,13 +135,32 @@
         <h2 class="text-center mb-4" style="color:#3fbbc0;">تسجيل المستخدم</h2>
         <!-- محتوى الصفحة داخل div يحتوي على class content-rtl -->
         <div class="content-rtl">
-        <form action="/User/Register" method="post" class="bg-white p-4 rounded shadow-sm" id="patientForm">             <input type="hidden" name="medicinesList" id="medicinesList" value="">
+        <form action="/User/Register" method="post" class="bg-white p-4 rounded shadow-sm" id="patientForm">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    @foreach (var entry in ViewData.ModelState)
+                    {
+                        foreach (var error in entry.Value.Errors)
+                        {
+                            <li>@(string.IsNullOrEmpty(error.ErrorMessage) ? error.Exception?.Message : error.ErrorMessage)</li>
+                        }
+                    }
+                </ul>
+            </div>
+        }
+        @if (ViewBag.RegistrationError != null)
+        {
+            <div class="alert alert-danger" role="alert">@ViewBag.RegistrationError</div>
+        }
+        <input type="hidden" name="medicinesList" id="medicinesList" value="">
         <input type="hidden" name="diseasesList" id="diseasesList" value="">
                 <!-- الاسم الأول -->
                 <div class="mb-3">
                     <label for="FirstName" class="form-label">الاسم الأول</label>
                     <input type="text" id="FirstName" name="FirstName" class="form-control"
-                           value="Ahmed" required>
+                           value="@ViewBag.FirstName" required>
                     <span class="text-danger">@Html.ValidationMessage("FirstName")</span>
                 </div>
 
@@ -149,7 +168,7 @@
                 <div class="mb-3">
                     <label for="LastName" class="form-label">الاسم الأخير</label>
                     <input type="text" id="LastName" name="LastName" class="form-control"
-                           value="Shalaby" required>
+                           value="@ViewBag.LastName" required>
                     <span class="text-danger">@Html.ValidationMessage("LastName")</span>
                 </div>
 
@@ -157,7 +176,7 @@
                 <div class="mb-3">
                     <label for="Age" class="form-label">العمر</label>
                     <input type="number" id="Age" name="Age" class="form-control" min="0" max="110"
-                           value="23" required>
+                           value="@ViewBag.Age" required>
                     <span class="text-danger">@Html.ValidationMessage("Age")</span>
                 </div>
 
