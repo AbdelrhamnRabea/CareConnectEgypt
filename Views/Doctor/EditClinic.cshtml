@@ -1,0 +1,94 @@
+﻿@model CareConnectEgypt.Models.Clinic
+@{
+    ViewData["Title"] = "تعديل العيادة";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">تعديل العيادة</h2>
+            <p class="text-muted mb-0">@Model.Name</p>
+        </div>
+        <a asp-action="ManageClinics" class="btn btn-outline-secondary">رجوع</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="EditClinic" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="DoctorId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClinicType" class="form-label"></label>
+                        <select asp-for="ClinicType" class="form-select" asp-items="Html.GetEnumSelectList<CareConnectEgypt.Models.ClinicType>()"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Governorate" class="form-label"></label>
+                        <input asp-for="Governorate" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ConsultationFees" class="form-label"></label>
+                        <input asp-for="ConsultationFees" class="form-control" type="number" step="0.01" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="IsActive" class="form-label d-block">الحالة</label>
+                        <div class="form-check form-switch mt-2">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label class="form-check-label" asp-for="IsActive">نشطة</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="WorkingHours" class="form-label"></label>
+                        <input asp-for="WorkingHours" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Floor" class="form-label"></label>
+                        <input asp-for="Floor" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="UnitNumber" class="form-label"></label>
+                        <input asp-for="UnitNumber" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="NearbyLandmark" class="form-label"></label>
+                        <input asp-for="NearbyLandmark" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ التعديلات</button>
+                    <a asp-action="ManageClinics" class="btn btn-light">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -72,7 +72,7 @@ namespace CareConnectEgypt.Models
 		public int DoctorId { get; set; }
 
 		// Navigation Properties
-		public Doctor Doctor { get; set; } = new Doctor();
+		public Doctor Doctor { get; set; } = null!;
 		public List<Appointment> Appointments { get; set; } = new List<Appointment>();
 		public List<Review> Reviews { get; set; } = new List<Review>();
 

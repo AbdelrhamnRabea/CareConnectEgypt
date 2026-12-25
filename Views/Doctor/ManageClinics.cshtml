@@ -1,0 +1,83 @@
+﻿@model CareConnectEgypt.Models.Doctor
+@{
+    ViewData["Title"] = "Manage Clinics";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+    var clinics = ViewBag.Clinics as List<CareConnectEgypt.Models.Clinic> ?? new List<CareConnectEgypt.Models.Clinic>();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Manage Clinics</h2>
+            <p class="text-muted mb-0">Add and edit your clinics</p>
+        </div>
+        <a asp-action="AddClinic" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Clinic
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (clinics.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Phone</th>
+                                <th>Fees</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var clinic in clinics)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@clinic.Name</strong>
+                                    <div class="small text-muted">@clinic.Address</div>
+                                </td>
+                                <td>@clinic.GetClinicTypeDisplay()</td>
+                                <td>@clinic.City, @clinic.Governorate</td>
+                                <td>@clinic.PhoneNumber</td>
+                                <td>@(clinic.ConsultationFees?.ToString("0.##") ?? "-")</td>
+                                <td>
+                                    @if (clinic.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="d-flex gap-2">
+                                    <a asp-action="EditClinic" asp-route-id="@clinic.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a asp-action="ClinicAppointments" asp-route-id="@clinic.Id" class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-calendar"></i> Appointments
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-clinic-medical fa-3x text-muted mb-3"></i>
+                    <h5>No clinics found</h5>
+                    <p class="text-muted">Create your first clinic to start receiving appointments.</p>
+                    <a asp-action="AddClinic" class="btn btn-primary">Add Clinic</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

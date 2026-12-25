@@ -35,6 +35,9 @@ namespace CareConnectEgypt.Models
 		[Display(Name = "البريد الإلكتروني")]
 		public string Email { get; set; } = string.Empty;
 
+		[Display(Name = "كلمة المرور")]
+		public string Password { get; set; } = "doctor123";
+
 		[Display(Name = "سنوات الخبرة")]
 		public int YearsOfExperience { get; set; }
 

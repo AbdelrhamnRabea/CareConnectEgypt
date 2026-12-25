@@ -1,320 +1,430 @@
-﻿using CareConnectEgypt.Models;
+﻿using CareConnectEgypt.Data;
+using CareConnectEgypt.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CareConnectEgypt.Controllers
 {
-	public class DoctorController : Controller
-	{
-		// GET: Doctor login page
-		public IActionResult Login()
-		{
-			// If doctor is already logged in, redirect to dashboard
-			if (IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Dashboard");
-			}
+    public class DoctorController : Controller
+    {
+        private readonly CareConnectContext _context;
 
-			return View();
-		}
+        public DoctorController(CareConnectContext context)
+        {
+            _context = context;
+        }
 
-		// POST: Handle doctor login
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult Login(string email, string password)
-		{
-			if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
-			{
-				TempData["ErrorMessage"] = "يرجى إدخال البريد الإلكتروني وكلمة المرور";
-				return View();
-			}
+        // GET: Doctor login page
+        public IActionResult Login()
+        {
+            if (IsDoctorLoggedIn())
+                return RedirectToAction("Dashboard");
+            return View();
+        }
 
-			// Get doctor by email
-			var doctor = AdminController.GetDoctorByEmail(email.Trim().ToLower());
+        // POST: Handle doctor login
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Login(string email, string password)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                TempData["ErrorMessage"] = "Please enter email and password.";
+                return View();
+            }
 
-			if (doctor == null)
-			{
-				TempData["ErrorMessage"] = "البريد الإلكتروني غير مسجل";
-				return View();
-			}
+            var emailNorm = email.Trim().ToLower();
+            var doctor = _context.Doctors.FirstOrDefault(d => d.Email.ToLower() == emailNorm);
 
-			if (!doctor.IsActive)
-			{
-				TempData["ErrorMessage"] = "حسابك معطل. يرجى التواصل مع الإدارة";
-				return View();
-			}
+            if (doctor == null)
+            {
+                TempData["ErrorMessage"] = "Email not found.";
+                return View();
+            }
+            if (!doctor.IsActive)
+            {
+                TempData["ErrorMessage"] = "This account is inactive. Contact admin.";
+                return View();
+            }
 
-			// For simplicity, we'll use email as password validation
-			// In production, use proper password hashing
-			if (password != "doctor123") // Default password for all doctors
-			{
-				TempData["ErrorMessage"] = "كلمة المرور غير صحيحة";
-				return View();
-			}
+            // Support seeded password + legacy default
+            var ok = doctor.Password == password || (string.IsNullOrWhiteSpace(doctor.Password) && password == "doctor123") || password == "doctor123";
+            // Prefer exact stored password when present
+            if (!string.IsNullOrWhiteSpace(doctor.Password))
+                ok = doctor.Password == password;
 
-			// Store doctor info in session
-			HttpContext.Session.SetInt32("DoctorId", doctor.Id);
-			HttpContext.Session.SetString("DoctorName", doctor.FullName);
-			HttpContext.Session.SetString("DoctorEmail", doctor.Email);
-			HttpContext.Session.SetString("DoctorSpecialty", doctor.Specialty);
+            if (!ok)
+            {
+                TempData["ErrorMessage"] = "Invalid password.";
+                return View();
+            }
 
-			TempData["SuccessMessage"] = $"مرحباً د. {doctor.FullName}";
-			return RedirectToAction("Dashboard");
-		}
+            HttpContext.Session.SetInt32("DoctorId", doctor.Id);
+            HttpContext.Session.SetString("DoctorName", doctor.FullName);
+            HttpContext.Session.SetString("DoctorEmail", doctor.Email);
+            HttpContext.Session.SetString("DoctorSpecialty", doctor.Specialty);
 
-		// GET: Doctor dashboard
-		public IActionResult Dashboard()
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				TempData["ErrorMessage"] = "يجب تسجيل الدخول أولاً";
-				return RedirectToAction("Login");
-			}
+            TempData["SuccessMessage"] = $"Welcome Dr. {doctor.FullName}";
+            return RedirectToAction("Dashboard");
+        }
 
-			var currentDoctor = GetCurrentDoctor();
-			if (currentDoctor == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على بيانات الطبيب";
-				return RedirectToAction("Login");
-			}
+        // GET: Doctor dashboard
+        public IActionResult Dashboard()
+        {
+            if (!IsDoctorLoggedIn())
+            {
+                TempData["ErrorMessage"] = "Please login first.";
+                return RedirectToAction("Login");
+            }
 
-			// Get clinic statistics
-			var todaysAppointments = ClinicController.GetTodaysAppointments(currentDoctor.Id);
-			var upcomingAppointments = ClinicController.GetUpcomingAppointments(currentDoctor.Id);
-			var allAppointments = ClinicController.GetDoctorAppointments(currentDoctor.Id);
-			var clinics = ClinicController.GetAllClinics().Where(c => c.DoctorId == currentDoctor.Id).ToList();
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null)
+            {
+                TempData["ErrorMessage"] = "Doctor account not found.";
+                return RedirectToAction("Login");
+            }
 
-			// Load patient information for appointments
-			var users = AdminController.GetAllUsers();
-			foreach (var appointment in todaysAppointments)
-			{
-				var patient = users.FirstOrDefault(u => u.Id == appointment.PatientId);
-				if (patient != null)
-				{
-					appointment.Patient = patient;
-				}
-				var clinic = clinics.FirstOrDefault(c => c.Id == appointment.ClinicId);
-				if (clinic != null)
-				{
-					appointment.Clinic = clinic;
-				}
-			}
+            var clinics = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).ToList();
+            var clinicIds = clinics.Select(c => c.Id).ToList();
 
-			// Get recent reviews for doctor's clinics
-			var allReviews = ReviewController.GetAllReviews();
-			var recentReviews = allReviews.Where(r => clinics.Any(c => c.Id == r.ClinicId))
-										 .OrderByDescending(r => r.ReviewDate)
-										 .Take(5)
-										 .ToList();
+            var appointments = _context.Appointments
+                .Include(a => a.Patient)
+                .Include(a => a.Clinic)
+                .Where(a => clinicIds.Contains(a.ClinicId))
+                .OrderByDescending(a => a.AppointmentDate)
+                .ToList();
 
-			// Load user information for reviews
-			foreach (var review in recentReviews)
-			{
-				var user = users.FirstOrDefault(u => u.Id == review.UserId);
-				if (user != null)
-				{
-					review.User = user;
-				}
-			}
+            var today = DateTime.Now.Date;
+            var todaysAppointments = appointments.Where(a => a.AppointmentDate.Date == today && a.Status != AppointmentStatus.Cancelled).OrderBy(a => a.AppointmentDate).ToList();
+            var upcomingAppointments = appointments.Where(a => a.AppointmentDate > DateTime.Now && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)).OrderBy(a => a.AppointmentDate).ToList();
+            var allReviews = _context.Reviews
+                .Include(r => r.User)
+                .Where(r => clinicIds.Contains(r.ClinicId))
+                .OrderByDescending(r => r.ReviewDate)
+                .Take(5)
+                .ToList();
 
-			ViewBag.Clinics = clinics;
-			ViewBag.TodaysAppointments = todaysAppointments;
-			ViewBag.UpcomingAppointments = upcomingAppointments;
-			ViewBag.RecentReviews = recentReviews;
-			ViewBag.TotalAppointments = allAppointments.Count;
+            ViewBag.Clinics = clinics;
+            ViewBag.TodaysAppointments = todaysAppointments;
+            ViewBag.UpcomingAppointments = upcomingAppointments;
+            ViewBag.RecentReviews = allReviews;
+            ViewBag.TotalAppointments = appointments.Count;
 
-			return View(currentDoctor);
-		}
+            return View(currentDoctor);
+        }
 
-		// GET: Doctor profile
-		public IActionResult Profile()
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Login");
-			}
+        // GET: Doctor profile
+        public IActionResult Profile()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
+            return View(currentDoctor);
+        }
 
-			var currentDoctor = GetCurrentDoctor();
-			if (currentDoctor == null)
-			{
-				return RedirectToAction("Login");
-			}
+        // POST: Logout
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Remove("DoctorId");
+            HttpContext.Session.Remove("DoctorName");
+            HttpContext.Session.Remove("DoctorEmail");
+            HttpContext.Session.Remove("DoctorSpecialty");
+            TempData["SuccessMessage"] = "Logged out successfully.";
+            return RedirectToAction("Login");
+        }
 
-			return View(currentDoctor);
-		}
+        private bool IsDoctorLoggedIn() => HttpContext.Session.GetInt32("DoctorId").HasValue;
 
-		// POST: Logout
-		[HttpPost]
-		public IActionResult Logout()
-		{
-			// Clear doctor session
-			HttpContext.Session.Remove("DoctorId");
-			HttpContext.Session.Remove("DoctorName");
-			HttpContext.Session.Remove("DoctorEmail");
-			HttpContext.Session.Remove("DoctorSpecialty");
+        private Doctor? GetCurrentDoctor()
+        {
+            var doctorId = HttpContext.Session.GetInt32("DoctorId");
+            if (!doctorId.HasValue) return null;
+            return _context.Doctors.Include(d => d.Clinics).FirstOrDefault(d => d.Id == doctorId.Value);
+        }
 
-			TempData["SuccessMessage"] = "تم تسجيل الخروج بنجاح";
-			return RedirectToAction("Login");
-		}
+        // GET: Doctor appointments
+        public IActionResult Appointments()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-		// Helper method to check if doctor is logged in
-		private bool IsDoctorLoggedIn()
-		{
-			return HttpContext.Session.GetInt32("DoctorId").HasValue;
-		}
+            var clinicIds = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).Select(c => c.Id).ToList();
+            var appointments = _context.Appointments
+                .Include(a => a.Patient)
+                .Include(a => a.Clinic)
+                .Where(a => clinicIds.Contains(a.ClinicId))
+                .OrderByDescending(a => a.AppointmentDate)
+                .ToList();
 
-		// Helper method to get current logged-in doctor
-		private Doctor? GetCurrentDoctor()
-		{
-			var doctorId = HttpContext.Session.GetInt32("DoctorId");
-			if (!doctorId.HasValue)
-				return null;
+            ViewBag.TodaysAppointments = appointments.Where(a => a.IsToday() && a.Status != AppointmentStatus.Cancelled).OrderBy(a => a.AppointmentDate).ToList();
+            ViewBag.UpcomingAppointments = appointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
+            ViewBag.PastAppointments = appointments.Where(a => !a.IsUpcoming() && !a.IsToday()).OrderByDescending(a => a.AppointmentDate).ToList();
 
-			return AdminController.GetDoctorById(doctorId.Value);
-		}
+            return View(appointments);
+        }
 
-		// GET: Doctor appointments
-		public IActionResult Appointments()
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Login");
-			}
+        // POST: Update appointment status
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateAppointmentStatus(int appointmentId, AppointmentStatus status)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			var currentDoctor = GetCurrentDoctor();
-			if (currentDoctor == null)
-			{
-				return RedirectToAction("Login");
-			}
+            var appointment = _context.Appointments.Include(a => a.Clinic).FirstOrDefault(a => a.Id == appointmentId);
+            if (appointment == null)
+            {
+                TempData["ErrorMessage"] = "Appointment not found.";
+                return RedirectToAction("Appointments");
+            }
 
-			var appointments = ClinicController.GetDoctorAppointments(currentDoctor.Id);
+            var ownsClinic = _context.Clinics.Any(c => c.Id == appointment.ClinicId && c.DoctorId == currentDoctor.Id);
+            if (!ownsClinic)
+            {
+                TempData["ErrorMessage"] = "You are not authorized to update this appointment.";
+                return RedirectToAction("Appointments");
+            }
 
-			// Group appointments
-			ViewBag.TodaysAppointments = appointments.Where(a => a.IsToday() && a.Status != AppointmentStatus.Cancelled).OrderBy(a => a.AppointmentDate).ToList();
-			ViewBag.UpcomingAppointments = appointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
-			ViewBag.PastAppointments = appointments.Where(a => !a.IsUpcoming() && !a.IsToday()).OrderByDescending(a => a.AppointmentDate).ToList();
+            appointment.Status = status;
+            appointment.LastUpdated = DateTime.Now;
+            _context.SaveChanges();
+            TempData["SuccessMessage"] = "Appointment status updated.";
+            return RedirectToAction("Appointments");
+        }
 
-			return View(appointments);
-		}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ConfirmAppointment(int id) => UpdateAppointmentStatus(id, AppointmentStatus.Confirmed);
 
-		// POST: Update appointment status
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult UpdateAppointmentStatus(int appointmentId, AppointmentStatus status)
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Login");
-			}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CompleteAppointment(int id)
+        {
+            var result = UpdateAppointmentStatus(id, AppointmentStatus.Completed);
+            if (result is RedirectToActionResult)
+                TempData["SuccessMessage"] = "Appointment completed. Patient can now submit a review.";
+            return result;
+        }
 
-			var appointment = ClinicController.GetAppointmentById(appointmentId);
-			if (appointment == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الموعد";
-				return RedirectToAction("Appointments");
-			}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CancelAppointment(int id) => UpdateAppointmentStatus(id, AppointmentStatus.Cancelled);
 
-			var currentDoctor = GetCurrentDoctor();
-			var clinics = ClinicController.GetAllClinics().Where(c => c.DoctorId == currentDoctor.Id).Select(c => c.Id).ToList();
+        // GET: Clinic settings
+        public IActionResult ClinicSettings()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			if (!clinics.Contains(appointment.ClinicId))
-			{
-				TempData["ErrorMessage"] = "ليس لديك صلاحية لتعديل هذا الموعد";
-				return RedirectToAction("Appointments");
-			}
+            var clinics = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).ToList();
+            ViewBag.Clinics = clinics;
+            return View(currentDoctor);
+        }
 
-			ClinicController.UpdateAppointmentStatus(appointmentId, status);
-			TempData["SuccessMessage"] = "تم تحديث حالة الموعد بنجاح";
+        // POST: Update clinic working hours
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateClinicHours(string workingHours)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			return RedirectToAction("Appointments");
-		}
+            currentDoctor.WorkingHours = workingHours ?? "";
+            var clinics = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).ToList();
+            foreach (var clinic in clinics)
+                clinic.WorkingHours = workingHours ?? "";
 
-		// POST: Confirm appointment
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult ConfirmAppointment(int id)
-		{
-			return UpdateAppointmentStatus(id, AppointmentStatus.Confirmed);
-		}
+            _context.SaveChanges();
+            TempData["SuccessMessage"] = "Working hours updated.";
+            return RedirectToAction("ClinicSettings");
+        }
 
-		// POST: Complete appointment (CRITICAL: This allows reviews to be submitted)
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult CompleteAppointment(int id)
-		{
-			var result = UpdateAppointmentStatus(id, AppointmentStatus.Completed);
-			if (result is RedirectToActionResult)
-			{
-				TempData["SuccessMessage"] = "تم إكمال الموعد بنجاح. يمكن للمريض الآن تقييم العيادة";
-			}
-			return result;
-		}
+        // GET: Manage clinics
+        public IActionResult ManageClinics()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-		// POST: Cancel appointment
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult CancelAppointment(int id)
-		{
-			return UpdateAppointmentStatus(id, AppointmentStatus.Cancelled);
-		}
+            var clinics = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).OrderBy(c => c.Id).ToList();
+            ViewBag.Clinics = clinics;
+            return View(currentDoctor);
+        }
 
-		// GET: Clinic settings
-		public IActionResult ClinicSettings()
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Login");
-			}
+        // GET: Add clinic
+        public IActionResult AddClinic()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			var currentDoctor = GetCurrentDoctor();
-			if (currentDoctor == null)
-			{
-				return RedirectToAction("Login");
-			}
+            var clinic = new Clinic
+            {
+                DoctorId = currentDoctor.Id,
+                Name = $"Clinic - {currentDoctor.FullName}",
+                Address = currentDoctor.ClinicAddress,
+                Governorate = currentDoctor.Governate,
+                City = currentDoctor.City,
+                PhoneNumber = currentDoctor.PhoneNumber,
+                ConsultationFees = currentDoctor.ConsultationFees,
+                WorkingHours = currentDoctor.WorkingHours,
+                ClinicType = ClinicType.Private,
+                IsActive = true
+            };
+            return View(clinic);
+        }
 
-			var clinics = ClinicController.GetAllClinics().Where(c => c.DoctorId == currentDoctor.Id).ToList();
-			ViewBag.Clinics = clinics;
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult AddClinic(Clinic clinic)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			return View(currentDoctor);
-		}
+            clinic.DoctorId = currentDoctor.Id;
+            clinic.CreatedDate = DateTime.Now;
+            if (string.IsNullOrWhiteSpace(clinic.Name)) clinic.Name = $"Clinic - {currentDoctor.FullName}";
+            ModelState.Remove("Doctor");
+            ModelState.Remove("Appointments");
+            ModelState.Remove("Reviews");
+            if (!ModelState.IsValid) return View(clinic);
 
-		// POST: Update clinic working hours
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult UpdateClinicHours(string workingHours)
-		{
-			if (!IsDoctorLoggedIn())
-			{
-				return RedirectToAction("Login");
-			}
+            _context.Clinics.Add(clinic);
+            _context.SaveChanges();
+            TempData["SuccessMessage"] = "Clinic added successfully.";
+            return RedirectToAction("ManageClinics");
+        }
 
-			var currentDoctor = GetCurrentDoctor();
-			if (currentDoctor == null)
-			{
-				return RedirectToAction("Login");
-			}
+        // GET: Edit clinic
+        public IActionResult EditClinic(int id)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			// Update doctor's working hours
-			currentDoctor.WorkingHours = workingHours;
+            var clinic = _context.Clinics.FirstOrDefault(c => c.Id == id && c.DoctorId == currentDoctor.Id);
+            if (clinic == null)
+            {
+                TempData["ErrorMessage"] = "Clinic not found.";
+                return RedirectToAction("ManageClinics");
+            }
+            return View(clinic);
+        }
 
-			// Update private clinic working hours
-			var privateClinics = ClinicController.GetAllClinics().Where(c => c.DoctorId == currentDoctor.Id && c.ClinicType == ClinicType.Private).ToList();
-			foreach (var clinic in privateClinics)
-			{
-				clinic.WorkingHours = workingHours;
-			}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditClinic(Clinic clinic)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
 
-			TempData["SuccessMessage"] = "تم تحديث مواعيد العمل بنجاح";
-			return RedirectToAction("ClinicSettings");
-		}
+            var existing = _context.Clinics.FirstOrDefault(c => c.Id == clinic.Id && c.DoctorId == currentDoctor.Id);
+            if (existing == null)
+            {
+                TempData["ErrorMessage"] = "Clinic not found.";
+                return RedirectToAction("ManageClinics");
+            }
 
-		// Static method for other controllers to use
-		public static Doctor? GetLoggedInDoctor(HttpContext httpContext)
-		{
-			var doctorId = httpContext.Session.GetInt32("DoctorId");
-			if (!doctorId.HasValue)
-				return null;
+            existing.Name = clinic.Name;
+            existing.ClinicType = clinic.ClinicType;
+            existing.Address = clinic.Address;
+            existing.Governorate = clinic.Governorate;
+            existing.City = clinic.City;
+            existing.PhoneNumber = clinic.PhoneNumber;
+            existing.ConsultationFees = clinic.ConsultationFees;
+            existing.WorkingHours = clinic.WorkingHours;
+            existing.Notes = clinic.Notes;
+            existing.IsActive = clinic.IsActive;
+            existing.Floor = clinic.Floor;
+            existing.UnitNumber = clinic.UnitNumber;
+            existing.NearbyLandmark = clinic.NearbyLandmark;
+            existing.AdditionalInfo = clinic.AdditionalInfo;
 
-			return AdminController.GetDoctorById(doctorId.Value);
-		}
-	}
+            _context.SaveChanges();
+            TempData["SuccessMessage"] = "Clinic updated successfully.";
+            return RedirectToAction("ManageClinics");
+        }
+
+        // GET: Clinic appointments (for a specific clinic)
+        public IActionResult ClinicAppointments(int id)
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
+
+            var clinic = _context.Clinics.FirstOrDefault(c => c.Id == id && c.DoctorId == currentDoctor.Id);
+            if (clinic == null)
+            {
+                TempData["ErrorMessage"] = "Clinic not found.";
+                return RedirectToAction("ManageClinics");
+            }
+
+            var appointments = _context.Appointments
+                .Include(a => a.Patient)
+                .Include(a => a.Clinic)
+                .Where(a => a.ClinicId == clinic.Id)
+                .OrderByDescending(a => a.AppointmentDate)
+                .ToList();
+
+            ViewBag.Clinic = clinic;
+            ViewBag.TodaysAppointments = appointments.Where(a => a.IsToday() && a.Status != AppointmentStatus.Cancelled).OrderBy(a => a.AppointmentDate).ToList();
+            ViewBag.UpcomingAppointments = appointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
+            ViewBag.PastAppointments = appointments.Where(a => !a.IsUpcoming() && !a.IsToday()).OrderByDescending(a => a.AppointmentDate).ToList();
+            return View(appointments);
+        }
+
+        public IActionResult Settings()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            return RedirectToAction("ClinicSettings");
+        }
+
+        public IActionResult Patients()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
+
+            var clinicIds = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).Select(c => c.Id).ToList();
+            var patientIds = _context.Appointments.Where(a => clinicIds.Contains(a.ClinicId)).Select(a => a.PatientId).Distinct().ToList();
+            var patients = _context.Users.Where(u => patientIds.Contains(u.Id)).OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ToList();
+
+            ViewBag.AppointmentCounts = _context.Appointments
+                .Where(a => clinicIds.Contains(a.ClinicId))
+                .GroupBy(a => a.PatientId)
+                .Select(g => new { PatientId = g.Key, Count = g.Count() })
+                .ToDictionary(x => x.PatientId, x => x.Count);
+
+            return View(patients);
+        }
+
+        public IActionResult Reports()
+        {
+            if (!IsDoctorLoggedIn()) return RedirectToAction("Login");
+            var currentDoctor = GetCurrentDoctor();
+            if (currentDoctor == null) return RedirectToAction("Login");
+
+            var clinicIds = _context.Clinics.Where(c => c.DoctorId == currentDoctor.Id).Select(c => c.Id).ToList();
+            var appointments = _context.Appointments.Where(a => clinicIds.Contains(a.ClinicId)).ToList();
+            var reviews = _context.Reviews.Where(r => clinicIds.Contains(r.ClinicId)).ToList();
+
+            ViewBag.TotalAppointments = appointments.Count;
+            ViewBag.Pending = appointments.Count(a => a.Status == AppointmentStatus.Pending);
+            ViewBag.Confirmed = appointments.Count(a => a.Status == AppointmentStatus.Confirmed);
+            ViewBag.Completed = appointments.Count(a => a.Status == AppointmentStatus.Completed);
+            ViewBag.Cancelled = appointments.Count(a => a.Status == AppointmentStatus.Cancelled);
+            ViewBag.TotalReviews = reviews.Count;
+            ViewBag.AverageRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+            ViewBag.ClinicsCount = clinicIds.Count;
+            return View(currentDoctor);
+        }
+    }
 }

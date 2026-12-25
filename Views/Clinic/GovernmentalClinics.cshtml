@@ -1,6 +1,6 @@
-@model List<Clinic>
+﻿@model List<CareConnectEgypt.Models.Clinic>
 @{
-    ViewBag.Title = "العيادات الحكومية";
+    ViewBag.Title = "Ø§Ù„Ø¹ÙŠØ§Ø¯Ø§Øª Ø§Ù„Ø­ÙƒÙˆÙ…ÙŠØ©";
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
 }
 
@@ -11,10 +11,10 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0">
                         <i class="fas fa-hospital text-success"></i>
-                        العيادات الحكومية
+                        Ø§Ù„Ø¹ÙŠØ§Ø¯Ø§Øª Ø§Ù„Ø­ÙƒÙˆÙ…ÙŠØ©
                     </h3>
                     <span class="badge badge-success badge-pill">
-                        @Model.Count عيادة
+                        @Model.Count Ø¹ÙŠØ§Ø¯Ø©
                     </span>
                 </div>
                 
@@ -26,22 +26,22 @@
                                 <div class="card-header">
                                     <h5 class="mb-0">
                                         <i class="fas fa-search"></i>
-                                        البحث والفلترة
+                                        Ø§Ù„Ø¨Ø­Ø« ÙˆØ§Ù„ÙÙ„ØªØ±Ø©
                                     </h5>
                                 </div>
                                 <div class="card-body">
                                     <form asp-action="GovernmentalClinics" method="get" class="row g-3">
                                         <div class="col-md-3">
-                                            <label class="form-label">البحث العام</label>
+                                            <label class="form-label">Ø§Ù„Ø¨Ø­Ø« Ø§Ù„Ø¹Ø§Ù…</label>
                                             <input type="text" name="search" class="form-control" 
-                                                   placeholder="ابحث عن طبيب، عيادة، أو تخصص..." 
+                                                   placeholder="Ø§Ø¨Ø­Ø« Ø¹Ù† Ø·Ø¨ÙŠØ¨ØŒ Ø¹ÙŠØ§Ø¯Ø©ØŒ Ø£Ùˆ ØªØ®ØµØµ..." 
                                                    value="@ViewBag.SearchTerm">
                                         </div>
                                         
                                         <div class="col-md-3">
-                                            <label class="form-label">التخصص</label>
+                                            <label class="form-label">Ø§Ù„ØªØ®ØµØµ</label>
                                             <select name="specialty" class="form-select">
-                                                <option value="">جميع التخصصات</option>
+                                                <option value="">Ø¬Ù…ÙŠØ¹ Ø§Ù„ØªØ®ØµØµØ§Øª</option>
                                                 @foreach (var specialty in ViewBag.Specialties)
                                                 {
                                                     <option value="@specialty" selected="@(ViewBag.SelectedSpecialty == specialty)">
@@ -52,9 +52,9 @@
                                         </div>
                                         
                                         <div class="col-md-3">
-                                            <label class="form-label">المحافظة</label>
+                                            <label class="form-label">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</label>
                                             <select name="governorate" id="governorateSelect" class="form-select">
-                                                <option value="">جميع المحافظات</option>
+                                                <option value="">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª</option>
                                                 @foreach (var governorate in ViewBag.Governorates)
                                                 {
                                                     <option value="@governorate" selected="@(ViewBag.SelectedGovernorate == governorate)">
@@ -65,9 +65,9 @@
                                         </div>
                                         
                                         <div class="col-md-3">
-                                            <label class="form-label">المدينة</label>
+                                            <label class="form-label">Ø§Ù„Ù…Ø¯ÙŠÙ†Ø©</label>
                                             <select name="city" id="citySelect" class="form-select">
-                                                <option value="">جميع المدن</option>
+                                                <option value="">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø¯Ù†</option>
                                                 @if (ViewBag.Cities != null)
                                                 {
                                                     @foreach (var city in ViewBag.Cities)
@@ -83,11 +83,11 @@
                                         <div class="col-12">
                                             <button type="submit" class="btn btn-success">
                                                 <i class="fas fa-search"></i>
-                                                بحث
+                                                Ø¨Ø­Ø«
                                             </button>
                                             <a href="@Url.Action("GovernmentalClinics")" class="btn btn-outline-secondary">
                                                 <i class="fas fa-times"></i>
-                                                إعادة تعيين
+                                                Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ†
                                             </a>
                                         </div>
                                     </form>
@@ -99,8 +99,8 @@
                     <!-- Info Banner -->
                     <div class="alert alert-info mb-4">
                         <i class="fas fa-info-circle"></i>
-                        <strong>معلومات هامة:</strong>
-                        العيادات الحكومية مجانية ولكن تتطلب ملفات التأمين الصحي. مواعيد العمل: الأحد - الخميس من 9:00 ص إلى 5:00 م
+                        <strong>Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ù‡Ø§Ù…Ø©:</strong>
+                        Ø§Ù„Ø¹ÙŠØ§Ø¯Ø§Øª Ø§Ù„Ø­ÙƒÙˆÙ…ÙŠØ© Ù…Ø¬Ø§Ù†ÙŠØ© ÙˆÙ„ÙƒÙ† ØªØªØ·Ù„Ø¨ Ù…Ù„ÙØ§Øª Ø§Ù„ØªØ£Ù…ÙŠÙ† Ø§Ù„ØµØ­ÙŠ. Ù…ÙˆØ§Ø¹ÙŠØ¯ Ø§Ù„Ø¹Ù…Ù„: Ø§Ù„Ø£Ø­Ø¯ - Ø§Ù„Ø®Ù…ÙŠØ³ Ù…Ù† 9:00 Øµ Ø¥Ù„Ù‰ 5:00 Ù…
                     </div>
                     
                     <!-- Results Section -->
@@ -148,7 +148,7 @@
                                                 }
                                                 else
                                                 {
-                                                    <small class="text-muted">لا توجد تقييمات</small>
+                                                    <small class="text-muted">Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ‚ÙŠÙŠÙ…Ø§Øª</small>
                                                 }
                                             </div>
                                         </div>
@@ -167,7 +167,7 @@
                                                 {
                                                     <p class="experience text-muted mb-0">
                                                         <i class="fas fa-medal"></i>
-                                                        @clinic.Doctor.YearsOfExperience سنة خبرة
+                                                        @clinic.Doctor.YearsOfExperience Ø³Ù†Ø© Ø®Ø¨Ø±Ø©
                                                     </p>
                                                 }
                                             </div>
@@ -190,7 +190,7 @@
                                                 
                                                 <p class="mb-1">
                                                     <i class="fas fa-money-bill-wave text-success"></i>
-                                                    <strong>مجاني</strong> (يتطلب تأمين صحي)
+                                                    <strong>Ù…Ø¬Ø§Ù†ÙŠ</strong> (ÙŠØªØ·Ù„Ø¨ ØªØ£Ù…ÙŠÙ† ØµØ­ÙŠ)
                                                 </p>
                                             </div>
                                         </div>
@@ -201,14 +201,14 @@
                                                     <a href="@Url.Action("BookAppointment", new { id = clinic.Id })" 
                                                        class="btn btn-success btn-sm w-100">
                                                         <i class="fas fa-calendar-plus"></i>
-                                                        حجز موعد
+                                                        Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯
                                                     </a>
                                                 </div>
                                                 <div class="col-6">
                                                     <a href="@Url.Action("ClinicReviews", "Review", new { id = clinic.Id })" 
                                                        class="btn btn-outline-info btn-sm w-100">
                                                         <i class="fas fa-star"></i>
-                                                        التقييمات
+                                                        Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª
                                                     </a>
                                                 </div>
                                             </div>
@@ -222,11 +222,11 @@
                     {
                         <div class="text-center py-5">
                             <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                            <h4>لا توجد عيادات تطابق معايير البحث</h4>
-                            <p class="text-muted">جرب تعديل معايير البحث أو إعادة تعيينها</p>
+                            <h4>Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¹ÙŠØ§Ø¯Ø§Øª ØªØ·Ø§Ø¨Ù‚ Ù…Ø¹Ø§ÙŠÙŠØ± Ø§Ù„Ø¨Ø­Ø«</h4>
+                            <p class="text-muted">Ø¬Ø±Ø¨ ØªØ¹Ø¯ÙŠÙ„ Ù…Ø¹Ø§ÙŠÙŠØ± Ø§Ù„Ø¨Ø­Ø« Ø£Ùˆ Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ†Ù‡Ø§</p>
                             <a href="@Url.Action("GovernmentalClinics")" class="btn btn-success">
                                 <i class="fas fa-refresh"></i>
-                                عرض جميع العيادات
+                                Ø¹Ø±Ø¶ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø¹ÙŠØ§Ø¯Ø§Øª
                             </a>
                         </div>
                     }
@@ -356,7 +356,7 @@
             const selectedGovernorate = this.value;
             
             // Show loading state
-            citySelect.innerHTML = '<option value="">جاري التحميل...</option>';
+            citySelect.innerHTML = '<option value="">Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„...</option>';
             citySelect.disabled = true;
             
             if (selectedGovernorate) {
@@ -364,7 +364,7 @@
                 fetch(`/Clinic/GetCitiesForGovernorate?governorate=${encodeURIComponent(selectedGovernorate)}`)
                     .then(response => response.json())
                     .then(data => {
-                        citySelect.innerHTML = '<option value="">جميع المدن</option>';
+                        citySelect.innerHTML = '<option value="">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø¯Ù†</option>';
                         citySelect.disabled = false;
                         
                         if (data.success && data.cities) {
@@ -378,11 +378,11 @@
                     })
                     .catch(error => {
                         console.error('Error fetching cities:', error);
-                        citySelect.innerHTML = '<option value="">خطأ في التحميل</option>';
+                        citySelect.innerHTML = '<option value="">Ø®Ø·Ø£ ÙÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„</option>';
                         citySelect.disabled = false;
                     });
             } else {
-                citySelect.innerHTML = '<option value="">جميع المدن</option>';
+                citySelect.innerHTML = '<option value="">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø¯Ù†</option>';
                 citySelect.disabled = false;
             }
         });
@@ -416,19 +416,19 @@
         bookingButtons.forEach(button => {
             button.addEventListener('click', function(e) {
                 // Show insurance reminder for governmental clinics
-                const confirmed = confirm('تذكير: العيادات الحكومية تتطلب ملفات التأمين الصحي. هل تريد المتابعة؟');
+                const confirmed = confirm('ØªØ°ÙƒÙŠØ±: Ø§Ù„Ø¹ÙŠØ§Ø¯Ø§Øª Ø§Ù„Ø­ÙƒÙˆÙ…ÙŠØ© ØªØªØ·Ù„Ø¨ Ù…Ù„ÙØ§Øª Ø§Ù„ØªØ£Ù…ÙŠÙ† Ø§Ù„ØµØ­ÙŠ. Ù‡Ù„ ØªØ±ÙŠØ¯ Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø©ØŸ');
                 if (!confirmed) {
                     e.preventDefault();
                     return;
                 }
                 
                 // Add loading state
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„...';
                 this.classList.add('disabled');
                 
                 // Reset after a delay if navigation fails
                 setTimeout(() => {
-                    this.innerHTML = '<i class="fas fa-calendar-plus"></i> حجز موعد';
+                    this.innerHTML = '<i class="fas fa-calendar-plus"></i> Ø­Ø¬Ø² Ù…ÙˆØ¹Ø¯';
                     this.classList.remove('disabled');
                 }, 3000);
             });
@@ -463,7 +463,7 @@
         searchForm.addEventListener('submit', function() {
             const submitButton = this.querySelector('button[type="submit"]');
             if (submitButton) {
-                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري البحث...';
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø¨Ø­Ø«...';
                 submitButton.disabled = true;
             }
         });
@@ -471,7 +471,7 @@
         // Tooltip initialization for rating displays
         const ratingElements = document.querySelectorAll('.rating-display');
         ratingElements.forEach(element => {
-            element.setAttribute('title', `متوسط التقييم: ${element.textContent.trim()}`);
+            element.setAttribute('title', `Ù…ØªÙˆØ³Ø· Ø§Ù„ØªÙ‚ÙŠÙŠÙ…: ${element.textContent.trim()}`);
         });
         
         // Insurance info banner interaction

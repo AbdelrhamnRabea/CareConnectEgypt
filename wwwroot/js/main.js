@@ -40,6 +40,12 @@
     if (navLinks) {
         navLinks.forEach(navmenu => {
             navmenu.addEventListener('click', () => {
+                // Dropdown toggles should open their menu without closing the mobile nav
+                if (navmenu.classList.contains('dropdown-toggle') ||
+                    navmenu.hasAttribute('data-bs-toggle') ||
+                    navmenu.getAttribute('href') === '#') {
+                    return;
+                }
                 if (document.querySelector('.mobile-nav-active')) {
                     mobileNavToogle();
                 }

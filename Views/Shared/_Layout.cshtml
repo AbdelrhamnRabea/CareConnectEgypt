@@ -375,6 +375,64 @@
             .mobile-nav-toggle:hover {
                 transform: scale(1.1);
             }
+
+        /* Show the horizontal navigation row only on desktop */
+        @@media (min-width: 1200px) {
+            .navmenu .nav-list {
+                display: flex;
+                flex-direction: row-reverse;
+                gap: 5px;
+            }
+        }
+
+        /* Mobile navigation and dropdown fixes */
+        @@media (max-width: 1199px) {
+            .mobile-account-toggle {
+                font-size: 22px;
+                color: #3fbbc0;
+                cursor: pointer;
+                margin-left: 12px;
+            }
+
+            .navmenu .nav-list {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .mobile-nav-active .navmenu .nav-list {
+                display: block;
+            }
+
+            /* Dropdowns must open inside the mobile menu, not off-screen */
+            .navmenu .dropdown-menu,
+            .navmenu .user-dropdown .dropdown-menu {
+                position: static !important;
+                right: auto !important;
+                left: auto !important;
+                top: auto !important;
+                width: 100%;
+                min-width: 0;
+                margin: 6px 0;
+                border: 0;
+                box-shadow: none;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+
+            .navmenu .dropdown-menu {
+                display: none;
+            }
+
+            .navmenu .dropdown-menu.show,
+            .navmenu .dropdown-menu.dropdown-active {
+                display: block !important;
+            }
+
+            .login-form {
+                padding: 12px;
+                min-width: 0;
+            }
+        }
     </style>
 </head>
 <body>
@@ -414,8 +472,10 @@
                     <h1 class="sitename">CareConnect Egypt</h1>
                 </a>
 
+                <i class="fas fa-user-circle mobile-account-toggle d-xl-none" id="mobileAccountToggle" role="button" tabindex="0" aria-label="حسابي"></i>
+
                 <nav id="navmenu" class="navmenu" style="direction: rtl; text-align: right;">
-                    <ul style="display: flex; flex-direction: row-reverse; gap: 5px;">
+                    <ul class="nav-list">
                         <li class="nav-item"><a class="nav-link" href="/home/about">من نحن؟</a></li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات أخرى</a>
@@ -541,7 +601,7 @@
                         {
                             <!-- User not logged in - Show login/registration options -->
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="authDropdown" role="button" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle" href="#" id="authDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="fas fa-user me-1"></i> حسابي
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="authDropdown">
@@ -619,7 +679,6 @@
     </div>
 
     <!-- Vendor JS Files -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/vendor/php-email-form/validate.js"></script>
     <script src="/vendor/aos/aos.js"></script>
@@ -753,7 +812,7 @@
                     if (loginMessage && loginMessage !== '') {
                         const messageDiv = document.createElement('div');
                         messageDiv.className = 'login-prompt-message';
-                        messageDiv.innerHTML = <i class="fas fa-exclamation-circle me-2"></i>${loginMessage};
+                        messageDiv.innerHTML = `<i class="fas fa-exclamation-circle me-2"></i>${loginMessage}`;
                         loginFormContainer.insertBefore(messageDiv, loginFormContainer.firstChild);
                     }
 
@@ -792,7 +851,7 @@
 
                         // Show notification for urgent reminders
                         if (data.urgentCount > 0) {
-                            showNotification(لديك ${data.urgentCount} موعد غداً, 'warning');
+                            showNotification(`لديك ${data.urgentCount} موعد غداً`, 'warning');
                         }
                     }
                 })
@@ -804,7 +863,7 @@
         // NEW: Enhanced notification system
         function showNotification(message, type = 'info') {
             const notification = document.createElement('div');
-            notification.className = alert alert-${type} alert-dismissible alert-custom;
+            notification.className = `alert alert-${type} alert-dismissible alert-custom`;
             notification.innerHTML = `
                 <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
                 ${message}
@@ -812,61 +871,28 @@
             `;
 
             document.body.appendChild(notification);
-
-
         }
-                document.addEventListener('DOMContentLoaded', function () {
-            const userDropdown = document.querySelector('.user-dropdown');
 
-
-        });
-                document.addEventListener("DOMContentLoaded", function () {
-            const dropdownToggle = document.getElementById('authDropdown');
-            const dropdownMenu = dropdownToggle?.parentElement?.querySelector('.dropdown-menu');
-
-            if (dropdownToggle && dropdownMenu) {
-                dropdownToggle.addEventListener('click', function (e) {
+        // Mobile shortcut: open the account menu directly from the header
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileAccountToggle = document.getElementById('mobileAccountToggle');
+            if (mobileAccountToggle) {
+                mobileAccountToggle.addEventListener('click', function (e) {
                     e.preventDefault();
-                    e.stopPropagation();
-
-                    // غلق كل القوائم المفتوحة أولاً
-                    document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
-                        menu.classList.remove('show');
-                    });
-
-                    // فتح القائمة الحالية فقط
-                    dropdownMenu.classList.toggle('show');
-                });
-
-                // غلق القائمة عند الضغط خارجها
-                document.addEventListener('click', function (e) {
-                    if (!dropdownMenu.contains(e.target) && !dropdownToggle.contains(e.target)) {
-                        dropdownMenu.classList.remove('show');
+                    document.body.classList.add('mobile-nav-active');
+                    const toggle = document.getElementById('userDropdown') || document.getElementById('authDropdown');
+                    if (toggle && window.bootstrap && bootstrap.Dropdown) {
+                        bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+                    } else if (toggle) {
+                        const menu = toggle.parentElement.querySelector('.dropdown-menu');
+                        if (menu) menu.classList.add('show');
                     }
                 });
             }
         });
-
-
     </script>
     <script>
-        // إغلاق القائمة المنسدلة عند الضغط خارجها
-        document.addEventListener('click', function (event) {
-            const userDropdownToggle = document.getElementById('userDropdown');
-            const userDropdownMenu = document.querySelector('#userDropdown + .dropdown-menu');
-
-            if (!userDropdownToggle.contains(event.target) && !userDropdownMenu.contains(event.target)) {
-                const dropdown = bootstrap.Dropdown.getInstance(userDropdownToggle);
-                if (dropdown) {
-                    dropdown.hide();
-                } else {
-                    // fallback: إزالة الكلاس يدويًا
-                    userDropdownMenu.classList.remove('show');
-                }
-            }
-        });
-
-        // التأكد من إزالة الـ hover/focus بعد الضغط
+        // إزالة الـ hover/focus بعد الضغط على أي عنصر في القائمة
         document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(item => {
             item.addEventListener('click', function () {
                 this.blur();

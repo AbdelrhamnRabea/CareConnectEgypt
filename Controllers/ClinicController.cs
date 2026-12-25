@@ -1,419 +1,328 @@
+﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace CareConnectEgypt.Controllers
 {
-	public class ClinicController : Controller
-	{
-		// Static data storage (in production, use a database)
-		private static List<Clinic> _clinics = new List<Clinic>();
-		private static List<Appointment> _appointments = new List<Appointment>();
-		private static int _nextClinicId = 1;
-		private static int _nextAppointmentId = 1;
+    public class ClinicController : Controller
+    {
+        private readonly CareConnectContext _context;
 
-		// Initialize clinics from doctors
-		static ClinicController()
-		{
-			InitializeClinicsFromDoctors();
-		}
+        public ClinicController(CareConnectContext context)
+        {
+            _context = context;
+        }
 
-		// GET: Clinic/AllClinics - Unified view for private clinics only
-		public IActionResult AllClinics(string? specialty = null, string? governorate = null, string? city = null, 
-			string? search = null)
-		{
-			if (!_clinics.Any())
-			{
-				InitializeClinicsFromDoctors();
-			}
+        // GET: Clinic/AllClinics
+        public IActionResult AllClinics(string? specialty = null, string? governorate = null, string? city = null, string? search = null)
+        {
+            var clinics = _context.Clinics
+                .Include(c => c.Doctor)
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Private && c.Doctor != null && c.Doctor.IsActive)
+                .AsQueryable();
 
-			// Only show private clinics
-			var clinics = _clinics.Where(c => c.IsActive && c.ClinicType == ClinicType.Private).AsQueryable();
+            if (!string.IsNullOrWhiteSpace(specialty))
+                clinics = clinics.Where(c => c.Doctor.Specialty.Contains(specialty));
+            if (!string.IsNullOrWhiteSpace(governorate))
+                clinics = clinics.Where(c => c.Governorate.Contains(governorate));
+            if (!string.IsNullOrWhiteSpace(city))
+                clinics = clinics.Where(c => c.City.Contains(city));
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                clinics = clinics.Where(c =>
+                    c.Name.Contains(search) ||
+                    c.Doctor.FullName.Contains(search) ||
+                    c.Doctor.Specialty.Contains(search) ||
+                    c.Address.Contains(search) ||
+                    c.City.Contains(search) ||
+                    c.Governorate.Contains(search));
+            }
 
-			// Filter by specialty
-			if (!string.IsNullOrEmpty(specialty))
-			{
-				clinics = clinics.Where(c => c.Doctor.Specialty.Contains(specialty, StringComparison.OrdinalIgnoreCase));
-			}
+            var list = clinics.OrderBy(c => c.Doctor.FullName).ToList();
 
-			// Filter by governorate
-			if (!string.IsNullOrEmpty(governorate))
-			{
-				clinics = clinics.Where(c => c.Governorate.Contains(governorate, StringComparison.OrdinalIgnoreCase));
-			}
+            ViewBag.Specialties = _context.Clinics.Include(c => c.Doctor)
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Private && c.Doctor != null)
+                .Select(c => c.Doctor.Specialty).Distinct().OrderBy(s => s).ToList();
+            ViewBag.Governorates = _context.Clinics
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Private)
+                .Select(c => c.Governorate).Distinct().OrderBy(g => g).ToList();
 
-			// Filter by city
-			if (!string.IsNullOrEmpty(city))
-			{
-				clinics = clinics.Where(c => c.City.Contains(city, StringComparison.OrdinalIgnoreCase));
-			}
+            ViewBag.SelectedSpecialty = specialty;
+            ViewBag.SelectedGovernorate = governorate;
+            ViewBag.SelectedCity = city;
+            ViewBag.SearchTerm = search;
 
-			// Search functionality
-			if (!string.IsNullOrEmpty(search))
-			{
-				clinics = clinics.Where(c =>
-					c.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-					c.Doctor.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-					c.Doctor.Specialty.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-					c.Address.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-					c.City.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-					c.Governorate.Contains(search, StringComparison.OrdinalIgnoreCase));
-			}
+            return View(list);
+        }
 
-			var filteredClinics = clinics.OrderBy(c => c.Doctor.FullName).ToList();
+        public IActionResult PrivateClinics(string? specialty = null, string? governorate = null, string? city = null, string? search = null)
+        {
+            return RedirectToAction("AllClinics", new { specialty, governorate, city, search });
+        }
 
-			// Prepare filter data for dropdowns
-			ViewBag.Specialties = _clinics.Where(c => c.IsActive && c.ClinicType == ClinicType.Private)
-				.Select(c => c.Doctor.Specialty)
-				.Distinct()
-				.OrderBy(s => s)
-				.ToList();
+        // GET: Clinic/GovernmentalClinics
+        public IActionResult GovernmentalClinics(string? specialty = null, string? governorate = null, string? city = null, string? search = null)
+        {
+            var clinics = _context.Clinics
+                .Include(c => c.Doctor)
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Governmental && c.Doctor != null && c.Doctor.IsActive)
+                .AsQueryable();
 
-			ViewBag.Governorates = _clinics.Where(c => c.IsActive && c.ClinicType == ClinicType.Private)
-				.Select(c => c.Governorate)
-				.Distinct()
-				.OrderBy(g => g)
-				.ToList();
+            if (!string.IsNullOrWhiteSpace(specialty))
+                clinics = clinics.Where(c => c.Doctor.Specialty.Contains(specialty));
+            if (!string.IsNullOrWhiteSpace(governorate))
+                clinics = clinics.Where(c => c.Governorate.Contains(governorate));
+            if (!string.IsNullOrWhiteSpace(city))
+                clinics = clinics.Where(c => c.City.Contains(city));
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                clinics = clinics.Where(c =>
+                    c.Name.Contains(search) ||
+                    c.Doctor.FullName.Contains(search) ||
+                    c.Doctor.Specialty.Contains(search) ||
+                    c.Address.Contains(search) ||
+                    c.City.Contains(search) ||
+                    c.Governorate.Contains(search));
+            }
 
-			// Preserve search parameters for ViewBag
-			ViewBag.SelectedSpecialty = specialty;
-			ViewBag.SelectedGovernorate = governorate;
-			ViewBag.SelectedCity = city;
-			ViewBag.SearchTerm = search;
+            var list = clinics.OrderBy(c => c.Doctor.FullName).ToList();
+            ViewBag.Specialties = _context.Clinics.Include(c => c.Doctor)
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Governmental && c.Doctor != null)
+                .Select(c => c.Doctor.Specialty).Distinct().OrderBy(s => s).ToList();
+            ViewBag.Governorates = _context.Clinics
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Governmental)
+                .Select(c => c.Governorate).Distinct().OrderBy(g => g).ToList();
+            ViewBag.Cities = _context.Clinics
+                .Where(c => c.IsActive && c.ClinicType == ClinicType.Governmental)
+                .Select(c => c.City).Distinct().OrderBy(c => c).ToList();
+            ViewBag.SelectedSpecialty = specialty;
+            ViewBag.SelectedGovernorate = governorate;
+            ViewBag.SelectedCity = city;
+            ViewBag.SearchTerm = search;
+            return View(list);
+        }
 
-			return View(filteredClinics);
-		}
+        // GET: Clinic/BookAppointment/5
+        public IActionResult BookAppointment(int id)
+        {
+            if (!IsUserLoggedIn())
+            {
+                TempData["LoginRequired"] = "Please login to book an appointment.";
+                TempData["ReturnUrl"] = Request.Path + Request.QueryString;
+                return Redirect((Request.Headers["Referer"].ToString() ?? "/") + "?loginPrompt=true");
+            }
 
-		// Redirect PrivateClinics to AllClinics for simplicity
-		public IActionResult PrivateClinics(string? specialty = null, string? governorate = null, string? city = null, string? search = null)
-		{
-			return RedirectToAction("AllClinics", new { specialty, governorate, city, search });
-		}
+            var clinic = _context.Clinics.Include(c => c.Doctor).FirstOrDefault(c => c.Id == id && c.IsActive);
+            if (clinic == null)
+            {
+                TempData["ErrorMessage"] = "Clinic not found.";
+                return RedirectToAction("AllClinics");
+            }
 
-		// GET: Clinic/BookAppointment/5
-		public IActionResult BookAppointment(int id)
-		{
-			if (!IsUserLoggedIn())
-			{
-				TempData["LoginRequired"] = "يجب تسجيل الدخول أولاً لحجز موعد";
-				TempData["ReturnUrl"] = Request.Path + Request.QueryString;
-				return Redirect(Request.Headers["Referer"].ToString() + "?loginPrompt=true");
-			}
+            ViewBag.Clinic = clinic;
+            ViewBag.MinDate = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+            ViewBag.MaxDate = DateTime.Now.AddDays(30).ToString("yyyy-MM-dd");
+            return View();
+        }
 
-			var clinic = _clinics.FirstOrDefault(c => c.Id == id);
-			if (clinic == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على العيادة";
-				return RedirectToAction("AllClinics");
-			}
+        // POST: Clinic/BookAppointment
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult BookAppointment(AppointmentBookingRequest request)
+        {
+            if (!IsUserLoggedIn())
+            {
+                TempData["ErrorMessage"] = "Please login first.";
+                return RedirectToAction("Index", "Home");
+            }
 
-			ViewBag.Clinic = clinic;
-			ViewBag.MinDate = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd"); // Tomorrow
-			ViewBag.MaxDate = DateTime.Now.AddDays(30).ToString("yyyy-MM-dd"); // Next month
+            var clinic = _context.Clinics.Include(c => c.Doctor).FirstOrDefault(c => c.Id == request.ClinicId);
+            if (clinic == null)
+            {
+                TempData["ErrorMessage"] = "Clinic not found.";
+                return RedirectToAction("AllClinics");
+            }
 
-			return View();
-		}
+            if (request.AppointmentDate <= DateTime.Now)
+            {
+                TempData["ErrorMessage"] = "Please choose a future appointment date.";
+                return RedirectToAction("BookAppointment", new { id = request.ClinicId });
+            }
 
-		// POST: Clinic/BookAppointment
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult BookAppointment(AppointmentBookingRequest request)
-		{
-			if (!IsUserLoggedIn())
-			{
-				TempData["ErrorMessage"] = "يجب تسجيل الدخول أولاً";
-				return RedirectToAction("Login", "User");
-			}
+            var booked = _context.Appointments.Any(a =>
+                a.ClinicId == request.ClinicId &&
+                a.AppointmentDate.Date == request.AppointmentDate.Date &&
+                a.AppointmentDate.Hour == request.AppointmentDate.Hour &&
+                a.Status != AppointmentStatus.Cancelled);
+            if (booked)
+            {
+                TempData["ErrorMessage"] = "This time slot is already booked.";
+                return RedirectToAction("BookAppointment", new { id = request.ClinicId });
+            }
 
-			var clinic = _clinics.FirstOrDefault(c => c.Id == request.ClinicId);
-			if (clinic == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على العيادة";
-				return RedirectToAction("PrivateClinics");
-			}
+            if (clinic.ClinicType == ClinicType.Governmental)
+            {
+                if (string.IsNullOrWhiteSpace(request.InsuranceCardNumber) || string.IsNullOrWhiteSpace(request.InsuranceType))
+                {
+                    TempData["ErrorMessage"] = "Insurance details are required for governmental clinics.";
+                    return RedirectToAction("BookAppointment", new { id = request.ClinicId });
+                }
+            }
 
-			// Validate appointment date
-			if (request.AppointmentDate <= DateTime.Now)
-			{
-				TempData["ErrorMessage"] = "يجب اختيار موعد في المستقبل";
-				return RedirectToAction("BookAppointment", new { id = request.ClinicId });
-			}
+            var appointment = new Appointment
+            {
+                AppointmentDate = request.AppointmentDate,
+                PatientId = GetCurrentUserId(),
+                ClinicId = request.ClinicId,
+                PatientNotes = request.PatientNotes ?? request.Description ?? request.Notes,
+                IsEmergency = request.IsEmergency,
+                InsuranceCardNumber = request.InsuranceCardNumber ?? request.InsuranceNumber,
+                InsuranceType = request.InsuranceType,
+                Status = AppointmentStatus.Pending,
+                CreatedDate = DateTime.Now,
+                LastUpdated = DateTime.Now
+            };
 
-			// Check if time slot is available
-			if (IsTimeSlotBooked(request.ClinicId, request.AppointmentDate))
-			{
-				TempData["ErrorMessage"] = "هذا الموعد محجوز بالفعل";
-				return RedirectToAction("BookAppointment", new { id = request.ClinicId });
-			}
+            if (request.InsuranceFile != null && request.InsuranceFile.Length > 0)
+            {
+                var uploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "insurance");
+                Directory.CreateDirectory(uploads);
+                var fileName = $"insurance_{Guid.NewGuid():N}_{Path.GetFileName(request.InsuranceFile.FileName)}";
+                var filePath = Path.Combine(uploads, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    request.InsuranceFile.CopyTo(stream);
+                }
+                appointment.InsuranceFilePath = fileName;
+            }
 
-			// Validate insurance requirements for governmental clinics
-			if (clinic.ClinicType == ClinicType.Governmental)
-			{
-				if (string.IsNullOrEmpty(request.InsuranceCardNumber) || string.IsNullOrEmpty(request.InsuranceType))
-				{
-					TempData["ErrorMessage"] = "بيانات التأمين مطلوبة للعيادات الحكومية";
-					return RedirectToAction("BookAppointment", new { id = request.ClinicId });
-				}
-			}
+            _context.Appointments.Add(appointment);
+            _context.SaveChanges();
 
-			// Create appointment
-			var appointment = new Appointment
-			{
-				Id = _nextAppointmentId++,
-				AppointmentDate = request.AppointmentDate,
-				PatientId = GetCurrentUserId(),
-				ClinicId = request.ClinicId,
-				PatientNotes = request.PatientNotes,
-				IsEmergency = request.IsEmergency,
-				InsuranceCardNumber = request.InsuranceCardNumber,
-				InsuranceType = request.InsuranceType,
-				Status = AppointmentStatus.Pending,
-				CreatedDate = DateTime.Now,
-				LastUpdated = DateTime.Now
-			};
+            TempData["SuccessMessage"] = "Appointment booked successfully.";
+            return RedirectToAction("MyAppointments");
+        }
 
-			// Handle insurance file upload
-			if (request.InsuranceFile != null && request.InsuranceFile.Length > 0)
-			{
-				var fileName = $"insurance_{appointment.Id}_{request.InsuranceFile.FileName}";
-				var filePath = Path.Combine("wwwroot/uploads/insurance", fileName);
+        // GET: Clinic/MyAppointments
+        public IActionResult MyAppointments()
+        {
+            if (!IsUserLoggedIn())
+            {
+                TempData["LoginRequired"] = "Please login to view your appointments.";
+                TempData["ReturnUrl"] = Request.Path + Request.QueryString;
+                return Redirect((Request.Headers["Referer"].ToString() ?? "/") + "?loginPrompt=true");
+            }
 
-				// Create directory if it doesn't exist
-				Directory.CreateDirectory(Path.GetDirectoryName(filePath) ?? "");
+            var userId = GetCurrentUserId();
+            var appointments = _context.Appointments
+                .Include(a => a.Clinic).ThenInclude(c => c.Doctor)
+                .Include(a => a.Review)
+                .Where(a => a.PatientId == userId)
+                .OrderByDescending(a => a.AppointmentDate)
+                .ToList();
 
-				using (var stream = new FileStream(filePath, FileMode.Create))
-				{
-					request.InsuranceFile.CopyTo(stream);
-				}
+            ViewBag.UpcomingAppointments = appointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
+            ViewBag.PastAppointments = appointments.Where(a => !a.IsUpcoming()).OrderByDescending(a => a.AppointmentDate).ToList();
+            return View(appointments);
+        }
 
-				appointment.InsuranceFilePath = fileName;
-			}
+        // POST: Clinic/CancelAppointment/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CancelAppointment(int id)
+        {
+            if (!IsUserLoggedIn()) return RedirectToAction("Index", "Home");
 
-			_appointments.Add(appointment);
+            var appointment = _context.Appointments.FirstOrDefault(a => a.Id == id && a.PatientId == GetCurrentUserId());
+            if (appointment == null)
+            {
+                TempData["ErrorMessage"] = "Appointment not found.";
+                return RedirectToAction("MyAppointments");
+            }
+            if (!appointment.CanBeCancelled())
+            {
+                TempData["ErrorMessage"] = "This appointment cannot be cancelled.";
+                return RedirectToAction("MyAppointments");
+            }
 
-			TempData["SuccessMessage"] = "تم حجز الموعد بنجاح";
-			return RedirectToAction("MyAppointments");
-		}
+            appointment.Status = AppointmentStatus.Cancelled;
+            appointment.LastUpdated = DateTime.Now;
+            _context.SaveChanges();
 
-		// GET: Clinic/MyAppointments
-		public IActionResult MyAppointments()
-		{
-			if (!IsUserLoggedIn())
-			{
-				TempData["LoginRequired"] = "يجب تسجيل الدخول أولاً لعرض مواعيدك";
-				TempData["ReturnUrl"] = Request.Path + Request.QueryString;
-				return Redirect(Request.Headers["Referer"].ToString() + "?loginPrompt=true");
-			}
+            TempData["SuccessMessage"] = "Appointment cancelled.";
+            return RedirectToAction("MyAppointments");
+        }
 
-			var userId = GetCurrentUserId();
-			var userAppointments = _appointments.Where(a => a.PatientId == userId).ToList();
+        // GET: Clinic/GetAvailableTimeSlots
+        [HttpGet]
+        public IActionResult GetAvailableTimeSlots(int clinicId, DateTime date)
+        {
+            var clinic = _context.Clinics.Include(c => c.Appointments).FirstOrDefault(c => c.Id == clinicId);
+            if (clinic == null)
+                return Json(new { success = false, message = "Clinic not found" });
 
-			// Load clinic information for each appointment
-			foreach (var appointment in userAppointments)
-			{
-				var clinic = _clinics.FirstOrDefault(c => c.Id == appointment.ClinicId);
-				if (clinic != null)
-				{
-					appointment.Clinic = clinic;
-				}
-			}
+            // Build slots manually using appointments in DB
+            var slots = new List<object>();
+            var start = clinic.ClinicType == ClinicType.Governmental ? 9 : 10;
+            var end = clinic.ClinicType == ClinicType.Governmental ? 17 : 20;
+            for (int hour = start; hour < end; hour++)
+            {
+                var booked = _context.Appointments.Any(a =>
+                    a.ClinicId == clinicId &&
+                    a.AppointmentDate.Date == date.Date &&
+                    a.AppointmentDate.Hour == hour &&
+                    a.Status != AppointmentStatus.Cancelled);
+                if (!booked)
+                {
+                    slots.Add(new { time = $"{hour:00}:00", display = $"{hour:00}:00" });
+                }
+            }
+            return Json(new { success = true, timeSlots = slots });
+        }
 
-			// Group appointments by status
-			ViewBag.UpcomingAppointments = userAppointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
-			ViewBag.PastAppointments = userAppointments.Where(a => !a.IsUpcoming()).OrderByDescending(a => a.AppointmentDate).ToList();
+        // GET: Clinic/GetCitiesForGovernorate
+        [HttpGet]
+        public IActionResult GetCitiesForGovernorate(string? governorate)
+        {
+            var cities = new List<string>();
+            if (!string.IsNullOrWhiteSpace(governorate))
+            {
+                cities = _context.Clinics
+                    .Where(c => c.Governorate == governorate && c.IsActive)
+                    .Select(c => c.City)
+                    .Distinct()
+                    .OrderBy(c => c)
+                    .ToList();
+            }
+            return Json(new { success = true, cities });
+        }
 
-			return View(userAppointments);
-		}
+        // AJAX for layout badge
+        [HttpGet]
+        public IActionResult GetUpcomingAppointmentsCount()
+        {
+            if (!IsUserLoggedIn()) return Json(new { count = 0 });
+            var userId = GetCurrentUserId();
+            var count = _context.Appointments.Count(a => a.PatientId == userId &&
+                a.AppointmentDate > DateTime.Now &&
+                (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed));
+            return Json(new { count });
+        }
 
-		// POST: Clinic/CancelAppointment/5
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult CancelAppointment(int id)
-		{
-			if (!IsUserLoggedIn())
-			{
-				return RedirectToAction("Login", "User");
-			}
+        [HttpGet]
+        public IActionResult GetAppointmentReminders()
+        {
+            if (!IsUserLoggedIn()) return Json(new { hasReminders = false, urgentCount = 0 });
+            var userId = GetCurrentUserId();
+            var soon = DateTime.Now.AddHours(24);
+            var urgentCount = _context.Appointments.Count(a => a.PatientId == userId &&
+                a.Status == AppointmentStatus.Confirmed &&
+                a.AppointmentDate > DateTime.Now && a.AppointmentDate <= soon);
+            return Json(new { hasReminders = urgentCount > 0, urgentCount });
+        }
 
-			var appointment = _appointments.FirstOrDefault(a => a.Id == id && a.PatientId == GetCurrentUserId());
-			if (appointment == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الموعد";
-				return RedirectToAction("MyAppointments");
-			}
-
-			if (!appointment.CanBeCancelled())
-			{
-				TempData["ErrorMessage"] = "لا يمكن إلغاء هذا الموعد";
-				return RedirectToAction("MyAppointments");
-			}
-
-			appointment.Status = AppointmentStatus.Cancelled;
-			appointment.LastUpdated = DateTime.Now;
-
-			TempData["SuccessMessage"] = "تم إلغاء الموعد بنجاح";
-			return RedirectToAction("MyAppointments");
-		}
-
-		// GET: Clinic/GetAvailableTimeSlots
-		[HttpGet]
-		public IActionResult GetAvailableTimeSlots(int clinicId, DateTime date)
-		{
-			var clinic = _clinics.FirstOrDefault(c => c.Id == clinicId);
-			if (clinic == null)
-			{
-				return Json(new { success = false, message = "العيادة غير موجودة" });
-			}
-
-			var timeSlots = clinic.GetAvailableTimeSlots(date);
-
-			// Filter available slots
-			var availableSlots = timeSlots.Where(ts => ts.IsAvailable).Select(ts => new
-			{
-				time = ts.TimeString,
-				display = ts.DisplayTime
-			}).ToList();
-
-			return Json(new { success = true, timeSlots = availableSlots });
-		}
-
-		// GET: Clinic/GetCitiesForGovernorate
-		[HttpGet]
-		public IActionResult GetCitiesForGovernorate(string? governorate)
-		{
-			var cities = new List<string>();
-
-			if (!string.IsNullOrEmpty(governorate))
-			{
-				cities = _clinics
-					.Where(c => c.Governorate == governorate && c.IsActive)
-					.Select(c => c.City)
-					.Distinct()
-					.OrderBy(c => c)
-					.ToList();
-			}
-
-			return Json(new { success = true, cities = cities });
-		}
-
-		// Helper methods
-		private bool IsUserLoggedIn()
-		{
-			return HttpContext.Session.GetInt32("UserId").HasValue;
-		}
-
-		private int GetCurrentUserId()
-		{
-			return HttpContext.Session.GetInt32("UserId") ?? 0;
-		}
-
-		private List<string> GetCitiesForGovernorateHelper(string? governorate)
-		{
-			if (string.IsNullOrEmpty(governorate))
-				return new List<string>();
-
-			return _clinics
-				.Where(c => c.Governorate == governorate && c.IsActive)
-				.Select(c => c.City)
-				.Distinct()
-				.OrderBy(c => c)
-				.ToList();
-		}
-
-		private bool IsTimeSlotBooked(int clinicId, DateTime appointmentDate)
-		{
-			return _appointments.Any(a =>
-				a.ClinicId == clinicId &&
-				a.AppointmentDate.Date == appointmentDate.Date &&
-				a.AppointmentDate.Hour == appointmentDate.Hour &&
-				a.Status != AppointmentStatus.Cancelled);
-		}
-
-		private static void InitializeClinicsFromDoctors()
-		{
-			var doctors = AdminController.GetAllDoctors();
-
-			foreach (var doctor in doctors)
-			{
-				// Create only private clinics for all doctors
-				var privateClinic = new Clinic
-				{
-					Id = _nextClinicId++,
-					ClinicType = ClinicType.Private,
-					Name = $"عيادة {doctor.FullName}",
-					Address = doctor.ClinicAddress,
-					Governorate = doctor.Governate,
-					City = doctor.City,
-					PhoneNumber = doctor.PhoneNumber,
-					ConsultationFees = doctor.ConsultationFees,
-					WorkingHours = doctor.WorkingHours,
-					PhotoUrl = "/img/clinic_default.png", // Use the existing default image
-					IsActive = doctor.IsActive,
-					DoctorId = doctor.Id,
-					Doctor = doctor,
-					CreatedDate = DateTime.Now
-				};
-
-				_clinics.Add(privateClinic);
-			}
-		}
-
-		private static string GetClinicPhotoBySpecialty(string specialty, ClinicType clinicType)
-		{
-			// Always return the default image for now
-			return "/img/clinic_default.png";
-		}
-
-		// Static methods for other controllers
-		public static List<Clinic> GetAllClinics()
-		{
-			return _clinics;
-		}
-
-		public static List<Appointment> GetAllAppointments()
-		{
-			return _appointments;
-		}
-
-		public static List<Appointment> GetDoctorAppointments(int doctorId)
-		{
-			var doctorClinics = _clinics.Where(c => c.DoctorId == doctorId).Select(c => c.Id).ToList();
-			return _appointments.Where(a => doctorClinics.Contains(a.ClinicId)).ToList();
-		}
-
-		public static List<Appointment> GetTodaysAppointments(int doctorId)
-		{
-			var today = DateTime.Now.Date;
-			var doctorClinics = _clinics.Where(c => c.DoctorId == doctorId).Select(c => c.Id).ToList();
-			return _appointments.Where(a =>
-				doctorClinics.Contains(a.ClinicId) &&
-				a.AppointmentDate.Date == today &&
-				a.Status != AppointmentStatus.Cancelled).ToList();
-		}
-
-		public static List<Appointment> GetUpcomingAppointments(int doctorId)
-		{
-			var now = DateTime.Now;
-			var doctorClinics = _clinics.Where(c => c.DoctorId == doctorId).Select(c => c.Id).ToList();
-			return _appointments.Where(a =>
-				doctorClinics.Contains(a.ClinicId) &&
-				a.AppointmentDate > now &&
-				(a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed)).ToList();
-		}
-
-		public static Appointment? GetAppointmentById(int id)
-		{
-			return _appointments.FirstOrDefault(a => a.Id == id);
-		}
-
-		public static bool UpdateAppointmentStatus(int appointmentId, AppointmentStatus status)
-		{
-			var appointment = _appointments.FirstOrDefault(a => a.Id == appointmentId);
-			if (appointment == null) return false;
-
-			appointment.Status = status;
-			appointment.LastUpdated = DateTime.Now;
-			return true;
-		}
-	}
+        private bool IsUserLoggedIn() => HttpContext.Session.GetInt32("UserId").HasValue;
+        private int GetCurrentUserId() => HttpContext.Session.GetInt32("UserId") ?? 0;
+    }
 }

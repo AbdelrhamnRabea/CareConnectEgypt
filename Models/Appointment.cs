@@ -47,8 +47,8 @@ namespace CareConnectEgypt.Models
 		public int ClinicId { get; set; }
 
 		// Navigation Properties
-		public User Patient { get; set; } = new User();
-		public Clinic Clinic { get; set; } = new Clinic();
+		public User Patient { get; set; } = null!;
+		public Clinic Clinic { get; set; } = null!;
 		public Review? Review { get; set; }
 
 		// Helper methods

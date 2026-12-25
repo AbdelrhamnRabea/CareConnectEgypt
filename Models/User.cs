@@ -66,5 +66,8 @@ namespace CareConnectEgypt.Models
 		public DateTime CreatedDate { get; set; } = DateTime.Now;
 		public DateTime LastLoginDate { get; set; }
 		public bool IsActive { get; set; } = true;
+
+		// Patient or Admin
+		public string Role { get; set; } = "Patient";
 	}
 }

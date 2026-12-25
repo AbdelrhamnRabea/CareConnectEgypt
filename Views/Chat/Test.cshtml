@@ -1,23 +1,23 @@
-@{
-    ViewData["Title"] = "اختبار DeepSeek API";
+﻿@{
+    ViewData["Title"] = "اختبار الشات";
 }
 
 <div class="container mt-5">
-    <h2>اختبار DeepSeek API</h2>
-    
+    <h2>اختبار المساعد الذكي (AI Chat)</h2>
+
     <div class="card">
         <div class="card-body">
-            <h5>معلومات API:</h5>
-            <div id="api-info">جاري التحميل...</div>
-            
+            <h5>حالة إعدادات API:</h5>
+            <div id="api-info">جارٍ التحميل...</div>
+
             <hr>
-            
-            <h5>اختبار الدردشة:</h5>
+
+            <h5>تجربة رسالة:</h5>
             <div class="form-group">
-                <input type="text" id="test-message" class="form-control" placeholder="اكتب رسالة للاختبار" value="مرحبا">
-                <button onclick="testChat()" class="btn btn-primary mt-2">اختبار الدردشة</button>
+                <input type="text" id="test-message" class="form-control" placeholder="اكتب رسالة للاختبار" value="اذكر لي 3 نصائح لتنظيم الوقت">
+                <button onclick="testChat()" class="btn btn-primary mt-2">إرسال اختبار</button>
             </div>
-            
+
             <div id="chat-result" class="mt-3"></div>
         </div>
     </div>
@@ -28,12 +28,15 @@ async function loadApiInfo() {
     try {
         const response = await fetch('/Chat/TestAPI');
         const data = await response.json();
-        
+
         document.getElementById('api-info').innerHTML = `
-            <p><strong>مفتاح API موجود:</strong> ${data.ApiKeyExists ? 'نعم' : 'لا'}</p>
-            <p><strong>طول المفتاح:</strong> ${data.ApiKeyLength}</p>
-            <p><strong>URL:</strong> ${data.ApiUrl}</p>
-            <p><strong>استجابة API:</strong> ${data.ApiResponse}</p>
+            <p><strong>مفتاح API مضبوط:</strong> ${data.apiKeyConfigured ? 'نعم' : 'لا'}</p>
+            <p><strong>الموديل:</strong> ${data.model || '-'}</p>
+            <p><strong>API URL:</strong> ${data.apiUrl || '-'}</p>
+            ${data.apiKeyMasked ? `<p><strong>المفتاح (مخفي):</strong> ${data.apiKeyMasked}</p>` : ''}
+            ${data.message ? `<p><strong>ملاحظة:</strong> ${data.message}</p>` : ''}
+            ${data.testReply ? `<p><strong>رد تجريبي:</strong> ${data.testReply}</p>` : ''}
+            ${data.error ? `<p class="text-danger"><strong>خطأ:</strong> ${data.error}</p>` : ''}
         `;
     } catch (error) {
         document.getElementById('api-info').innerHTML = `<p class="text-danger">خطأ: ${error.message}</p>`;
@@ -43,26 +46,21 @@ async function loadApiInfo() {
 async function testChat() {
     const message = document.getElementById('test-message').value;
     const resultDiv = document.getElementById('chat-result');
-    
-    resultDiv.innerHTML = '<p>جاري الإرسال...</p>';
-    
+    resultDiv.innerHTML = '<p>جارٍ الإرسال...</p>';
+
     try {
         const response = await fetch('/Chat/SendMessage', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ message: message })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message, history: [] })
         });
-        
+
         const data = await response.json();
-        
         resultDiv.innerHTML = `
             <div class="alert ${data.success ? 'alert-success' : 'alert-danger'}">
-                <h6>النتيجة:</h6>
-                <p><strong>النجاح:</strong> ${data.success ? 'نعم' : 'لا'}</p>
-                <p><strong>الرد:</strong> ${data.reply}</p>
-                <p><strong>الوقت:</strong> ${data.timestamp}</p>
+                <p><strong>النتيجة:</strong> ${data.success ? 'نجاح' : 'فشل'}</p>
+                <p><strong>الرد:</strong> ${data.reply || '-'}</p>
+                <p><strong>الوقت:</strong> ${data.timestamp || '-'}</p>
             </div>
         `;
     } catch (error) {
@@ -70,6 +68,5 @@ async function testChat() {
     }
 }
 
-// تحميل معلومات API عند تحميل الصفحة
 document.addEventListener('DOMContentLoaded', loadApiInfo);
-</script> 
+</script>

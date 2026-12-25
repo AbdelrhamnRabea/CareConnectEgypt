@@ -1,0 +1,52 @@
+﻿@model List<CareConnectEgypt.Models.User>
+@{
+    ViewData["Title"] = "المرضى";
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+    var counts = ViewBag.AppointmentCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">المرضى</h2>
+            <p class="text-muted mb-0">المرضى الذين لديهم حجوزات لدى عياداتك</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الهاتف</th>
+                                <th>المحافظة/المدينة</th>
+                                <th>عدد المواعيد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>@p.FullName</td>
+                                <td>@p.Email</td>
+                                <td>@p.PhoneNumber</td>
+                                <td>@p.Governate - @p.City</td>
+                                <td>@(counts.ContainsKey(p.Id) ? counts[p.Id] : 0)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted">لا يوجد مرضى حتى الآن.</div>
+            }
+        </div>
+    </div>
+</div>

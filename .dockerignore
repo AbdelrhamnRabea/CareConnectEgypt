@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+publish/
+.git/
+.gitignore
+careconnect.db
+careconnect.db-*
+**/appsettings.Local.json
+*.user
+*.suo
+.vs/

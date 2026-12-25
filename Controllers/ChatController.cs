@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CareConnectEgypt.Controllers
 {
@@ -34,43 +35,38 @@ namespace CareConnectEgypt.Controllers
         {
             try
             {
-                var apiKey = _configuration["DeepSeek:ApiKey"];
-                var apiUrl = _configuration["DeepSeek:ApiUrl"];
+                var (apiKey, apiUrl, model) = GetAiConfig();
+                var masked = string.IsNullOrWhiteSpace(apiKey)
+                    ? ""
+                    : (apiKey.Length <= 8 ? "****" : apiKey.Substring(0, 6) + "..." + apiKey.Substring(apiKey.Length - 4));
 
-                // اختبار API فعلي
-                if (!string.IsNullOrEmpty(apiKey))
+                if (string.IsNullOrWhiteSpace(apiKey))
                 {
-                    var response = await SendToDeepSeek("مرحبا");
-                    var result = new
+                    return Json(new
                     {
-                        ApiKeyExists = true,
-                        ApiKeyLength = apiKey.Length,
-                        ApiUrl = apiUrl,
-                        TestMessage = "اختبار الاتصال",
-                        ApiResponse = response
-                    };
-                    return Json(result);
+                        ok = false,
+                        apiKeyConfigured = false,
+                        apiUrl,
+                        model,
+                        message = "API key is missing. Set AI:ApiKey (or DeepSeek:ApiKey) in appsettings.json or environment variables."
+                    });
                 }
-                else
+
+                var reply = await SendToAiAsync("قل مرحبا باختصار", new List<ChatHistoryItem>());
+                return Json(new
                 {
-                    var result = new
-                    {
-                        ApiKeyExists = false,
-                        ApiKeyLength = 0,
-                        ApiUrl = apiUrl,
-                        TestMessage = "اختبار الاتصال",
-                        ApiResponse = "لا يوجد مفتاح API"
-                    };
-                    return Json(result);
-                }
+                    ok = true,
+                    apiKeyConfigured = true,
+                    apiKeyMasked = masked,
+                    apiUrl,
+                    model,
+                    testReply = reply
+                });
             }
             catch (Exception ex)
             {
-                return Json(new
-                {
-                    Error = ex.Message,
-                    StackTrace = ex.StackTrace
-                });
+                _logger.LogError(ex, "Chat TestAPI failed");
+                return Json(new { ok = false, error = ex.Message });
             }
         }
 
@@ -80,13 +76,24 @@ namespace CareConnectEgypt.Controllers
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request.Message))
+                if (request == null || string.IsNullOrWhiteSpace(request.Message))
                 {
-                    return BadRequest(new { error = "الرسالة مطلوبة" });
+                    return BadRequest(new { success = false, error = "Message is required." });
                 }
 
-                // إرسال الرسالة إلى DeepSeek API
-                var response = await SendToDeepSeek(request.Message);
+                var (apiKey, _, _) = GetAiConfig();
+                if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        reply = "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. من فضلك أضف مفتاح API في الإعدادات (AI:ApiKey أو DeepSeek:ApiKey) ثم أعد المحاولة.",
+                        timestamp = DateTime.Now.ToString("HH:mm")
+                    });
+                }
+
+                var history = request.History ?? new List<ChatHistoryItem>();
+                var response = await SendToAiAsync(request.Message.Trim(), history);
 
                 return Json(new
                 {
@@ -97,192 +104,134 @@ namespace CareConnectEgypt.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "خطأ في إرسال الرسالة إلى DeepSeek");
+                _logger.LogError(ex, "Error sending chat message to AI");
                 return Json(new
                 {
                     success = false,
-                    reply = "عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.",
+                    reply = "حدث خطأ أثناء الاتصال بالذكاء الاصطناعي. تأكد من مفتاح API والاتصال بالإنترنت ثم حاول مرة أخرى.",
                     timestamp = DateTime.Now.ToString("HH:mm")
                 });
             }
         }
 
-        private async Task<string> SendToDeepSeek(string userMessage)
+        private (string apiKey, string apiUrl, string model) GetAiConfig()
         {
-            try
-            {
-                // الحصول على مفتاح API من الإعدادات
-                var apiKey = _configuration["DeepSeek:ApiKey"];
-                var apiUrl = _configuration["DeepSeek:ApiUrl"] ?? "https://api.deepseek.com/v1/chat/completions";
+            var apiKey =
+                _configuration["AI:ApiKey"]
+                ?? _configuration["DeepSeek:ApiKey"]
+                ?? Environment.GetEnvironmentVariable("AI_API_KEY")
+                ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
+                ?? "";
 
-                if (string.IsNullOrEmpty(apiKey))
-                {
-                    // إذا لم يكن هناك مفتاح API، استخدم الردود المحلية
-                    return GetLocalResponse(userMessage);
-                }
+            var apiUrl =
+                _configuration["AI:ApiUrl"]
+                ?? _configuration["DeepSeek:ApiUrl"]
+                ?? "https://api.deepseek.com/v1/chat/completions";
 
-                // إعداد رسالة النظام للبوت الطبي
-                var systemMessage = @"أنت مساعد طبي ذكي باللغة العربية. مهمتك:
-1. تقديم معلومات طبية عامة ونصائح صحية
-2. الإجابة على الأسئلة الطبية البسيطة
-3. توجيه المستخدم لمراجعة الطبيب في الحالات الخطرة
-4. عدم تقديم تشخيص نهائي أو وصف أدوية محددة
-5. التأكيد دائماً على أهمية استشارة الطبيب المتخصص
+            var model =
+                _configuration["AI:Model"]
+                ?? _configuration["DeepSeek:Model"]
+                ?? "deepseek-chat";
 
-أجب باللغة العربية وبأسلوب ودي ومهني.";
-
-                // إعداد طلب API
-                var requestBody = new
-                {
-                    model = "deepseek-chat",
-                    messages = new[]
-                    {
-                        new { role = "system", content = systemMessage },
-                        new { role = "user", content = userMessage }
-                    },
-                    max_tokens = 500,
-                    temperature = 0.7
-                };
-
-                var json = JsonSerializer.Serialize(requestBody);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                // إعداد headers
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-                _httpClient.DefaultRequestHeaders.Add("User-Agent", "CareConnectEgypt/1.0");
-
-                // إرسال الطلب
-                _logger.LogInformation($"إرسال طلب إلى DeepSeek API: {apiUrl}");
-                _logger.LogInformation($"مفتاح API: {apiKey?.Substring(0, 10)}...");
-                _logger.LogInformation($"نموذج المستخدم: deepseek-coder");
-                _logger.LogInformation($"رسالة المستخدم: {userMessage}");
-
-                var response = await _httpClient.PostAsync(apiUrl, content);
-
-                var responseContent = await response.Content.ReadAsStringAsync();
-                _logger.LogInformation($"استجابة DeepSeek: Status={response.StatusCode}");
-                _logger.LogInformation($"محتوى الاستجابة: {responseContent}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    var responseObject = JsonSerializer.Deserialize<DeepSeekResponse>(responseContent);
-
-                    if (responseObject?.choices?.Length > 0)
-                    {
-                        return responseObject.choices[0].message.content;
-                    }
-                    else
-                    {
-                        _logger.LogWarning("استجابة DeepSeek لا تحتوي على choices");
-                        return GetLocalResponse(userMessage);
-                    }
-                }
-                else
-                {
-                    _logger.LogError($"خطأ في DeepSeek API: {response.StatusCode} - {responseContent}");
-                    return GetLocalResponse(userMessage);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "خطأ في الاتصال مع DeepSeek API");
-                return GetLocalResponse(userMessage);
-            }
+            return (apiKey.Trim(), apiUrl.Trim(), model.Trim());
         }
 
-        private string GetLocalResponse(string userMessage)
+        private async Task<string> SendToAiAsync(string userMessage, List<ChatHistoryItem> history)
         {
-            var msg = userMessage.ToLower();
-            var reply = "عذرًا، أعد سؤالك!";
+            var (apiKey, apiUrl, model) = GetAiConfig();
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("Missing AI API key.");
 
-            if (msg.Contains("اهلا") || msg.Contains("السلام"))
-                reply = "أهلاً بك! اسألني عن أي شيء طبي.";
-            else if (msg.Contains("صداع"))
-                reply = "إذا كنت تعاني من صداع، حاول شرب الماء كثيرًا والراحة. إذا استمر الصداع أو كان شديدًا، استشر الطبيب.";
-            else if (msg.Contains("سخونية") || msg.Contains("حرارة"))
-                reply = "السخونة قد تكون بسبب برد أو عدوى. راقب الحرارة واستشر الطبيب لو استمرت أو زادت عن 38.5°.";
-            else if (msg.Contains("سعال") || msg.Contains("كحة"))
-                reply = "إذا كنت تعاني من سعال مستمر، تناول سوائل دافئة وراحة. إذا استمر السعال أكثر من أسبوعين، استشر الطبيب.";
-            else if (msg.Contains("مغص") || msg.Contains("ألم بطن") || msg.Contains("وجع بطن"))
-                reply = "المغص له أسباب كثيرة. حاول الراحة وتناول سوائل دافئة. إذا كان الألم شديدًا أو مصحوبًا بقيء أو حرارة، راجع الطبيب فورًا.";
-            else if (msg.Contains("إسهال"))
-                reply = "الإسهال قد يكون بسبب عدوى أو أكل ملوث. اشرب سوائل كثيرة لتعويض الفاقد. إذا استمر أكثر من يومين أو صاحبه دم أو حرارة، استشر الطبيب.";
-            else if (msg.Contains("برد") || msg.Contains("انفلونزا"))
-                reply = "أعراض البرد: رشح، عطس، كحة، أحيانًا حرارة. الراحة وشرب السوائل مهم. إذا ظهرت أعراض شديدة أو صعوبة تنفس، راجع الطبيب.";
-            else if (msg.Contains("ضغط") || msg.Contains("ضغط الدم"))
-                reply = "ارتفاع ضغط الدم يحتاج متابعة منتظمة. قلل الملح، مارس الرياضة، وتابع مع طبيبك لو الأعراض مستمرة.";
-            else if (msg.Contains("سكر") || msg.Contains("سكري"))
-                reply = "مرض السكري يحتاج متابعة السكر بانتظام، الالتزام بالأدوية، وتجنب الحلويات بكثرة. استشر طبيبك لأي أعراض جديدة.";
-            else if (msg.Contains("ألم ظهر") || msg.Contains("وجع ظهر"))
-                reply = "ألم الظهر شائع. حاول الراحة وتجنب حمل أشياء ثقيلة. إذا استمر الألم أو صاحبه تنميل أو ضعف، راجع الطبيب.";
-            else if (msg.Contains("دوخة") || msg.Contains("دوار"))
-                reply = "الدوخة لها أسباب كثيرة: انخفاض ضغط، أنيميا، إرهاق. إذا تكررت أو صاحبتها أعراض أخرى، استشر الطبيب.";
-            else if (msg.Contains("طفح") || msg.Contains("حساسية"))
-                reply = "الطفح الجلدي أو الحساسية قد يكون بسبب أكل أو دواء أو عدوى. إذا كان الطفح شديد أو صاحبه ضيق تنفس، راجع الطبيب فورًا.";
-            else if (msg.Contains("ألم صدر") || msg.Contains("وجع صدر"))
-                reply = "ألم الصدر يجب عدم إهماله. إذا كان الألم شديد أو مع ضيق تنفس أو عرق أو غثيان، اتجه للطوارئ فورًا.";
-            else if (msg.Contains("حموضة"))
-                reply = "الحموضة شائعة. تجنب الأكل الدسم، وقلل القهوة. إذا استمرت الأعراض أو صاحبتها صعوبة بلع، راجع الطبيب.";
-            else if (msg.Contains("إمساك"))
-                reply = "الإمساك يعالج بالإكثار من الألياف (خضار وفاكهة) وشرب الماء. إذا استمر أو صاحبه ألم شديد، استشر الطبيب.";
-            else if (msg.Contains("حامل") || msg.Contains("حمل"))
-                reply = "مبروك الحمل! اهتمي بالتغذية الجيدة، المتابعة الدورية، وتجنبي الأدوية بدون استشارة الطبيب.";
-            else if (msg.Contains("أطفال") || msg.Contains("طفل"))
-                reply = "صحة الأطفال مهمة. التطعيمات، التغذية السليمة، والراحة ضرورية. لأي أعراض غير معتادة، استشيري طبيب الأطفال.";
-            else if (msg.Contains("أسنان"))
-                reply = "مشاكل الأسنان شائعة. نظافة الفم مهمة. إذا كان هناك ألم أو تورم، راجع طبيب الأسنان.";
-            else if (msg.Contains("عين"))
-                reply = "مشاكل العين تحتاج عناية. إذا كان هناك ألم، احمرار، أو ضعف رؤية مفاجئ، راجع طبيب العيون فورًا.";
-            else if (msg.Contains("ضغط نفسي") || msg.Contains("توتر") || msg.Contains("قلق"))
-                reply = "الصحة النفسية مهمة. حاول الاسترخاء، مارس الرياضة، وتحدث مع من تثق به. إذا استمر القلق أو أثر على حياتك، استشر مختص نفسي.";
-            else if (msg.Contains("أنيميا") || msg.Contains("فقر دم"))
-                reply = "الأنيميا تؤدي للإرهاق والدوخة. تناول أطعمة غنية بالحديد مثل السبانخ والكبدة، واستشر طبيبك لتحليل الدم.";
-            else if (msg.Contains("غدة"))
-                reply = "مشاكل الغدة الدرقية تؤثر على الوزن والطاقة. إذا كنت تشعر بخمول أو توتر زائد، اطلب تحليل هرمونات الغدة الدرقية.";
-            else if (msg.Contains("روماتويد") || msg.Contains("مفاصل"))
-                reply = "الروماتويد مرض مناعي يسبب آلام المفاصل. الراحة والمتابعة مع طبيب روماتيزم ضروريين.";
-            else if (msg.Contains("دوالي"))
-                reply = "الدوالي تظهر كعروق زرقاء متوسعة بالساق. تجنب الوقوف الطويل، وارفع رجليك، واستشر طبيب أوعية دموية.";
-            else if (msg.Contains("جيوب أنفية"))
-                reply = "التهاب الجيوب الأنفية يسبب صداع واحتقان. حاول استنشاق بخار، واستخدم بخاخات الأنف، وراجع الطبيب لو استمرت الأعراض.";
-            else if (msg.Contains("قولون"))
-                reply = "القولون العصبي يسبب انتفاخ ومغص بعد الأكل. قلل الأكل الدسم، وابتعد عن التوتر، وتابع مع مختص جهاز هضمي.";
-            else if (msg.Contains("رعشة") || msg.Contains("رجفة"))
-                reply = "الرعشة قد تكون بسبب توتر أو ضعف في الأعصاب. إذا كانت متكررة أو تزداد، راجع طبيب أعصاب.";
-            else if (msg.Contains("نوم") || msg.Contains("أرق"))
-                reply = "اضطرابات النوم تؤثر على التركيز والمزاج. حافظ على روتين نوم منتظم وقلل الكافيين. إذا استمر الأرق، استشر طبيب.";
-            else if (msg.Contains("جلطة"))
-                reply = "علامات الجلطة: ضعف مفاجئ، تنميل، صعوبة كلام، تدلي وجه. إذا لاحظت أي من هذه العلامات، اتصل بالإسعاف فورًا.";
-            else if (msg.Contains("سرطان"))
-                reply = "الكشف المبكر عن السرطان مهم. انتبه لأي أعراض غير معتادة أو كتل أو نزيف غير مبرر، وراجع الطبيب للفحص.";
-            else if (msg.Contains("أذن") || msg.Contains("طنين"))
-                reply = "مشاكل الأذن تشمل الطنين أو انسداد. تجنب إدخال أدوات بالأذن، وإذا استمرت الأعراض، راجع طبيب أنف وأذن.";
-            else if (msg.Contains("شكرا") || msg.Contains("شكرًا") || msg.Contains("تمام") || msg.Contains("اوكي") || msg.Contains("أوكي") || msg.Contains("اوك") || msg.Contains("أوك") || msg.Contains("ماشي") || msg.Contains("thx") || msg.Contains("thanks") || msg.Contains("ok"))
-                reply = "على الرحب والسعة! إذا احتجت أي مساعدة أخرى أنا هنا في أي وقت.";
+            var systemMessage =
+                "You are CareConnect AI assistant. " +
+                "You can answer ANY user question (general knowledge, tech, study, daily life, medical info, etc.). " +
+                "Reply in the same language as the user when possible (Arabic or English). " +
+                "Be clear, helpful, and accurate. " +
+                "If the question is medical, give general guidance and recommend seeing a doctor for diagnosis/emergencies. " +
+                "If you are not sure, say so honestly.";
+
+            var messages = new List<object>
+            {
+                new { role = "system", content = systemMessage }
+            };
+
+            // include recent history for context (last 20 messages)
+            foreach (var item in history.TakeLast(20))
+            {
+                var role = (item.Role ?? "").Trim().ToLowerInvariant();
+                if (role != "user" && role != "assistant") continue;
+                var content = (item.Content ?? "").Trim();
+                if (string.IsNullOrWhiteSpace(content)) continue;
+                if (content.Length > 4000) content = content.Substring(0, 4000);
+                messages.Add(new { role, content });
+            }
+
+            messages.Add(new { role = "user", content = userMessage });
+
+            var requestBody = new
+            {
+                model,
+                messages,
+                temperature = 0.7,
+                max_tokens = 1000,
+                stream = false
+            };
+
+            var json = JsonSerializer.Serialize(requestBody);
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, apiUrl);
+            httpRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+            httpRequest.Headers.Accept.ParseAdd("application/json");
+            httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            using var response = await _httpClient.SendAsync(httpRequest);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("AI API error {Status}: {Body}", (int)response.StatusCode, responseContent);
+                throw new InvalidOperationException($"AI API error ({(int)response.StatusCode})");
+            }
+
+            var parsed = JsonSerializer.Deserialize<AiChatResponse>(responseContent, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+            var reply = parsed?.Choices?.FirstOrDefault()?.Message?.Content?.Trim();
+            if (string.IsNullOrWhiteSpace(reply))
+                throw new InvalidOperationException("AI response was empty.");
 
             return reply;
         }
     }
 
-    // نماذج البيانات
     public class ChatMessageRequest
     {
         public string Message { get; set; } = string.Empty;
+        public List<ChatHistoryItem>? History { get; set; }
     }
 
-    public class DeepSeekResponse
+    public class ChatHistoryItem
     {
-        public Choice[] choices { get; set; } = Array.Empty<Choice>();
+        public string Role { get; set; } = string.Empty; // "user" or "assistant"
+        public string Content { get; set; } = string.Empty;
     }
 
-    public class Choice
+    public class AiChatResponse
     {
-        public Message message { get; set; } = new Message();
+        [JsonPropertyName("choices")]
+        public List<AiChoice>? Choices { get; set; }
     }
 
-    public class Message
+    public class AiChoice
     {
-        public string content { get; set; } = string.Empty;
+        [JsonPropertyName("message")]
+        public AiMessage? Message { get; set; }
+    }
+
+    public class AiMessage
+    {
+        [JsonPropertyName("content")]
+        public string? Content { get; set; }
     }
 }

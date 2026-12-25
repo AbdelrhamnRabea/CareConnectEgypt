@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: careconnect-egypt
+    runtime: docker
+    dockerfilePath: Dockerfile
+    dockerBuildContextDir: ./
+    healthCheckPath: /home/index
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DB_PATH
+        value: /data/careconnect.db
+      - key: AI__ApiUrl
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: AI__Model
+        value: openai/gpt-oss-20b
+      - key: AI__ApiKey
+        sync: false

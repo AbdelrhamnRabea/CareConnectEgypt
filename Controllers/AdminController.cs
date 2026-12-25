@@ -1,357 +1,320 @@
-﻿using CareConnectEgypt.Models;
+﻿using CareConnectEgypt.Data;
+using CareConnectEgypt.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CareConnectEgypt.Controllers
 {
-	public class AdminController : Controller
-	{
-		// Static list to store doctors (in production, use database)
-		private static List<Doctor> _doctors = new List<Doctor>();
-		private static int _nextDoctorId = 1;
-		private static bool _isDoctorDataInitialized = false;
+    public class AdminController : Controller
+    {
+        private readonly CareConnectContext _context;
 
-		// Initialize sample data if not already done
-		private static void EnsureDoctorDataInitialized()
-		{
-			if (!_isDoctorDataInitialized)
-			{
-				InitializeSampleDoctors();
-				_isDoctorDataInitialized = true;
-			}
-		}
+        public AdminController(CareConnectContext context)
+        {
+            _context = context;
+        }
 
-		private static void InitializeSampleDoctors()
-		{
-			_doctors.Clear();
-			_nextDoctorId = 1;
+        private bool IsAdmin()
+        {
+            var role = HttpContext.Session.GetString("UserRole");
+            return role == "Admin";
+        }
 
-			_doctors.AddRange(new List<Doctor>
-			{
-				new Doctor
-				{
-					Id = _nextDoctorId++,
-					FullName = "د. أحمد محمد عبد الله",
-					Specialty = "الطب الباطني",
-					Governate = "القاهرة",
-					City = "مدينة نصر",
-					ClinicAddress = "شارع عباس العقاد - برج المعادي الطبي - الدور الثالث",
-					PhoneNumber = "01012345678",
-					Email = "dr.ahmed@example.com",
-					YearsOfExperience = 15,
-					ConsultationFees = 200.00m,
-					WorkType = WorkType.ClinicAndInsurance,
-					WorkingHours = "السبت-الخميس: 6:00 مساءً - 10:00 مساءً",
-					Notes = "متخصص في أمراض السكري وضغط الدم",
-					IsActive = true
-				},
-				new Doctor
-				{
-					Id = _nextDoctorId++,
-					FullName = "د. فاطمة سالم محمود",
-					Specialty = "طب الأطفال",
-					Governate = "الإسكندرية",
-					City = "سموحة",
-					ClinicAddress = "شارع الجامعة - مجمع العيادات الطبية - الدور الثاني",
-					PhoneNumber = "01098765432",
-					Email = "dr.fatima@example.com",
-					YearsOfExperience = 12,
-					ConsultationFees = 180.00m,
-					WorkType = WorkType.ClinicOnly,
-					WorkingHours = "السبت-الأربعاء: 4:00 مساءً - 8:00 مساءً",
-					Notes = "متخصصة في طب الأطفال حديثي الولادة",
-					IsActive = true
-				},
-				new Doctor
-				{
-					Id = _nextDoctorId++,
-					FullName = "د. محمد عبد الرحمن فاروق",
-					Specialty = "طب القلب",
-					Governate = "الجيزة",
-					City = "6 أكتوبر",
-					ClinicAddress = "الحي الثاني - مركز القلب الطبي - الدور الأول",
-					PhoneNumber = "01156789012",
-					Email = "dr.mohamed@example.com",
-					YearsOfExperience = 20,
-					ConsultationFees = 300.00m,
-					WorkType = WorkType.ClinicAndInsurance,
-					WorkingHours = "الأحد-الخميس: 5:00 مساءً - 9:00 مساءً",
-					Notes = "استشاري أمراض القلب والقسطرة",
-					IsActive = true
-				},
-				new Doctor
-				{
-					Id = _nextDoctorId++,
-					FullName = "د. سارة أحمد حسن",
-					Specialty = "طب النساء والولادة",
-					Governate = "القاهرة",
-					City = "التجمع الخامس",
-					ClinicAddress = "التجمع الخامس - عيادات النساء والولادة - الدور الثاني",
-					PhoneNumber = "01234567890",
-					Email = "dr.sara@example.com",
-					YearsOfExperience = 8,
-					ConsultationFees = 250.00m,
-					WorkType = WorkType.ClinicAndInsurance,
-					WorkingHours = "السبت-الثلاثاء: 6:00 مساءً - 10:00 مساءً",
-					Notes = "متخصصة في المتابعة الدورية للحوامل",
-					IsActive = true
-				}
-			});
-		}
+        private IActionResult? RequireAdmin()
+        {
+            if (!IsAdmin())
+            {
+                TempData["ErrorMessage"] = "Admin access required. Please login as admin.";
+                return RedirectToAction("Index", "Home");
+            }
+            return null;
+        }
 
-		// GET: Admin Dashboard
-		public IActionResult Index()
-		{
-			// TODO: Add admin authentication check
-			EnsureDoctorDataInitialized();
+        // GET: Admin Dashboard
+        public IActionResult Index()
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-			var stats = new
-			{
-				TotalDoctors = _doctors.Count,
-				ActiveDoctors = _doctors.Count(d => d.IsActive),
-				ClinicOnlyDoctors = _doctors.Count(d => d.WorkType == WorkType.ClinicOnly),
-				InsuranceDoctors = _doctors.Count(d => d.WorkType == WorkType.ClinicAndInsurance)
-			};
+            var doctors = _context.Doctors.AsNoTracking().ToList();
+            var stats = new
+            {
+                TotalDoctors = doctors.Count,
+                ActiveDoctors = doctors.Count(d => d.IsActive),
+                ClinicOnlyDoctors = doctors.Count(d => d.WorkType == WorkType.ClinicOnly),
+                InsuranceDoctors = doctors.Count(d => d.WorkType == WorkType.ClinicAndInsurance)
+            };
 
-			ViewBag.Stats = stats;
-			return View();
-		}
+            ViewBag.Stats = stats;
+            ViewBag.TotalUsers = _context.Users.Count(u => u.Role == "Patient");
+            ViewBag.TotalClinics = _context.Clinics.Count();
+            ViewBag.TotalHospitals = _context.Hospitals.Count();
+            return View();
+        }
 
-		// GET: List all doctors
-		public IActionResult DoctorsList()
-		{
-			EnsureDoctorDataInitialized();
-			return View(_doctors.OrderBy(d => d.FullName).ToList());
-		}
+        // GET: List all doctors
+        public IActionResult DoctorsList()
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-		// GET: Create new doctor
-		public IActionResult CreateDoctor()
-		{
-			var doctor = new Doctor
-			{
-				AvailableSpecialties = DoctorConstants.Specialties,
-				AvailableGovernorates = DoctorConstants.Governorates
-			};
-			return View(doctor);
-		}
+            var doctors = _context.Doctors.OrderBy(d => d.FullName).ToList();
+            return View(doctors);
+        }
 
-		// POST: Create new doctor
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult CreateDoctor(Doctor doctor)
-		{
-			if (ModelState.IsValid)
-			{
-				EnsureDoctorDataInitialized();
+        // GET: Create new doctor
+        public IActionResult CreateDoctor()
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-				// Check if email already exists
-				if (_doctors.Any(d => d.Email.ToLower() == doctor.Email.ToLower()))
-				{
-					ModelState.AddModelError("Email", "البريد الإلكتروني مستخدم من قبل");
-					doctor.AvailableSpecialties = DoctorConstants.Specialties;
-					doctor.AvailableGovernorates = DoctorConstants.Governorates;
-					return View(doctor);
-				}
+            var doctor = new Doctor
+            {
+                AvailableSpecialties = DoctorConstants.Specialties,
+                AvailableGovernorates = DoctorConstants.Governorates
+            };
+            return View(doctor);
+        }
 
-				doctor.Id = _nextDoctorId++;
-				doctor.CreatedDate = DateTime.Now;
-				_doctors.Add(doctor);
+        // POST: Create new doctor
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateDoctor(Doctor doctor)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-				TempData["SuccessMessage"] = $"تم إنشاء ملف {doctor.FullName} بنجاح";
-				return RedirectToAction(nameof(DoctorsList));
-			}
+            // Remove nav/ignored validation noise
+            ModelState.Remove("Clinics");
 
-			doctor.AvailableSpecialties = DoctorConstants.Specialties;
-			doctor.AvailableGovernorates = DoctorConstants.Governorates;
-			return View(doctor);
-		}
+            if (ModelState.IsValid)
+            {
+                if (_context.Doctors.Any(d => d.Email.ToLower() == doctor.Email.ToLower()))
+                {
+                    ModelState.AddModelError("Email", "Email already exists");
+                    doctor.AvailableSpecialties = DoctorConstants.Specialties;
+                    doctor.AvailableGovernorates = DoctorConstants.Governorates;
+                    return View(doctor);
+                }
 
-		// GET: Edit doctor
-		public IActionResult EditDoctor(int id)
-		{
-			EnsureDoctorDataInitialized();
-			var doctor = _doctors.FirstOrDefault(d => d.Id == id);
-			if (doctor == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الطبيب";
-				return RedirectToAction(nameof(DoctorsList));
-			}
+                doctor.CreatedDate = DateTime.Now;
+                doctor.IsActive = true;
+                if (string.IsNullOrWhiteSpace(doctor.Password)) doctor.Password = "Doctor@123";
 
-			doctor.AvailableSpecialties = DoctorConstants.Specialties;
-			doctor.AvailableGovernorates = DoctorConstants.Governorates;
-			return View(doctor);
-		}
+                _context.Doctors.Add(doctor);
+                _context.SaveChanges();
 
-		// POST: Edit doctor
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult EditDoctor(Doctor doctor)
-		{
-			if (ModelState.IsValid)
-			{
-				EnsureDoctorDataInitialized();
-				var existingDoctor = _doctors.FirstOrDefault(d => d.Id == doctor.Id);
-				if (existingDoctor == null)
-				{
-					TempData["ErrorMessage"] = "لم يتم العثور على الطبيب";
-					return RedirectToAction(nameof(DoctorsList));
-				}
+                // auto-create clinic
+                var clinic = new Clinic
+                {
+                    ClinicType = ClinicType.Private,
+                    Name = $"Clinic - {doctor.FullName}",
+                    Address = doctor.ClinicAddress,
+                    Governorate = doctor.Governate,
+                    City = doctor.City,
+                    PhoneNumber = doctor.PhoneNumber,
+                    ConsultationFees = doctor.ConsultationFees,
+                    WorkingHours = doctor.WorkingHours,
+                    PhotoUrl = "/img/clinic_default.png",
+                    IsActive = doctor.IsActive,
+                    DoctorId = doctor.Id,
+                    CreatedDate = DateTime.Now,
+                    Notes = doctor.Notes
+                };
+                _context.Clinics.Add(clinic);
+                _context.SaveChanges();
 
-				// Check if email already exists for other doctors
-				if (_doctors.Any(d => d.Email.ToLower() == doctor.Email.ToLower() && d.Id != doctor.Id))
-				{
-					ModelState.AddModelError("Email", "البريد الإلكتروني مستخدم من قبل");
-					doctor.AvailableSpecialties = DoctorConstants.Specialties;
-					doctor.AvailableGovernorates = DoctorConstants.Governorates;
-					return View(doctor);
-				}
+                TempData["SuccessMessage"] = $"Doctor {doctor.FullName} added successfully.";
+                return RedirectToAction(nameof(DoctorsList));
+            }
 
-				// Update doctor properties
-				existingDoctor.FullName = doctor.FullName;
-				existingDoctor.Specialty = doctor.Specialty;
-				existingDoctor.Governate = doctor.Governate;
-				existingDoctor.City = doctor.City;
-				existingDoctor.ClinicAddress = doctor.ClinicAddress;
-				existingDoctor.PhoneNumber = doctor.PhoneNumber;
-				existingDoctor.Email = doctor.Email;
-				existingDoctor.YearsOfExperience = doctor.YearsOfExperience;
-				existingDoctor.ConsultationFees = doctor.ConsultationFees;
-				existingDoctor.WorkType = doctor.WorkType;
-				existingDoctor.WorkingHours = doctor.WorkingHours;
-				existingDoctor.Notes = doctor.Notes;
-				existingDoctor.IsActive = doctor.IsActive;
+            doctor.AvailableSpecialties = DoctorConstants.Specialties;
+            doctor.AvailableGovernorates = DoctorConstants.Governorates;
+            return View(doctor);
+        }
 
-				TempData["SuccessMessage"] = $"تم تحديث بيانات {doctor.FullName} بنجاح";
-				return RedirectToAction(nameof(DoctorsList));
-			}
+        // GET: Edit doctor
+        public IActionResult EditDoctor(int id)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-			doctor.AvailableSpecialties = DoctorConstants.Specialties;
-			doctor.AvailableGovernorates = DoctorConstants.Governorates;
-			return View(doctor);
-		}
+            var doctor = _context.Doctors.FirstOrDefault(d => d.Id == id);
+            if (doctor == null)
+            {
+                TempData["ErrorMessage"] = "Doctor not found";
+                return RedirectToAction(nameof(DoctorsList));
+            }
 
-		// POST: Delete doctor
-		[HttpPost]
-		public IActionResult DeleteDoctor(int id)
-		{
-			EnsureDoctorDataInitialized();
-			var doctor = _doctors.FirstOrDefault(d => d.Id == id);
-			if (doctor != null)
-			{
-				_doctors.Remove(doctor);
-				TempData["SuccessMessage"] = $"تم حذف {doctor.FullName} بنجاح";
-			}
-			else
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الطبيب";
-			}
+            doctor.AvailableSpecialties = DoctorConstants.Specialties;
+            doctor.AvailableGovernorates = DoctorConstants.Governorates;
+            return View(doctor);
+        }
 
-			return RedirectToAction(nameof(DoctorsList));
-		}
+        // POST: Edit doctor
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditDoctor(Doctor doctor)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
+            ModelState.Remove("Clinics");
 
-		// POST: Toggle doctor active status
-		[HttpPost]
-		public IActionResult ToggleActiveStatus(int id)
-		{
-			EnsureDoctorDataInitialized();
-			var doctor = _doctors.FirstOrDefault(d => d.Id == id);
-			if (doctor != null)
-			{
-				doctor.IsActive = !doctor.IsActive;
-				var status = doctor.IsActive ? "مفعل" : "معطل";
-				TempData["SuccessMessage"] = $"تم تغيير حالة {doctor.FullName} إلى {status}";
-			}
-			else
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الطبيب";
-			}
+            if (ModelState.IsValid)
+            {
+                var existingDoctor = _context.Doctors.FirstOrDefault(d => d.Id == doctor.Id);
+                if (existingDoctor == null)
+                {
+                    TempData["ErrorMessage"] = "Doctor not found";
+                    return RedirectToAction(nameof(DoctorsList));
+                }
 
-			return RedirectToAction(nameof(DoctorsList));
-		}
+                if (_context.Doctors.Any(d => d.Email.ToLower() == doctor.Email.ToLower() && d.Id != doctor.Id))
+                {
+                    ModelState.AddModelError("Email", "Email already exists");
+                    doctor.AvailableSpecialties = DoctorConstants.Specialties;
+                    doctor.AvailableGovernorates = DoctorConstants.Governorates;
+                    return View(doctor);
+                }
 
-		// GET: Doctor details
-		public IActionResult DoctorDetails(int id)
-		{
-			EnsureDoctorDataInitialized();
-			var doctor = _doctors.FirstOrDefault(d => d.Id == id);
-			if (doctor == null)
-			{
-				TempData["ErrorMessage"] = "لم يتم العثور على الطبيب";
-				return RedirectToAction(nameof(DoctorsList));
-			}
+                existingDoctor.FullName = doctor.FullName;
+                existingDoctor.Specialty = doctor.Specialty;
+                existingDoctor.Governate = doctor.Governate;
+                existingDoctor.City = doctor.City;
+                existingDoctor.ClinicAddress = doctor.ClinicAddress;
+                existingDoctor.PhoneNumber = doctor.PhoneNumber;
+                existingDoctor.Email = doctor.Email;
+                existingDoctor.YearsOfExperience = doctor.YearsOfExperience;
+                existingDoctor.ConsultationFees = doctor.ConsultationFees;
+                existingDoctor.WorkType = doctor.WorkType;
+                existingDoctor.WorkingHours = doctor.WorkingHours;
+                existingDoctor.Notes = doctor.Notes;
+                existingDoctor.IsActive = doctor.IsActive;
+                if (!string.IsNullOrWhiteSpace(doctor.Password))
+                    existingDoctor.Password = doctor.Password;
 
-			return View(doctor);
-		}
+                // sync clinic basic info
+                var clinic = _context.Clinics.FirstOrDefault(c => c.DoctorId == existingDoctor.Id);
+                if (clinic != null)
+                {
+                    clinic.Name = $"Clinic - {existingDoctor.FullName}";
+                    clinic.Address = existingDoctor.ClinicAddress;
+                    clinic.Governorate = existingDoctor.Governate;
+                    clinic.City = existingDoctor.City;
+                    clinic.PhoneNumber = existingDoctor.PhoneNumber;
+                    clinic.ConsultationFees = existingDoctor.ConsultationFees;
+                    clinic.WorkingHours = existingDoctor.WorkingHours;
+                    clinic.IsActive = existingDoctor.IsActive;
+                }
 
-		// API: Get doctors for insurance (only those who work with insurance)
-		[HttpGet]
-		public IActionResult GetInsuranceDoctors(string? specialty = null, string? governate = null)
-		{
-			EnsureDoctorDataInitialized();
+                _context.SaveChanges();
+                TempData["SuccessMessage"] = $"Doctor {doctor.FullName} updated successfully.";
+                return RedirectToAction(nameof(DoctorsList));
+            }
 
-			var insuranceDoctors = _doctors
-				.Where(d => d.IsActive && d.WorkType == WorkType.ClinicAndInsurance)
-				.AsQueryable();
+            doctor.AvailableSpecialties = DoctorConstants.Specialties;
+            doctor.AvailableGovernorates = DoctorConstants.Governorates;
+            return View(doctor);
+        }
 
-			if (!string.IsNullOrEmpty(specialty))
-			{
-				insuranceDoctors = insuranceDoctors.Where(d => d.Specialty == specialty);
-			}
+        // POST: Delete doctor
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteDoctor(int id)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-			if (!string.IsNullOrEmpty(governate))
-			{
-				insuranceDoctors = insuranceDoctors.Where(d => d.Governate == governate);
-			}
+            var doctor = _context.Doctors.Include(d => d.Clinics).FirstOrDefault(d => d.Id == id);
+            if (doctor != null)
+            {
+                // remove related clinics/appointments safely
+                var clinicIds = _context.Clinics.Where(c => c.DoctorId == doctor.Id).Select(c => c.Id).ToList();
+                var appts = _context.Appointments.Where(a => clinicIds.Contains(a.ClinicId));
+                _context.Appointments.RemoveRange(appts);
+                var clinics = _context.Clinics.Where(c => c.DoctorId == doctor.Id);
+                _context.Clinics.RemoveRange(clinics);
+                _context.Doctors.Remove(doctor);
+                _context.SaveChanges();
+                TempData["SuccessMessage"] = $"Doctor {doctor.FullName} deleted.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Doctor not found";
+            }
 
-			var result = insuranceDoctors.Select(d => new
-			{
-				Id = d.Id,
-				FullName = d.FullName ?? "غير محدد",
-				Specialty = d.Specialty ?? "غير محدد",
-				Governate = d.Governate ?? "غير محدد",
-				City = d.City ?? "غير محدد",
-				ConsultationFees = d.ConsultationFees,
-				WorkingHours = d.WorkingHours ?? "غير محدد",
-				YearsOfExperience = d.YearsOfExperience
-			}).ToList();
+            return RedirectToAction(nameof(DoctorsList));
+        }
 
-			return Json(result);
-		}
+        // POST: Toggle doctor active status
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ToggleActiveStatus(int id)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-		// Static method to get doctor by ID (for other controllers)
-		public static Doctor? GetDoctorById(int id)
-		{
-			EnsureDoctorDataInitialized();
-			return _doctors.FirstOrDefault(d => d.Id == id);
-		}
+            var doctor = _context.Doctors.FirstOrDefault(d => d.Id == id);
+            if (doctor != null)
+            {
+                doctor.IsActive = !doctor.IsActive;
+                var clinic = _context.Clinics.FirstOrDefault(c => c.DoctorId == doctor.Id);
+                if (clinic != null) clinic.IsActive = doctor.IsActive;
+                _context.SaveChanges();
+                TempData["SuccessMessage"] = $"Doctor {doctor.FullName} is now {(doctor.IsActive ? "Active" : "Inactive")}.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Doctor not found";
+            }
 
-		// Static method to get doctor by email (for authentication)
-		public static Doctor? GetDoctorByEmail(string email)
-		{
-			if (string.IsNullOrEmpty(email))
-				return null;
+            return RedirectToAction(nameof(DoctorsList));
+        }
 
-			EnsureDoctorDataInitialized();
-			return _doctors.FirstOrDefault(d => d.Email.ToLower() == email.ToLower());
-		}
+        // GET: Doctor details
+        public IActionResult DoctorDetails(int id)
+        {
+            var guard = RequireAdmin();
+            if (guard != null) return guard;
 
-		// Static method to get all insurance doctors
-		public static List<Doctor> GetInsuranceDoctors()
-		{
-			EnsureDoctorDataInitialized();
-			return _doctors.Where(d => d.IsActive && d.WorkType == WorkType.ClinicAndInsurance).ToList();
-		}
+            var doctor = _context.Doctors.FirstOrDefault(d => d.Id == id);
+            if (doctor == null)
+            {
+                TempData["ErrorMessage"] = "Doctor not found";
+                return RedirectToAction(nameof(DoctorsList));
+            }
 
-		// Static method to get all doctors
-		public static List<Doctor> GetAllDoctors()
-		{
-			EnsureDoctorDataInitialized();
-			return _doctors;
-		}
+            return View(doctor);
+        }
 
-		public static List<User> GetAllUsers()
-		{
-			// For now, return empty list. In a real app, this would fetch from database
-			return new List<User>();
-		}
-	}
+        // API: Get doctors for insurance
+        [HttpGet]
+        public IActionResult GetInsuranceDoctors(string? specialty = null, string? governate = null)
+        {
+            var q = _context.Doctors.Where(d => d.IsActive && d.WorkType == WorkType.ClinicAndInsurance);
+            if (!string.IsNullOrEmpty(specialty)) q = q.Where(d => d.Specialty == specialty);
+            if (!string.IsNullOrEmpty(governate)) q = q.Where(d => d.Governate == governate);
+
+            var result = q.Select(d => new
+            {
+                d.Id,
+                d.FullName,
+                d.Specialty,
+                d.Governate,
+                d.City,
+                d.ConsultationFees,
+                d.WorkingHours,
+                d.YearsOfExperience
+            }).ToList();
+
+            return Json(result);
+        }
+
+        // Compatibility static-like helpers no longer used; kept minimal for build if referenced.
+        public static Doctor? GetDoctorById(int id) => null;
+        public static Doctor? GetDoctorByEmail(string email) => null;
+        public static List<Doctor> GetInsuranceDoctors() => new List<Doctor>();
+        public static List<Doctor> GetAllDoctors() => new List<Doctor>();
+        public static List<User> GetAllUsers() => new List<User>();
+    }
 }

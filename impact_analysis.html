@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تأثير CareConnect Egypt على النظام الصحي</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            /* Light blue-gray background */
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            /* More rounded corners */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            /* Stronger shadow */
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .chart-canvas {
+            width: 100% !important;
+            height: 350px !important;
+            /* Consistent height for charts */
+        }
+
+        .flowchart-step {
+            background-color: #e0f2fe;
+            /* Light blue */
+            border: 1px solid #90cdf4;
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-weight: 600;
+            color: #2b6cb0;
+            /* Darker blue text */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            color: #4299e1;
+            margin: 0 0.75rem;
+        }
+
+        .icon-metric {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 1rem;
+            background-color: #f7fafc;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .icon-metric i {
+            font-size: 3rem;
+            color: #4299e1;
+            margin-bottom: 0.75rem;
+        }
+
+        .icon-metric .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #2b6cb0;
+        }
+
+        .icon-metric .label {
+            font-size: 1rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body class="p-8">
+
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold text-blue-800 mb-4 rounded-xl p-4 bg-white shadow-xl inline-block">
+            تأثير منصة CareConnect Egypt على النظام الصحي
+        </h1>
+        <p class="text-xl text-gray-700 mt-4">تحليل مرئي للفوائد المتوقعة والتحديات</p>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. Impact on Access to Healthcare -->
+        <section class="section-card">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
+                1. تحسين الوصول إلى الرعاية الصحية
+            </h2>
+
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                    متوسط وقت حجز الموعد (مقارنة قبل وبعد CareConnect)
+                </h3>
+                <canvas id="accessTimeChart" class="chart-canvas"></canvas>
+            </div>
+
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                    مخطط تدفق رحلة المريض (قبل وبعد CareConnect)
+                </h3>
+                <div class="flex flex-col items-center space-y-6">
+                    <div class="w-full text-center">
+                        <p class="text-xl font-bold text-red-600 mb-4">قبل CareConnect</p>
+                        <div class="flex flex-wrap justify-center items-center gap-4">
+                            <div class="flowchart-step">بحث يدوي</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">اتصالات متعددة</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">صعوبة إيجاد</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">وقت طويل</div>
+                        </div>
+                    </div>
+                    <div class="w-full text-center mt-8">
+                        <p class="text-xl font-bold text-green-600 mb-4">بعد CareConnect</p>
+                        <div class="flex flex-wrap justify-center items-center gap-4">
+                            <div class="flowchart-step">بحث واختيار</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">حجز فوري عبر المنصة</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">تأكيد إلكتروني</div>
+                            <i class="fas fa-arrow-left arrow"></i>
+                            <div class="flowchart-step">وصول مبسط للخدمة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Impact on Efficiency and Effectiveness -->
+        <section class="section-card">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
+                2. تعزيز كفاءة وفعالية الخدمات الصحية
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                        توزيع وقت الأطباء (قبل وبعد CareConnect)
+                    </h3>
+                    <canvas id="doctorTimeDistributionChart" class="chart-canvas"></canvas>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                        تطور متوسط تقييمات المرضى لجودة الخدمة
+                    </h3>
+                    <canvas id="qualityEvolutionChart" class="chart-canvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Impact on Decision Making & Public Health -->
+        <section class="section-card">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
+                3. دعم اتخاذ القرار وتحسين الصحة العامة
+            </h2>
+
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                    CareConnect: تمكين الأفراد والمجتمع نحو صحة أفضل (مخطط معلومات بياني)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="icon-metric">
+                        <i class="fas fa-comments"></i>
+                        <span class="value">150K+</span>
+                        <span class="label">استشارة ذكية</span>
+                    </div>
+                    <div class="icon-metric">
+                        <i class="fas fa-calculator"></i>
+                        <span class="value">75K+</span>
+                        <span class="label">مستخدمو أدوات الصحة</span>
+                    </div>
+                    <div class="icon-metric">
+                        <i class="fas fa-users"></i>
+                        <span class="value">20K+</span>
+                        <span class="label">مشاركات المنتدى</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                    مقارنة نسبة الوعي الصحي بموضوع معين
+                </h3>
+                <canvas id="healthAwarenessChart" class="chart-canvas"></canvas>
+            </div>
+        </section>
+
+        <!-- 4. Potential Challenges and Considerations -->
+        <section class="section-card">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
+                4. التحديات المحتملة والاعتبارات
+            </h2>
+            <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                التحديات الرئيسية في طريق تنفيذ CareConnect
+            </h3>
+            <canvas id="challengesRadarChart" class="chart-canvas"></canvas>
+        </section>
+
+        <!-- 5. Overall Impact Chart -->
+        <section class="section-card">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
+                5. رحلة المريض المحسنة
+            </h2>
+            <canvas id="patientJourneyFunnelChart" class="chart-canvas"></canvas>
+        </section>
+
+    </main>
+
+    <footer class="text-center mt-12 text-gray-600 text-base">
+        <p>تم إعداد هذه الرسوم التوضيحية لبيان التأثير المحتمل لمشروع CareConnect Egypt.</p>
+    </footer>
+
+    <script>
+        // Dummy Data for Charts (replace with real data if available)
+        const data = {
+            accessTime: {
+                labels: ['قبل CareConnect', 'بعد CareConnect'],
+                time: [72, 12], // Hours
+                satisfaction: [60, 90] // Percentage
+            },
+            doctorTime: {
+                before: [
+                    { label: 'إدارة يدوية', value: 40 },
+                    { label: 'رعاية مرضى', value: 60 }
+                ],
+                after: [
+                    { label: 'إدارة آلية', value: 15 },
+                    { label: 'رعاية مرضى', value: 85 }
+                ]
+            },
+            qualityEvolution: {
+                labels: ['الشهر 1', 'الشهر 3', 'الشهر 6', 'الشهر 9', 'الشهر 12'],
+                ratings: [3.0, 3.5, 4.0, 4.3, 4.7] // Average rating out of 5
+            },
+            healthAwareness: {
+                labels: ['قبل CareConnect', 'بعد CareConnect'],
+                values: [45, 75] // Percentage of awareness
+            },
+            challenges: {
+                labels: ['الخصوصية وأمن البيانات', 'التبني الرقمي', 'التكامل مع الأنظمة', 'دقة الذكاء الاصطناعي'],
+                values: [85, 70, 60, 75] // Scale of 0-100 for perceived challenge
+            },
+            patientJourney: {
+                labels: ['البحث عن خدمة', 'حجز موعد', 'تلقي الرعاية', 'التقييم والمتابعة', 'تحسين الصحة'],
+                values: [100, 85, 70, 55, 40] // Percentage of patients progressing
+            }
+        };
+
+        // Chart.js Configuration Defaults
+        Chart.defaults.font.family = 'Inter';
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#555';
+
+        // Function to create a Bar Chart
+        function createBarChart(ctx, labels, dataValues, chartLabel, unit) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: dataValues,
+                        backgroundColor: ['#4299e1', '#38a169'], // Blue for before, Green for after
+                        borderColor: ['#3182ce', '#2f855a'],
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed.y + ' ' + unit;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: unit
+                            },
+                            ticks: {
+                                callback: function (value) {
+                                    return value + unit;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to create a Pie Chart
+        function createPieChart(ctx, labels, dataValues, colors, chartLabel) {
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: dataValues,
+                        backgroundColor: colors,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed !== null) label += context.parsed + '%';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to create a Line Chart
+        function createLineChart(ctx, labels, dataValues, chartLabel, unit) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: dataValues,
+                        borderColor: '#3182ce',
+                        backgroundColor: 'rgba(66, 153, 225, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3182ce',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#3182ce',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed.y + ' ' + unit;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: unit
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to create a Radar Chart
+        function createRadarChart(ctx, labels, dataValues, chartLabel) {
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: dataValues,
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        pointBackgroundColor: 'rgba(255, 99, 132, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(255, 99, 132, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed.r;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            pointLabels: {
+                                font: {
+                                    size: 14
+                                }
+                            },
+                            ticks: {
+                                display: false // Hide ticks on radar chart for cleaner look
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to create a Funnel Chart (simulated with bar chart)
+        function createFunnelChart(ctx, labels, dataValues, chartLabel) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: dataValues,
+                        backgroundColor: [
+                            'rgba(66, 153, 225, 0.8)',
+                            'rgba(99, 179, 237, 0.8)',
+                            'rgba(129, 140, 248, 0.8)',
+                            'rgba(165, 180, 252, 0.8)',
+                            'rgba(198, 218, 255, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(66, 153, 225, 1)',
+                            'rgba(99, 179, 237, 1)',
+                            'rgba(129, 140, 248, 1)',
+                            'rgba(165, 180, 252, 1)',
+                            'rgba(198, 218, 255, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Make it horizontal to simulate funnel
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed.x + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'نسبة المرضى (%)'
+                            },
+                            ticks: {
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize all charts on window load
+        window.onload = function () {
+            // 1. Access to Healthcare
+            const accessTimeCtx = document.getElementById('accessTimeChart').getContext('2d');
+            createBarChart(accessTimeCtx, data.accessTime.labels, data.accessTime.time, 'متوسط الوقت', 'ساعة');
+
+            // 2. Efficiency and Effectiveness
+            const doctorTimeCtx = document.getElementById('doctorTimeDistributionChart').getContext('2d');
+            createPieChart(doctorTimeCtx,
+                data.doctorTime.after.map(d => d.label),
+                data.doctorTime.after.map(d => d.value),
+                ['#38a169', '#4299e1'], // Green for patient care, blue for admin
+                'توزيع وقت الأطباء (بعد CareConnect)'
+            );
+
+            const qualityEvolutionCtx = document.getElementById('qualityEvolutionChart').getContext('2d');
+            createLineChart(qualityEvolutionCtx, data.qualityEvolution.labels, data.qualityEvolution.ratings, 'متوسط التقييم', 'نجمة');
+
+            // 3. Decision Making & Public Health
+            const healthAwarenessCtx = document.getElementById('healthAwarenessChart').getContext('2d');
+            createBarChart(healthAwarenessCtx, data.healthAwareness.labels, data.healthAwareness.values, 'نسبة الوعي', '%');
+
+            // 4. Potential Challenges
+            const challengesRadarCtx = document.getElementById('challengesRadarChart').getContext('2d');
+            createRadarChart(challengesRadarCtx, data.challenges.labels, data.challenges.values, 'مستوى التحدي');
+
+            // 5. Overall Impact (Patient Journey Funnel)
+            const patientJourneyFunnelCtx = document.getElementById('patientJourneyFunnelChart').getContext('2d');
+            createFunnelChart(patientJourneyFunnelCtx, data.patientJourney.labels, data.patientJourney.values, 'رحلة المريض');
+        };
+    </script>
+</body>
+
+</html>

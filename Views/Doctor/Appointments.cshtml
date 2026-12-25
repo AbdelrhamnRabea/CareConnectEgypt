@@ -125,7 +125,7 @@
                                                                 </form>
                                                             </div>
                                                             <div class="col-6">
-                                                                <a href="@Url.Action("BookAppointment", new { id = appointment.ClinicId })"
+                                                                <a href="@Url.Action("BookAppointment", "Clinic", new { id = appointment.ClinicId })"
                                                                    class="btn btn-outline-primary btn-sm w-100">
                                                                     <i class="fas fa-edit"></i>
                                                                     تعديل الموعد
@@ -154,7 +154,7 @@
                                     <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
                                     <h4>لا توجد مواعيد قادمة</h4>
                                     <p class="text-muted">يمكنك حجز موعد جديد في أي وقت</p>
-                                    <a href="@Url.Action("PrivateClinics")" class="btn text-white" style="background-color: #3fbbc0; border-color: #3fbbc0;">
+                                    <a href="@Url.Action("AllClinics", "Clinic")" class="btn text-white" style="background-color: #3fbbc0; border-color: #3fbbc0;">
                                         <i class="fas fa-plus"></i>
                                         احجز موعد جديد
                                     </a>

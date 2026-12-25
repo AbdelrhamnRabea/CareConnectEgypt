@@ -41,9 +41,9 @@ namespace CareConnectEgypt.Models
 		public int HelpfulCount { get; set; } = 0;
 
 		// Navigation Properties
-		public User User { get; set; } = new User();
-		public Clinic Clinic { get; set; } = new Clinic();
-		public Appointment Appointment { get; set; } = new Appointment();
+		public User User { get; set; } = null!;
+		public Clinic Clinic { get; set; } = null!;
+		public Appointment Appointment { get; set; } = null!;
 
 		// Helper methods
 		public string GetRatingStars()
