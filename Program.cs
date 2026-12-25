@@ -79,6 +79,49 @@ namespace CareConnectEgypt
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             });
 
+            // Optional Basic auth for requests arriving through a public Cloudflare Tunnel.
+            // LAN access (without Cloudflare headers) stays open for local testing.
+            var tunnelUser = Environment.GetEnvironmentVariable("TUNNEL_AUTH_USER");
+            var tunnelPass = Environment.GetEnvironmentVariable("TUNNEL_AUTH_PASS");
+            if (!string.IsNullOrWhiteSpace(tunnelUser) && !string.IsNullOrWhiteSpace(tunnelPass))
+            {
+                app.Use(async (context, next) =>
+                {
+                    var fromTunnel = context.Request.Headers.ContainsKey("Cf-Connecting-Ip") ||
+                                     context.Request.Headers.ContainsKey("Cf-Ray");
+                    if (fromTunnel)
+                    {
+                        var authorized = false;
+                        var header = context.Request.Headers["Authorization"].ToString();
+                        if (header.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
+                        {
+                            try
+                            {
+                                var decoded = System.Text.Encoding.UTF8.GetString(
+                                    Convert.FromBase64String(header.Substring(6).Trim()));
+                                var parts = decoded.Split(':', 2);
+                                authorized = parts.Length == 2 &&
+                                             string.Equals(parts[0], tunnelUser, StringComparison.Ordinal) &&
+                                             string.Equals(parts[1], tunnelPass, StringComparison.Ordinal);
+                            }
+                            catch (FormatException)
+                            {
+                                authorized = false;
+                            }
+                        }
+
+                        if (!authorized)
+                        {
+                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            context.Response.Headers["WWW-Authenticate"] = "Basic realm=\"CareConnect Egypt\"";
+                            return;
+                        }
+                    }
+
+                    await next();
+                });
+            }
+
             app.UseSession();
 
             if (!app.Environment.IsDevelopment())
