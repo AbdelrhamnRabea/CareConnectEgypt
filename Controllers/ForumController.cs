@@ -10,6 +10,12 @@ namespace CareConnectEgypt.Controllers
         private readonly CareConnectContext _context;
         public ForumController(CareConnectContext context) { _context = context; }
 
+        private IActionResult Forbidden()
+        {
+            TempData["ErrorMessage"] = "ليس لديك صلاحية لتعديل هذا المحتوى.";
+            return RedirectToAction(nameof(Index));
+        }
+
         private bool IsSessionValid()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
@@ -58,9 +64,11 @@ namespace CareConnectEgypt.Controllers
             var user = _context.Users.FirstOrDefault(u => u.Id == userId.Value);
             if (user == null) { TempData["ErrorMessage"] = "User not found. Please login again."; return RedirectToAction("Index", "Home"); }
 
+            var trimmed = Content.Trim();
             _context.ForumPosts.Add(new ForumPost
             {
-                Content = Content,
+                Title = trimmed.Length > 60 ? trimmed.Substring(0, 60) : trimmed,
+                Content = trimmed,
                 CreatedAt = DateTime.Now,
                 UserId = user.Id,
                 UserName = user.FullName
@@ -72,7 +80,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult Edit(int id)
         {
             var post = _context.ForumPosts.FirstOrDefault(p => p.Id == id);
-            if (post == null || !IsCurrentUserOwner(post)) return Forbid();
+            if (post == null || !IsCurrentUserOwner(post)) return Forbidden();
             return View(post);
         }
 
@@ -81,7 +89,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult Edit(int id, string Content)
         {
             var post = _context.ForumPosts.FirstOrDefault(p => p.Id == id);
-            if (post == null || !IsCurrentUserOwner(post)) return Forbid();
+            if (post == null || !IsCurrentUserOwner(post)) return Forbidden();
             if (string.IsNullOrWhiteSpace(Content)) { ViewBag.Error = "Content is required."; return View(post); }
             post.Content = Content;
             _context.SaveChanges();
@@ -93,7 +101,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult Delete(int id)
         {
             var post = _context.ForumPosts.Include(p => p.Comments).FirstOrDefault(p => p.Id == id);
-            if (post == null || !IsCurrentUserOwner(post)) return Forbid();
+            if (post == null || !IsCurrentUserOwner(post)) return Forbidden();
             _context.Comments.RemoveRange(_context.Comments.Where(c => c.PostId == post.Id));
             _context.ForumPosts.Remove(post);
             _context.SaveChanges();
@@ -146,7 +154,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult EditComment(int id)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);
-            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbid();
+            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbidden();
             return View(comment);
         }
 
@@ -155,7 +163,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult EditComment(int id, string Content)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);
-            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbid();
+            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbidden();
             if (string.IsNullOrWhiteSpace(Content)) { ViewBag.Error = "Content is required."; return View(comment); }
             comment.Content = Content;
             _context.SaveChanges();
@@ -167,7 +175,7 @@ namespace CareConnectEgypt.Controllers
         public IActionResult DeleteComment(int id)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);
-            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbid();
+            if (comment == null || !IsCurrentUserCommentOwner(comment)) return Forbidden();
             _context.Comments.Remove(comment);
             _context.SaveChanges();
             return RedirectToAction("Index");

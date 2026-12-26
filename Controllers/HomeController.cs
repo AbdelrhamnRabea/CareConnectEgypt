@@ -23,12 +23,12 @@ namespace CareConnectEgypt.Controllers
         }
         public IActionResult PrivateClinics()
         {
-            return View();
+            return RedirectToAction("PrivateClinics", "Clinic");
         }
 
         public IActionResult PublicClinics()
         {
-            return View();
+            return RedirectToAction("GovernmentalClinics", "Clinic");
         }
 
 

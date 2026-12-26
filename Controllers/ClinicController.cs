@@ -222,6 +222,7 @@ namespace CareConnectEgypt.Controllers
                 .OrderByDescending(a => a.AppointmentDate)
                 .ToList();
 
+            ViewBag.CurrentUserId = userId;
             ViewBag.UpcomingAppointments = appointments.Where(a => a.IsUpcoming()).OrderBy(a => a.AppointmentDate).ToList();
             ViewBag.PastAppointments = appointments.Where(a => !a.IsUpcoming()).OrderByDescending(a => a.AppointmentDate).ToList();
             return View(appointments);

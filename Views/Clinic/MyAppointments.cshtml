@@ -300,7 +300,7 @@
                                                         else if (appointment.HasReview())
                                                         {
                                                             <div class="col-6">
-                                                                @if (appointment.Review.CanEdit(ViewBag.CurrentUserId))
+                                                                @if (appointment.Review.CanEdit(Convert.ToInt32(ViewBag.CurrentUserId ?? 0)))
                                                                 {
                                                                     <a href="@Url.Action("EditReview", "Review", new { id = appointment.Review.Id })"
                                                                        class="btn btn-outline-warning btn-sm w-100">

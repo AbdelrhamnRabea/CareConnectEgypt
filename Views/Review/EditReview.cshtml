@@ -1,0 +1,51 @@
+@model ReviewSubmissionRequest
+@{
+    ViewData["Title"] = "تعديل التقييم";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var clinic = ViewBag.Clinic as CareConnectEgypt.Models.Clinic;
+}
+
+<div class="container py-5" dir="rtl" style="text-align: right;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-star"></i> تعديل التقييم</h4>
+                    @if (clinic != null)
+                    {
+                        <span class="badge bg-light text-dark">@clinic.Name</span>
+                    }
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="EditReview" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+                        <input type="hidden" asp-for="AppointmentId" />
+                        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="Rating" class="form-label">التقييم</label>
+                            <select asp-for="Rating" class="form-select">
+                                <option value="5">5 نجوم - ممتاز</option>
+                                <option value="4">4 نجوم - جيد جداً</option>
+                                <option value="3">3 نجوم - جيد</option>
+                                <option value="2">نجمتان - مقبول</option>
+                                <option value="1">نجمة واحدة - ضعيف</option>
+                            </select>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Comment" class="form-label">التعليق</label>
+                            <textarea asp-for="Comment" class="form-control" rows="5"></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-filled-accent"><i class="fas fa-save"></i> حفظ التعديلات</button>
+                            <a href="@Url.Action("MyAppointments", "Clinic")" class="btn btn-outline-secondary">إلغاء</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

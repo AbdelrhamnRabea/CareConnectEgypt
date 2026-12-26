@@ -295,29 +295,243 @@ namespace CareConnectEgypt.Data
                 context.SaveChanges();
             }
 
+            // Governmental clinics so the public/governmental clinic listings are populated
+            if (!context.Clinics.Any(c => c.ClinicType == ClinicType.Governmental))
+            {
+                var nour = context.Doctors.FirstOrDefault(d => d.Email == "dr.nour@careconnect.com");
+                var sara = context.Doctors.FirstOrDefault(d => d.Email == "dr.sara@careconnect.com");
+                var governmentalClinics = new List<Clinic>();
+                if (nour != null)
+                {
+                    governmentalClinics.Add(new Clinic
+                    {
+                        ClinicType = ClinicType.Governmental,
+                        Name = "Governmental Pediatrics Clinic - Quesna Central Hospital",
+                        Address = "El Qanater St, Quesna, Menoufia",
+                        Governorate = "Menoufia",
+                        City = "Quesna",
+                        PhoneNumber = "048-1234567",
+                        ConsultationFees = 80,
+                        WorkingHours = "Sat-Thu: 9:00 AM - 2:00 PM",
+                        PhotoUrl = "/img/hospital_default.png",
+                        IsActive = true,
+                        DoctorId = nour.Id,
+                        CreatedDate = DateTime.Now,
+                        Notes = "Governmental pediatric consultations"
+                    });
+                }
+                if (sara != null)
+                {
+                    governmentalClinics.Add(new Clinic
+                    {
+                        ClinicType = ClinicType.Governmental,
+                        Name = "Governmental Dermatology Clinic - Shebin El Kom Teaching Hospital",
+                        Address = "Gamal Abdel Nasser St, Shebin El Kom, Menoufia",
+                        Governorate = "Menoufia",
+                        City = "Shebin El Kom",
+                        PhoneNumber = "048-2222222",
+                        ConsultationFees = 80,
+                        WorkingHours = "Sun-Thu: 9:00 AM - 2:00 PM",
+                        PhotoUrl = "/img/hospital_default.png",
+                        IsActive = true,
+                        DoctorId = sara.Id,
+                        CreatedDate = DateTime.Now,
+                        Notes = "Governmental dermatology consultations"
+                    });
+                }
+                if (governmentalClinics.Any())
+                {
+                    context.Clinics.AddRange(governmentalClinics);
+                    context.SaveChanges();
+                }
+            }
+
+            if (!context.Appointments.Any())
+            {
+                var ahmed = context.Users.FirstOrDefault(u => u.Email == "patient@careconnect.com");
+                var fatma = context.Users.FirstOrDefault(u => u.Email == "fatma@careconnect.com");
+                var mona = context.Users.FirstOrDefault(u => u.Email == "mona@careconnect.com");
+                var clinic1 = context.Clinics.FirstOrDefault(c => c.Doctor != null && c.Doctor.Email == "dr.ahmed@careconnect.com" && c.ClinicType == ClinicType.Private);
+                var clinic2 = context.Clinics.FirstOrDefault(c => c.Doctor != null && c.Doctor.Email == "dr.sara@careconnect.com" && c.ClinicType == ClinicType.Private);
+                var clinic3 = context.Clinics.FirstOrDefault(c => c.Doctor != null && c.Doctor.Email == "dr.mohamed@careconnect.com" && c.ClinicType == ClinicType.Private);
+                var clinic4 = context.Clinics.FirstOrDefault(c => c.Doctor != null && c.Doctor.Email == "dr.nour@careconnect.com" && c.ClinicType == ClinicType.Private);
+
+                var appointments = new List<Appointment>();
+                if (ahmed != null && clinic1 != null)
+                {
+                    appointments.Add(new Appointment { PatientId = ahmed.Id, ClinicId = clinic1.Id, AppointmentDate = DateTime.Now.AddDays(-6).Date.AddHours(18), Status = AppointmentStatus.Completed, PatientNotes = "فحص ضغط الدم ومتابعة", IsEmergency = false, CreatedDate = DateTime.Now.AddDays(-8), LastUpdated = DateTime.Now.AddDays(-6) });
+                    appointments.Add(new Appointment { PatientId = ahmed.Id, ClinicId = clinic1.Id, AppointmentDate = DateTime.Now.AddDays(3).Date.AddHours(19), Status = AppointmentStatus.Confirmed, PatientNotes = "متابعة دورية", IsEmergency = false, CreatedDate = DateTime.Now.AddDays(-1), LastUpdated = DateTime.Now.AddDays(-1) });
+                    appointments.Add(new Appointment { PatientId = ahmed.Id, ClinicId = clinic4?.Id ?? clinic1.Id, AppointmentDate = DateTime.Now.AddDays(1).Date.AddHours(16), Status = AppointmentStatus.Confirmed, PatientNotes = "فحص دوري للطفل", IsEmergency = false, CreatedDate = DateTime.Now.AddDays(-2), LastUpdated = DateTime.Now.AddDays(-2) });
+                }
+                if (fatma != null && clinic2 != null)
+                {
+                    appointments.Add(new Appointment { PatientId = fatma.Id, ClinicId = clinic2.Id, AppointmentDate = DateTime.Now.AddDays(-8).Date.AddHours(17), Status = AppointmentStatus.Completed, PatientNotes = "استشارة جلدية", IsEmergency = false, CreatedDate = DateTime.Now.AddDays(-10), LastUpdated = DateTime.Now.AddDays(-8) });
+                    appointments.Add(new Appointment { PatientId = fatma.Id, ClinicId = clinic2.Id, AppointmentDate = DateTime.Now.AddDays(4).Date.AddHours(18), Status = AppointmentStatus.Pending, PatientNotes = "متابعة الحساسية", IsEmergency = false, CreatedDate = DateTime.Now, LastUpdated = DateTime.Now });
+                }
+                if (mona != null && clinic3 != null)
+                {
+                    appointments.Add(new Appointment { PatientId = mona.Id, ClinicId = clinic3.Id, AppointmentDate = DateTime.Now.AddDays(2).Date.AddHours(20), Status = AppointmentStatus.Pending, PatientNotes = "ألم بسيط في الركبة", IsEmergency = false, CreatedDate = DateTime.Now, LastUpdated = DateTime.Now });
+                }
+                if (mona != null && clinic4 != null)
+                {
+                    appointments.Add(new Appointment { PatientId = mona.Id, ClinicId = clinic4.Id, AppointmentDate = DateTime.Now.AddDays(-4).Date.AddHours(15), Status = AppointmentStatus.Completed, PatientNotes = "متابعة السكري", IsEmergency = false, CreatedDate = DateTime.Now.AddDays(-6), LastUpdated = DateTime.Now.AddDays(-4) });
+                }
+
+                if (appointments.Any())
+                {
+                    context.Appointments.AddRange(appointments);
+                    context.SaveChanges();
+
+                    var completed = appointments.Where(a => a.Status == AppointmentStatus.Completed).ToList();
+                    var demoReviews = new List<Review>();
+                    if (completed.Count > 0 && ahmed != null)
+                        demoReviews.Add(new Review { UserId = ahmed.Id, ClinicId = completed[0].ClinicId, AppointmentId = completed[0].Id, Rating = 5, Comment = "الطبيب ممتاز والعيادة منظمة جداً، شرح الحالة بوضوح.", ReviewDate = DateTime.Now.AddDays(-5), UpdatedDate = DateTime.Now.AddDays(-5), HelpfulCount = 3 });
+                    if (completed.Count > 1 && fatma != null)
+                        demoReviews.Add(new Review { UserId = fatma.Id, ClinicId = completed[1].ClinicId, AppointmentId = completed[1].Id, Rating = 5, Comment = "تعامل راقي وموعد دقيق، أنصح بها.", ReviewDate = DateTime.Now.AddDays(-7), UpdatedDate = DateTime.Now.AddDays(-7), HelpfulCount = 2 });
+                    if (completed.Count > 2 && mona != null)
+                        demoReviews.Add(new Review { UserId = mona.Id, ClinicId = completed[2].ClinicId, AppointmentId = completed[2].Id, Rating = 4, Comment = "خدمة جيدة وانتظار قصير، أتمنى توفر مواعيد أكثر.", ReviewDate = DateTime.Now.AddDays(-3), UpdatedDate = DateTime.Now.AddDays(-3), HelpfulCount = 1 });
+                    if (demoReviews.Any())
+                    {
+                        context.Reviews.AddRange(demoReviews);
+                        context.SaveChanges();
+                        foreach (var group in demoReviews.GroupBy(r => r.ClinicId))
+                        {
+                            var clinic = context.Clinics.FirstOrDefault(c => c.Id == group.Key);
+                            if (clinic != null)
+                            {
+                                clinic.ReviewCount = group.Count();
+                                clinic.AverageRating = group.Average(r => r.Rating);
+                            }
+                        }
+                        context.SaveChanges();
+                    }
+                }
+            }
+
+            if (!context.HospitalAppointments.Any())
+            {
+                var ahmed = context.Users.FirstOrDefault(u => u.Email == "patient@careconnect.com");
+                var fatma = context.Users.FirstOrDefault(u => u.Email == "fatma@careconnect.com");
+                var mona = context.Users.FirstOrDefault(u => u.Email == "mona@careconnect.com");
+                var h1 = context.Hospitals.FirstOrDefault(h => h.Name == "Quesna Central Hospital");
+                var h2 = context.Hospitals.FirstOrDefault(h => h.Name == "El Araby Hospital");
+                var h3 = context.Hospitals.FirstOrDefault(h => h.Name == "Shebin El Kom Teaching Hospital");
+                var hospitalAppointments = new List<HospitalAppointment>();
+                if (fatma != null && h1 != null)
+                    hospitalAppointments.Add(new HospitalAppointment { HospitalId = h1.Id, PatientId = fatma.Id, Specialty = "Pediatrics", AppointmentDate = DateTime.Now.AddDays(3).Date.AddHours(10), PatientNotes = "فحص دوري للطفل", IsEmergency = false, Status = AppointmentStatus.Pending, CreatedDate = DateTime.Now, LastUpdated = DateTime.Now });
+                if (mona != null && h2 != null)
+                    hospitalAppointments.Add(new HospitalAppointment { HospitalId = h2.Id, PatientId = mona.Id, Specialty = "Internal Medicine", AppointmentDate = DateTime.Now.AddDays(4).Date.AddHours(12).AddMinutes(30), PatientNotes = "استشارة متابعة", IsEmergency = false, Status = AppointmentStatus.Confirmed, CreatedDate = DateTime.Now.AddDays(-1), LastUpdated = DateTime.Now.AddDays(-1) });
+                if (ahmed != null && h3 != null)
+                    hospitalAppointments.Add(new HospitalAppointment { HospitalId = h3.Id, PatientId = ahmed.Id, Specialty = "Emergency", AppointmentDate = DateTime.Now.AddDays(1).Date.AddHours(9).AddMinutes(15), PatientNotes = "حالة طارئة", IsEmergency = true, Status = AppointmentStatus.Confirmed, CreatedDate = DateTime.Now, LastUpdated = DateTime.Now });
+                if (hospitalAppointments.Any())
+                {
+                    context.HospitalAppointments.AddRange(hospitalAppointments);
+                    context.SaveChanges();
+                }
+            }
+
+            if (!context.InsuranceRequests.Any())
+            {
+                var ahmed = context.Users.FirstOrDefault(u => u.Email == "patient@careconnect.com");
+                var fatma = context.Users.FirstOrDefault(u => u.Email == "fatma@careconnect.com");
+                var sara = context.Doctors.FirstOrDefault(d => d.Email == "dr.sara@careconnect.com");
+                var requests = new List<InsuranceRequest>();
+                if (ahmed != null)
+                {
+                    requests.Add(new InsuranceRequest
+                    {
+                        UserId = ahmed.Id, UserName = ahmed.FullName, UserSSN = ahmed.SSN,
+                        UserGovernate = ahmed.Governate, UserCity = ahmed.City,
+                        UserEmail = ahmed.Email, UserPhone = ahmed.PhoneNumber,
+                        MedicalHistory = "ارتفاع ضغط الدم", RequestedDiseases = "Hypertension",
+                        RequestedMedicines = "Panadol, Vitamin D", RequestedSpecialty = "Cardiology",
+                        PreferredGovernate = "Cairo", PreferredCity = "Heliopolis",
+                        UserNotes = "أحتاج موعد قريب لمراجعة ضغط الدم",
+                        Status = InsuranceRequest.RequestStatuses.Pending,
+                        RequestDate = DateTime.Now.AddDays(-1)
+                    });
+                    requests.Add(new InsuranceRequest
+                    {
+                        UserId = ahmed.Id, UserName = ahmed.FullName, UserSSN = ahmed.SSN,
+                        UserGovernate = ahmed.Governate, UserCity = ahmed.City,
+                        UserEmail = ahmed.Email, UserPhone = ahmed.PhoneNumber,
+                        MedicalHistory = "لا توجد أمراض مزمنة", RequestedDiseases = "Seasonal flu",
+                        RequestedMedicines = "Paracetamol", RequestedSpecialty = "Pediatrics",
+                        PreferredGovernate = "Cairo", PreferredCity = "Maadi",
+                        UserNotes = "استشارة للطفل",
+                        Status = InsuranceRequest.RequestStatuses.UnderReview,
+                        RequestDate = DateTime.Now.AddDays(-2)
+                    });
+                }
+                if (fatma != null && sara != null)
+                {
+                    requests.Add(new InsuranceRequest
+                    {
+                        UserId = fatma.Id, UserName = fatma.FullName, UserSSN = fatma.SSN,
+                        UserGovernate = fatma.Governate, UserCity = fatma.City,
+                        UserEmail = fatma.Email, UserPhone = fatma.PhoneNumber,
+                        MedicalHistory = "حساسية جلدية", RequestedDiseases = "Allergy",
+                        RequestedMedicines = "Iron, Vitamin C", RequestedSpecialty = "Dermatology",
+                        PreferredGovernate = "Alexandria", PreferredCity = "Smouha",
+                        UserNotes = "متابعة الحساسية",
+                        Status = InsuranceRequest.RequestStatuses.Accepted,
+                        RequestDate = DateTime.Now.AddDays(-4),
+                        RespondingDoctorId = sara.Id, DoctorName = sara.FullName,
+                        ResponseDate = DateTime.Now.AddDays(-3),
+                        ResponseMessage = "تم قبول الطلب، الموعد مناسب",
+                        AppointmentDate = DateTime.Now.AddDays(2).Date.AddHours(17),
+                        Fees = 250, ClinicLocation = sara.ClinicAddress,
+                        DoctorResponse = "Accepted"
+                    });
+                }
+                if (requests.Any())
+                {
+                    context.InsuranceRequests.AddRange(requests);
+                    context.SaveChanges();
+                }
+            }
+
             if (!context.ForumPosts.Any())
             {
                 var admin = context.Users.FirstOrDefault(u => u.Role == "Admin");
-                var patient = context.Users.FirstOrDefault(u => u.Role == "Patient");
-                if (admin != null && patient != null)
+                var ahmed = context.Users.FirstOrDefault(u => u.Email == "patient@careconnect.com");
+                var fatma = context.Users.FirstOrDefault(u => u.Email == "fatma@careconnect.com");
+                if (admin != null && ahmed != null && fatma != null)
                 {
-                    context.ForumPosts.AddRange(new List<ForumPost>
+                    var welcome = new ForumPost
                     {
-                        new ForumPost
-                        {
-                            Content = "Welcome to CareConnect Egypt! Share your health questions and experiences respectfully.",
-                            CreatedAt = DateTime.Now.AddHours(-5),
-                            UserId = admin.Id,
-                            UserName = admin.FullName
-                        },
-                        new ForumPost
-                        {
-                            Content = "Does anyone recommend a good dermatologist in Alexandria?",
-                            CreatedAt = DateTime.Now.AddHours(-2),
-                            UserId = patient.Id,
-                            UserName = patient.FullName
-                        }
-                    });
+                        Title = "مرحباً بكم في CareConnect Egypt",
+                        Content = "مرحباً بكم في مجتمع CareConnect Egypt! شاركوا أسئلتكم وخبراتكم الصحية باحترام، ويرجى عدم نشر البيانات الشخصية أو المعلومات الطبية الحساسة.",
+                        CreatedAt = DateTime.Now.AddDays(-5),
+                        UserId = admin.Id,
+                        UserName = admin.FullName,
+                        LikesCount = 4
+                    };
+                    var cold = new ForumPost
+                    {
+                        Title = "نصائح للوقاية من نزلات البرد",
+                        Content = "ما هي أفضل الطرق للوقاية من نزلات البرد في فصل الشتاء؟ وهل يساعد فيتامين C على الوقاية حقاً؟",
+                        CreatedAt = DateTime.Now.AddDays(-3),
+                        UserId = ahmed.Id,
+                        UserName = ahmed.FullName,
+                        LikesCount = 2
+                    };
+                    var derm = new ForumPost
+                    {
+                        Title = "استشارة حول أخصائية جلدية بالإسكندرية",
+                        Content = "هل تنصحون بأخصائية جلدية جيدة في منطقة Smouha بالإسكندرية؟ أبحث عن طبيبة متخصصة في علاج الحساسية الجلدية.",
+                        CreatedAt = DateTime.Now.AddDays(-1),
+                        UserId = fatma.Id,
+                        UserName = fatma.FullName,
+                        LikesCount = 1
+                    };
+                    context.ForumPosts.AddRange(welcome, cold, derm);
+                    context.SaveChanges();
+                    context.Comments.AddRange(
+                        new Comment { PostId = cold.Id, UserId = fatma.Id, UserName = fatma.FullName, Content = "الغسل المنتظم لليدين والنوم الكافي أهم خطوات الوقاية، مع استشارة الطبيب قبل أي مكملات.", CreatedAt = DateTime.Now.AddDays(-2) },
+                        new Comment { PostId = cold.Id, UserId = admin.Id, UserName = admin.FullName, Content = "ينصح بارتداء الكمامة في الأماكن المزدحمة وشرب السوائل الدافئة بانتظام.", CreatedAt = DateTime.Now.AddDays(-2).AddHours(1) },
+                        new Comment { PostId = derm.Id, UserId = ahmed.Id, UserName = ahmed.FullName, Content = "جرّبت د. سارة علي في Smouha وتعاملها كان ممتازاً، أنصح بها.", CreatedAt = DateTime.Now.AddHours(-12) }
+                    );
                     context.SaveChanges();
                 }
             }

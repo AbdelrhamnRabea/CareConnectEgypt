@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "تأكيد الحجز";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-check-circle fa-4x text-success mb-4"></i>
+                    <h2 class="mb-3">تم استلام طلبك بنجاح</h2>
+                    <p class="lead text-muted">@ViewBag.Message</p>
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-filled-accent">
+                            <i class="fas fa-home"></i> الصفحة الرئيسية
+                        </a>
+                        <a href="@Url.Action("Booking", "Home")" class="btn btn-outline-secondary">
+                            <i class="fas fa-plus"></i> حجز آخر
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
