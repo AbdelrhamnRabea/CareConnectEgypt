@@ -74,9 +74,18 @@
      */
     const preloader = document.querySelector('#preloader');
     if (preloader) {
-        window.addEventListener('load', () => {
-            preloader.remove();
-        });
+        const removePreloader = () => {
+            if (preloader.parentNode) preloader.remove();
+        };
+        // Remove as soon as DOM is ready, and again on full load, so a slow or
+        // failing image can never leave the overlay covering the whole page.
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', removePreloader);
+        } else {
+            removePreloader();
+        }
+        window.addEventListener('load', removePreloader);
+        setTimeout(removePreloader, 1500);
     }
 
     /**

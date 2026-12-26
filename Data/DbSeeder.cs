@@ -286,7 +286,7 @@ namespace CareConnectEgypt.Data
                         Specialties = "Surgery, Internal Medicine, Pediatrics, Ophthalmology, ENT",
                         PhoneNumber = "048-2222222",
                         WorkingHours = "24/7",
-                        ImageUrl = "/img/قويسنا المركزيه.jpg",
+                        ImageUrl = "/img/hospital_default.png",
                         Description = "Teaching hospital providing specialized care.",
                         IsActive = true,
                         CreatedDate = DateTime.Now

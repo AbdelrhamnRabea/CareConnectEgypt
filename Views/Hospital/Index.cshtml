@@ -111,7 +111,7 @@
                             <div class="card h-100 hospital-card">
                                 @if (!string.IsNullOrEmpty(hospital.ImageUrl))
                                 {
-                                    <img src="@hospital.ImageUrl" class="card-img-top hospital-photo" alt="@hospital.Name" onerror="this.src='/img/hospital_default.png'">
+                                    <img src="@hospital.ImageUrl" class="card-img-top hospital-photo" alt="@hospital.Name" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/img/hospital_default.png';}">
                                 }
                                 else
                                 {
