@@ -876,19 +876,30 @@
         // Mobile shortcut: open the account menu directly from the header
         document.addEventListener('DOMContentLoaded', function () {
             const mobileAccountToggle = document.getElementById('mobileAccountToggle');
-            if (mobileAccountToggle) {
-                mobileAccountToggle.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    document.body.classList.add('mobile-nav-active');
-                    const toggle = document.getElementById('userDropdown') || document.getElementById('authDropdown');
-                    if (toggle && window.bootstrap && bootstrap.Dropdown) {
+            if (!mobileAccountToggle) return;
+
+            function openMobileAccountMenu(e) {
+                if (e) e.preventDefault();
+                // Stop Bootstrap's document-level "click outside" handler from closing the menu immediately
+                if (e) e.stopPropagation();
+                document.body.classList.add('mobile-nav-active');
+                const toggle = document.getElementById('userDropdown') || document.getElementById('authDropdown');
+                if (!toggle) return;
+                // Defer to the next tick so Bootstrap's click handlers have finished
+                setTimeout(function () {
+                    if (window.bootstrap && bootstrap.Dropdown) {
                         bootstrap.Dropdown.getOrCreateInstance(toggle).show();
-                    } else if (toggle) {
+                    } else {
                         const menu = toggle.parentElement.querySelector('.dropdown-menu');
                         if (menu) menu.classList.add('show');
                     }
-                });
+                }, 0);
             }
+
+            mobileAccountToggle.addEventListener('click', openMobileAccountMenu);
+            mobileAccountToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') openMobileAccountMenu(e);
+            });
         });
     </script>
     <script>

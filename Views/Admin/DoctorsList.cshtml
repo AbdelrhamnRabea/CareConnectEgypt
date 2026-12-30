@@ -466,6 +466,7 @@
                                 تعديل
                             </a>
                             <form method="post" action="@Url.Action("ToggleActiveStatus", "Admin")" style="display: inline;">
+                                @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@doctor.Id" />
                                 <button type="submit" class="action-btn toggle @(doctor.IsActive ? "" : "inactive")"
                                         onclick="return confirm('@(doctor.IsActive ? "هل تريد تعطيل هذا الطبيب؟" : "هل تريد تفعيل هذا الطبيب؟")')">
@@ -474,6 +475,7 @@
                                 </button>
                             </form>
                             <form method="post" action="@Url.Action("DeleteDoctor", "Admin")" style="display: inline;">
+                                @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@doctor.Id" />
                                 <button type="submit" class="action-btn delete"
                                         onclick="return confirm('هل أنت متأكد من حذف @doctor.FullName؟ هذا الإجراء لا يمكن التراجع عنه.')">

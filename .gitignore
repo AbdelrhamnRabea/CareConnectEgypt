@@ -6,6 +6,10 @@ publish/
 *.suo
 careconnect.db
 careconnect.db-*
+qa/qa.db
+qa/qa.db-*
+qa/qa_keys/
+wwwroot/uploads/
 keys/
 App_Data/
 **/appsettings.Local.json

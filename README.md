@@ -1,246 +1,93 @@
-# 🏥 CareConnect Egypt - Healthcare Platform
+# 🏥 CareConnect Egypt
 
-[![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
-[![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-8.0-green.svg)](https://dotnet.microsoft.com/apps/aspnet)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+ASP.NET Core 8 MVC healthcare platform for the Egyptian healthcare system: patients, doctors, clinics (private & governmental), hospitals, appointments, insurance requests, reviews, a community forum, and a real Groq-powered AI chat.
 
-A comprehensive healthcare platform designed specifically for the Egyptian healthcare system, connecting patients with healthcare providers, insurance services, and medical resources.
+## Stack
 
-## 🌟 Features
+- **Backend:** .NET 8 MVC, Entity Framework Core, SQLite (`careconnect.db`)
+- **Auth:** session-based, role-aware (Admin / Doctor / Patient)
+- **AI:** Groq OpenAI-compatible API (`openai/gpt-oss-20b`)
+- **Frontend:** Razor views, Bootstrap 5, Arabic RTL layout with mobile account menu
 
-### 👥 User Management
-- Patient registration and profile management
-- Medical history tracking
-- Personal health information storage
-- Insurance status management
+## Quick start
 
-### 👨‍⚕️ Doctor & Clinic Management
-- Doctor profiles with specialties and experience
-- Clinic listings (Private & Governmental)
-- Working hours and consultation fees
-- Location-based search and filtering
+```bash
+dotnet restore
+dotnet run --no-launch-profile --urls "http://0.0.0.0:5080;http://[::1]:5080"
+```
 
-### 🏥 Hospital Services
-- Hospital directory with specialties
-- Appointment booking system
-- Emergency appointment requests
-- Hospital ratings and reviews
+Open `http://localhost:5080` (or on the LAN: `http://192.168.1.7:5080` — use your current Wi-Fi IPv4 if it changes).
 
-### 📅 Appointment System
-- Easy appointment booking
-- Appointment status tracking
-- Doctor and patient notes
-- Emergency appointment handling
+On first run the app calls `DbSeeder.Seed` (`EnsureCreated()` + seed data), so `careconnect.db` is created and populated automatically — no migrations needed. The DB and data-protection keys are gitignored.
 
-### 🛡️ Insurance Services
-- Insurance request management
-- Medicine coverage requests
-- Specialty-based insurance
-- Request status tracking
+### AI chat setup (Groq)
 
-### 💬 Community Features
-- Health forum for discussions
-- Q&A platform
-- Community engagement
-- Health tips and advice
-
-### 🤖 AI-Powered Chat
-- Medical consultation chatbot
-- Symptom analysis
-- Health guidance
-- Integration with DeepSeek AI
-
-### ⭐ Review & Rating System
-- Patient reviews for clinics and doctors
-- Rating system
-- Helpful review tracking
-- Quality assurance
-
-### 🧮 Health Tools
-- BMI calculator
-- Health metrics tracking
-- First aid information
-- Health calculators
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Visual Studio 2022 or VS Code
-- SQL Server (for production) or SQLite (for development)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/CareConnectEgypt.git
-   cd CareConnectEgypt
-   ```
-
-2. **Restore dependencies**
-   ```bash
-   dotnet restore
-   ```
-
-3. **Configure the application**
-   - Copy `appsettings.Development.json` and modify as needed
-   - Set up your database connection string
-   - Configure DeepSeek API key (optional)
-
-4. **Run the application**
-   ```bash
-   dotnet run
-   ```
-
-5. **Access the application**
-   - Open your browser and navigate to `https://localhost:5001` or `http://localhost:5000`
-
-## 🔧 Configuration
-
-### DeepSeek AI Integration
-To enable AI-powered medical chat, configure your DeepSeek API key in `appsettings.json`:
+Put your Groq key in the gitignored `appsettings.Local.json`:
 
 ```json
 {
-  "DeepSeek": {
-    "ApiKey": "your-api-key-here",
-    "ApiUrl": "https://api.deepseek.com/v1/chat/completions"
+  "AI": {
+    "ApiKey": "gsk_YOUR_KEY",
+    "ApiUrl": "https://api.groq.com/openai/v1/chat/completions",
+    "Model": "openai/gpt-oss-20b"
   }
 }
 ```
 
-For detailed setup instructions, see [DEEPSEEK_SETUP.md](DEEPSEEK_SETUP.md).
+You can also supply `AI__ApiKey` as an environment variable. Without a key the chat UI still loads but replies with a "service not configured" message. `/Chat/TestAPI` is a diagnostic endpoint that sends a test request to the configured AI provider.
 
-### Database Configuration
-The application uses Entity Framework Core. Configure your connection string in `appsettings.json`:
+## Demo accounts
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=CareConnectEgypt;Trusted_Connection=true;MultipleActiveResultSets=true"
-  }
-}
-```
+Seeded by `Data/DbSeeder.cs` (same passwords in every seeded record):
 
-## 📁 Project Structure
+| Role | Email | Password | Login page |
+| --- | --- | --- | --- |
+| Admin | `admin@careconnect.com` | `Admin@123` | Login modal on `/` (`POST /User/Login`) |
+| Patient | `patient@careconnect.com` | `Patient@123` | Login modal on `/` |
+| Patient | `fatma@careconnect.com` | `Patient@123` | Login modal on `/` |
+| Patient | `mona@careconnect.com` | `Patient@123` | Login modal on `/` |
+| Doctor | `dr.ahmed@careconnect.com` | `Doctor@123` | `/Doctor/Login` |
+| Doctor | `dr.sara@careconnect.com` | `Doctor@123` | `/Doctor/Login` |
+| Doctor | `dr.mohamed@careconnect.com` | `Doctor@123` | `/Doctor/Login` |
+| Doctor | `dr.nour@careconnect.com` | `Doctor@123` | `/Doctor/Login` |
 
-```
-CareConnectEgypt/
-├── Controllers/          # MVC Controllers
-│   ├── AdminController.cs
-│   ├── ChatController.cs
-│   ├── ClinicController.cs
-│   ├── DoctorController.cs
-│   ├── ForumController.cs
-│   ├── HomeController.cs
-│   ├── HospitalController.cs
-│   ├── InsuranceController.cs
-│   ├── ReviewController.cs
-│   └── UserController.cs
-├── Models/              # Data Models
-│   ├── User.cs
-│   ├── Doctor.cs
-│   ├── Clinic.cs
-│   ├── Hospital.cs
-│   ├── Appointment.cs
-│   ├── InsuranceRequest.cs
-│   ├── Review.cs
-│   ├── ForumPost.cs
-│   └── Message.cs
-├── Views/               # Razor Views
-│   ├── Home/
-│   ├── Clinic/
-│   ├── Hospital/
-│   ├── Doctor/
-│   ├── Insurance/
-│   ├── Forum/
-│   └── Shared/
-├── wwwroot/            # Static Files
-│   ├── css/
-│   ├── js/
-│   ├── img/
-│   └── vendor/
-├── Program.cs          # Application Entry Point
-└── appsettings.json    # Configuration
-```
+New doctors created by an admin get the default password `Doctor@123`.
 
-## 🎯 Key Features Explained
+The seed also creates 4 private clinics (one per doctor), 2 governmental clinics, 3 hospitals, 7 appointments, 3 reviews, 3 insurance requests, 3 hospital appointments, 3 forum posts, and 3 comments so every page has realistic demo content.
 
-### Multi-language Support
-The platform supports both Arabic and English interfaces, making it accessible to all Egyptian users.
+## Online access (Cloudflare Quick Tunnel)
 
-### Location-based Services
-Users can find healthcare providers based on their governorate and city, ensuring convenient access to medical services.
+From the workspace root run `start-online.bat`. It starts the app on port `5080` and `cloudflared.exe` with a public `https://....trycloudflare.com` URL.
 
-### Comprehensive Booking System
-- Clinic appointments
-- Hospital appointments
-- Emergency appointments
-- Insurance requests
+- The tunnel is protected with HTTP Basic auth: user `careconnect`, password `CareConnect#2026` (set via `TUNNEL_AUTH_USER` / `TUNNEL_AUTH_PASS` in `start-online.bat`, enforced in `Program.cs` for Cloudflare requests only).
+- LAN access (`http://192.168.1.7:5080`, or your current Wi-Fi IPv4) stays open without the prompt.
+- Quick tunnel URLs change every time `cloudflared` restarts, and the PC must stay on while presenting.
 
-### Community Engagement
-- Health forum for discussions
-- Patient reviews and ratings
-- Community-driven content
+## Configuration
 
-### AI-Powered Assistance
-- Medical consultation chatbot
-- Symptom analysis
-- Health guidance and tips
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `ConnectionStrings:DefaultConnection` | `Data Source=careconnect.db` | SQLite DB path |
+| `DB_PATH` env var | — | Overrides the DB path (used by smoke QA) |
+| `DP_KEYS_PATH` env var | `App_Data/keys` | Persists data-protection keys so sessions survive restarts |
+| `TUNNEL_AUTH_USER` / `TUNNEL_AUTH_PASS` | — | Basic auth for Cloudflare tunnel requests |
+| `AI:ApiKey` / `AI:ApiUrl` / `AI:Model` | empty | Groq chat configuration |
 
-## 🔒 Security Features
+Docker and Render deployment files (`Dockerfile`, `.dockerignore`, `render.yaml`) are included.
 
-- Session management with secure cookies
-- HTTPS enforcement in production
-- Input validation and sanitization
-- Secure API key management
+## Smoke QA
 
-## 🚀 Deployment
+`qa/qa_get.py` and `qa/qa_post.py` cover every GET route and every POST action across Guest, Patient, Doctor, and Admin roles against an **isolated copy** of the DB. See [`qa/README.md`](qa/README.md) for the exact commands.
 
-### Development
-```bash
-dotnet run --environment Development
-```
+## Demo scope
 
-### Production
-```bash
-dotnet publish -c Release
-dotnet run --environment Production
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Egyptian Ministry of Health for healthcare standards
-- DeepSeek for AI integration
-- Bootstrap for responsive design
-- FontAwesome for icons
-
-## 📞 Support
-
-For support and questions:
-- Create an issue in the GitHub repository
-- Contact the development team
-- Check the FAQ section in the application
-
-## 🔄 Version History
-
-- **v1.0.0** - Initial release with core healthcare features
-- **v1.1.0** - Added AI chat integration
-- **v1.2.0** - Enhanced insurance services
-- **v1.3.0** - Improved community features
+This is a presentation/demo build, not a production deployment: passwords are stored in plain text, there is no rate limiting or password hashing, and no automated CI. Do not expose it to untrusted users or reuse credentials from real accounts.
 
 ---
 
-**CareConnect Egypt** - Connecting Egyptians to better healthcare services. 🇪🇬🏥 
+## سريع للعرض (Arabic quick start)
+
+1. شغّل `start-online.bat` من مجلد المشروع.
+2. افتح رابط `trycloudflare.com` اللي هيظهر في نافذة Cloudflare، واكتب اليوزر `careconnect` والباسورد `CareConnect#2026`.
+3. على الشبكة المحلية: `http://192.168.1.7:5080` (أو عنوان Wi-Fi الحالي) بدون كلمة سر.
+4. حسابات التجربة: الأدمن `admin@careconnect.com` / `Admin@123`، مريض `patient@careconnect.com` / `Patient@123`، دكتور `dr.ahmed@careconnect.com` / `Doctor@123` (دخول الدكاترة من `/Doctor/Login`).
