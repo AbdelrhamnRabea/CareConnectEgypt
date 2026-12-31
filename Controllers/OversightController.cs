@@ -1,4 +1,4 @@
-using CareConnectEgypt.Data;
+﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
 using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +10,7 @@ namespace CareConnectEgypt.Controllers
     /// <summary>
     /// لوحة الرقابة للجهة + شاشة «إيه اللي محتاجينه من المؤسسات» عشان المشروع يكمل بدون توقف.
     /// </summary>
+    [RequireRole(Roles.Oversight, Roles.Admin)]
     public class OversightController : Controller
     {
         private readonly CareConnectContext _db;
@@ -20,6 +21,7 @@ namespace CareConnectEgypt.Controllers
             _db = db;
             _audit = audit;
         }
+
 
         public IActionResult Index()
         {
@@ -37,7 +39,7 @@ namespace CareConnectEgypt.Controllers
 
             ViewBag.Recent = _db.RefillRequests.Include(r => r.Beneficiary)
                 .OrderByDescending(r => r.CreatedDate).Take(8).ToList();
-            ViewBag.LastEvents = _db.AuditEvents.OrderByDescending(e => e.Id).Take(10).ToList();
+            ViewBag.LastEvents = Sanitize(_db.AuditEvents.OrderByDescending(e => e.Id).Take(10).ToList());
             return View();
         }
 
@@ -67,13 +69,14 @@ namespace CareConnectEgypt.Controllers
             var query = _db.AuditEvents.AsQueryable();
             if (!string.IsNullOrWhiteSpace(actionFilter)) query = query.Where(e => e.Action.Contains(actionFilter));
             if (!string.IsNullOrWhiteSpace(actorFilter)) query = query.Where(e => e.ActorName.Contains(actorFilter) || e.ActorType.Contains(actorFilter));
-            ViewBag.Events = query.OrderByDescending(e => e.Id).Take(200).ToList();
+            ViewBag.Events = Sanitize(query.OrderByDescending(e => e.Id).Take(200).ToList());
             ViewBag.Chain = _audit.VerifyChain();
             ViewBag.Action = actionFilter;
             ViewBag.Actor = actorFilter;
             return View();
         }
 
+        [RequireRole(Roles.Admin)]
         public IActionResult ExportAudit()
         {
             var sb = new StringBuilder();
@@ -82,13 +85,23 @@ namespace CareConnectEgypt.Controllers
             {
                 sb.AppendLine(string.Join(",",
                     e.Id, e.Timestamp.ToString("O"), Csv(e.ActorType), Csv(e.ActorName), Csv(e.Action),
-                    Csv(e.EntityType), Csv(e.EntityId), Csv(e.Details), Csv(e.IpAddress), e.PreviousHash, e.Hash));
+                    Csv(e.EntityType), Csv(CurrentActor.RedactSensitive(e.EntityId)), Csv(CurrentActor.RedactSensitive(e.Details)), Csv(e.IpAddress), e.PreviousHash, e.Hash));
             }
             return File(Encoding.UTF8.GetBytes("\uFEFF" + sb.ToString()), "text/csv", "careconnect-audit-log.csv");
         }
 
+        private static List<AuditEvent> Sanitize(List<AuditEvent> events) => events.Select(e => new AuditEvent
+        {
+            Id = e.Id, Timestamp = e.Timestamp, ActorType = e.ActorType, ActorName = e.ActorName,
+            Action = e.Action, EntityType = e.EntityType,
+            EntityId = CurrentActor.RedactSensitive(e.EntityId),
+            Details = CurrentActor.RedactSensitive(e.Details),
+            IpAddress = e.IpAddress, PreviousHash = e.PreviousHash, Hash = e.Hash
+        }).ToList();
+
         private static string Csv(string value) => "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
 
+        [RequireRole(Roles.Oversight, Roles.Admin, AllowDemo = true)]
         public IActionResult DemoGuide()
         {
             ViewBag.Beneficiaries = _db.Beneficiaries.OrderBy(b => b.Id).ToList();

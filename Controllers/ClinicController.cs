@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -104,6 +105,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         // GET: Clinic/BookAppointment/5
+        [RequireRole(Roles.Patient)]
         public IActionResult BookAppointment(int id)
         {
             if (!IsUserLoggedIn())
@@ -129,6 +131,7 @@ namespace CareConnectEgypt.Controllers
         // POST: Clinic/BookAppointment
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult BookAppointment(AppointmentBookingRequest request)
         {
             if (!IsUserLoggedIn())
@@ -170,6 +173,13 @@ namespace CareConnectEgypt.Controllers
                 }
             }
 
+            var clinicUploadError = UploadValidator.Validate(request.InsuranceFile, "مستند التأمين");
+            if (clinicUploadError != null)
+            {
+                TempData["ErrorMessage"] = clinicUploadError;
+                return RedirectToAction("BookAppointment", new { id = request.ClinicId });
+            }
+
             var appointment = new Appointment
             {
                 AppointmentDate = request.AppointmentDate,
@@ -186,15 +196,8 @@ namespace CareConnectEgypt.Controllers
 
             if (request.InsuranceFile != null && request.InsuranceFile.Length > 0)
             {
-                var uploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "insurance");
-                Directory.CreateDirectory(uploads);
-                var fileName = $"insurance_{Guid.NewGuid():N}_{Path.GetFileName(request.InsuranceFile.FileName)}";
-                var filePath = Path.Combine(uploads, fileName);
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    request.InsuranceFile.CopyTo(stream);
-                }
-                appointment.InsuranceFilePath = fileName;
+                var uploads = Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "uploads", "insurance");
+                appointment.InsuranceFilePath = UploadValidator.Save(request.InsuranceFile, uploads, "insurance");
             }
 
             _context.Appointments.Add(appointment);
@@ -205,6 +208,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         // GET: Clinic/MyAppointments
+        [RequireRole(Roles.Patient)]
         public IActionResult MyAppointments()
         {
             if (!IsUserLoggedIn())
@@ -231,6 +235,7 @@ namespace CareConnectEgypt.Controllers
         // POST: Clinic/CancelAppointment/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult CancelAppointment(int id)
         {
             if (!IsUserLoggedIn()) return RedirectToAction("Index", "Home");
@@ -301,6 +306,7 @@ namespace CareConnectEgypt.Controllers
 
         // AJAX for layout badge
         [HttpGet]
+        [RequireRole(Roles.Patient)]
         public IActionResult GetUpcomingAppointmentsCount()
         {
             if (!IsUserLoggedIn()) return Json(new { count = 0 });
@@ -312,6 +318,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         [HttpGet]
+        [RequireRole(Roles.Patient)]
         public IActionResult GetAppointmentReminders()
         {
             if (!IsUserLoggedIn()) return Json(new { hasReminders = false, urgentCount = 0 });

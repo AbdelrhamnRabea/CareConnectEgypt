@@ -18,6 +18,7 @@
         <h2>@Model.FullNameTriple</h2>
         <p>الرقم القومي: @EgyptianNationalId.Mask(Model.SSN) &nbsp;•&nbsp; قانون الانتفاع: <b>@Model.LawOfEntitlement</b> &nbsp;•&nbsp; بطاقة علاجية: <b>@Model.HealthCardNumber</b></p>
     </div>
+    <div class="cc-next-step">من هنا تقدر تطلب صرف متكرر، تحجز كشف إلزامي، أو تراجع الهيستوري الطبي.</div>
 
     @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
     @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }

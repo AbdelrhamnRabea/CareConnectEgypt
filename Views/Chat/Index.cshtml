@@ -122,13 +122,24 @@
 <div class="chat-container">
     <div class="chat-header">
         <h2>المساعد الذكي</h2>
+        <div class="cc-disclaimer" dir="rtl">المساعد بيقدّم معلومات عامة ويساعدك توصل للخدمة، ومش بيشدّد تشخيص ولا بيوصف علاج. أعراض خطيرة؟ اتصل بالإسعاف 123 أو روح أقرب طوارئ.</div>
+        <div class="cc-suggestions" dir="rtl">
+            <button type="button" data-q="إزاي أحجز كشف؟">إزاي أحجز كشف؟</button>
+            <button type="button" data-q="إزاي أطلب صرف علاجي المتكرر؟">إزاي أطلب صرف علاجي؟</button>
+            <button type="button" data-q="إزاي أتابع طلب الصرف بتاعي؟">أتابع طلبي إزاي؟</button>
+            <button type="button" data-q="إيه المستندات المطلوبة لطلب التأمين؟">مستندات التأمين؟</button>
+            <button type="button" data-q="إزاي أتحقق من أحقية الانتفاع؟">أتحقق من الأحقية إزاي؟</button>
+            <button type="button" data-q="إزاي أسجل دخول كمريض أو دكتور؟">تسجيل الدخول إزاي؟</button>
+            <button type="button" data-q="إزاي بيتم توصيل واستلام الدواء؟">التوصيل والاستلام إزاي؟</button>
+            <button type="button" data-q="إزاي أحجز في مستشفى؟">حجز مستشفى إزاي؟</button>
+        </div>
         <p>اسأل أي سؤال وسأحاول مساعدتك (عام، دراسة، تقنية، صحة، وغيرها)</p>
     </div>
 
     <div id="chat-box">
         <div class="message bot-message">
             <div class="message-content">أهلاً بك 👋
-أنا المساعد الذكي داخل CareConnect. يمكنك سؤالي عن أي شيء، وسأرد عليك بأفضل شكل ممكن.
+أنا المساعد الذكي داخل CareConnect. اسألني عن استخدام الموقع خطوة بخطوة (حجز، صرف علاج، متابعة طلب، تأمين) أو أي سؤال عام.
 
 ملاحظة: في الأسئلة الطبية أقدم معلومات عامة فقط، ولا تغني عن استشارة الطبيب.</div>
         </div>
@@ -147,6 +158,7 @@
     <div class="chat-hint">Enter للإرسال — Shift+Enter لسطر جديد</div>
 </div>
 
+@Html.AntiForgeryToken()
 <script>
     let isTyping = false;
     const chatHistory = []; // { role: 'user'|'assistant', content: string }
@@ -211,7 +223,7 @@
         try {
             const response = await fetch('/Chat/SendMessage', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value },
                 body: JSON.stringify({
                     message: message,
                     history: chatHistory.slice(-20) // send recent context
@@ -239,4 +251,9 @@
             input.focus();
         }
     }
+</script>
+
+<script>
+document.querySelectorAll('.cc-suggestions button').forEach(function(b){b.addEventListener('click',function(){
+var input=document.querySelector('textarea, input[type="text"]');if(input){input.value=b.dataset.q;input.focus();}});});
 </script>

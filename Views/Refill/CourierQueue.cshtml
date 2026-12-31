@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "شحنات المندوب";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var assigned = ViewBag.Assigned as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var delivered = ViewBag.Delivered as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var isAdmin = ViewBag.IsAdmin is bool a && a;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-motorcycle me-2"></i>شحناتي المسندة</h2>
+        <p>استلم الكيس المختوم برقم الختم، وبعدها بس يظهر العنوان والموبايل. التسليم بـ OTP + رقم قومي المستلم + توقيعه، وممنوع تغيير العنوان أو ترك الدواء مع أي حد تاني.</p>
+        @if (isAdmin) { <span class="badge bg-warning text-dark">عرض إداري للقراءة بس</span> }
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["InfoMessage"] != null) { <div class="alert alert-info">@TempData["InfoMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3">شحنات اليوم النشطة (@assigned.Count)</h5>
+        <div class="cc-searchbar">
+            <input type="search" class="form-control" id="courierSearch" placeholder="دور برقم الطلب أو اسم المستلم…" aria-label="بحث في الشحنات">
+        </div>
+        @foreach (var r in assigned)
+        {
+            var accepted = r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.OutForDelivery)
+                        || r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.DeliveryFailed);
+            <div class="cc-queue-card" data-search="@r.ReferenceCode @r.Beneficiary?.FullNameTriple">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <b>@r.ReferenceCode — @r.Beneficiary?.FullNameTriple</b>
+                    <span class="stage-badge stage-@r.Status">@r.Status</span>
+                </div>
+                @if (accepted)
+                {
+                    <div class="mt-1"><i class="fas fa-map-marker-alt text-primary"></i> @r.DeliveryAddress</div>
+                    <div class="small text-muted">تتبّع: @r.TrackingNumber</div>
+                    <a class="btn btn-outline-primary btn-sm mt-2" href="tel:@r.RequesterPhone"><i class="fas fa-phone"></i> اتصال بالمستلم</a>
+                }
+                else
+                {
+                    <div class="small mt-1 text-muted">العنوان والموبايل يظهروا بعد استلام الكيس المختوم ومطابقة رقم الختم.</div>
+                }
+                @if (!string.IsNullOrEmpty(r.DeliveryFailureReason))
+                {
+                    <div class="small text-danger">سبب فشل التسليم: @r.DeliveryFailureReason — رجّع الكيس المختوم للصيدلية.</div>
+                }
+                <div class="cc-queue-actions">
+                    @if (!isAdmin && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.AssignedCourier))
+                    {
+                        <form asp-action="CourierAccept" method="post" class="d-inline-flex gap-2">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <input name="sealCode" class="form-control" placeholder="رقم ختم الكيس" inputmode="text" autocomplete="off" required />
+                            <button class="btn btn-primary" type="submit">استلام الكيس المختوم</button>
+                        </form>
+                    }
+                    else if (!isAdmin && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.OutForDelivery))
+                    {
+                        <a href="/Refill/ConfirmDelivery?id=@r.Id" class="btn btn-success">تأكيد الاستلام (OTP + توقيع)</a>
+                        <form asp-action="MarkDeliveryFailed" method="post" class="d-inline-flex gap-2">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <input name="failureReason" class="form-control" placeholder="سبب فشل التسليم" required />
+                            <button class="btn btn-outline-danger" type="submit">فشل التسليم</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+        @if (!assigned.Any()) { <div class="cc-empty"><i class="fas fa-motorcycle"></i><h4>لا توجد شحنات مسندة ليك حالياً</h4><p>أول ما الصيدلية تسند لك شحنة هتظهر هنا.</p></div> }
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">تسليمات موثّقة (@delivered.Count)</h5>
+        @if (!delivered.Any()) { <div class="cc-empty"><i class="fas fa-check-circle"></i><h4>لسه مفيش تسليمات موثّقة</h4></div> }
+        <ul class="mb-0">
+            @foreach (var r in delivered)
+            {
+                <li>@r.ReferenceCode — @r.RecipientName — @r.DeliveredAt?.ToString("yyyy-MM-dd HH:mm")</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<script>
+document.getElementById('courierSearch')?.addEventListener('input', function () {
+    var q = this.value.trim();
+    document.querySelectorAll('[data-search]').forEach(function (el) {
+        el.style.display = !q || el.dataset.search.includes(q) ? '' : 'none';
+    });
+});
+</script>

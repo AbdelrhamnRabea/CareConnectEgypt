@@ -1,0 +1,271 @@
+/* ============================================================
+   CareConnect Egypt — Unified UI design system (polish pass)
+   Loaded LAST in every layout so it harmonizes the 3 layouts.
+   Audience: elderly + chronic patients first — big type,
+   high contrast, 48px+ touch targets, clear next steps.
+   ============================================================ */
+:root{
+  --cc-navy:#0b2a4a; --cc-blue:#134a8e; --cc-teal:#0e7c86; --cc-teal-bright:#3fbbc0;
+  --cc-ink:#17242f; --cc-muted:#43566a; --cc-bg:#f4f8fb; --cc-surface:#ffffff;
+  --cc-border:#c9d8e6; --cc-ok:#146c2e; --cc-ok-bg:#e6f6ec;
+  --cc-warn:#8a5a00; --cc-warn-bg:#fff4d6; --cc-bad:#a61c14; --cc-bad-bg:#fdeceb;
+  --cc-info-bg:#e8f2fb; --cc-radius:14px;
+  --cc-shadow:0 4px 18px rgba(11,42,74,.10);
+  --cc-font:'Cairo','Tahoma','Segoe UI',system-ui,sans-serif;
+}
+html{font-size:17px;scroll-behavior:smooth}
+body{font-family:var(--cc-font);color:var(--cc-ink);background:var(--cc-bg);line-height:1.75}
+h1,h2,h3,h4,h5,h6{font-family:var(--cc-font);color:var(--cc-navy);font-weight:800;line-height:1.45}
+p,li,td,th,label{font-size:1rem}
+a{color:var(--cc-blue);text-underline-offset:3px}
+a:hover{color:var(--cc-teal)}
+:focus-visible{outline:3px solid var(--cc-teal-bright);outline-offset:2px;border-radius:6px}
+::placeholder{color:#6b7f93;opacity:1}
+
+/* ---- Buttons & forms: big touch targets everywhere ---- */
+.btn{min-height:48px;padding:.6rem 1.25rem;font-size:1rem;font-weight:700;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.btn-sm{min-height:44px;padding:.45rem 1rem;font-size:.95rem}
+.btn-primary{background:var(--cc-blue);border-color:var(--cc-blue)}
+.btn-primary:hover,.btn-primary:focus{background:var(--cc-navy);border-color:var(--cc-navy)}
+.btn-success{background:var(--cc-ok);border-color:var(--cc-ok)}
+.btn-outline-primary{color:var(--cc-blue);border-color:var(--cc-blue);border-width:2px}
+.btn-outline-primary:hover{background:var(--cc-blue)}
+.form-control,.form-select{min-height:52px;font-size:1.05rem;border:2px solid var(--cc-border);
+  border-radius:10px;color:var(--cc-ink);background:#fff}
+.form-control:focus,.form-select:focus{border-color:var(--cc-teal);box-shadow:0 0 0 .25rem rgba(63,187,192,.25)}
+textarea.form-control{min-height:auto}
+.form-label,label{font-weight:700;color:var(--cc-navy);margin-bottom:.35rem}
+.form-check-input{width:1.35em;height:1.35em;border:2px solid var(--cc-border)}
+input[type="radio"],input[type="checkbox"]{accent-color:var(--cc-teal)}
+.field-hint{font-size:.9rem;color:var(--cc-muted);margin-top:.25rem}
+.field-error,.text-danger{color:var(--cc-bad)!important;font-weight:600}
+
+/* ---- Cards, tables, alerts, badges ---- */
+.card,.national-card{border:1px solid var(--cc-border);border-radius:var(--cc-radius);box-shadow:var(--cc-shadow)}
+.card-header{background:var(--cc-info-bg);border-bottom:1px solid var(--cc-border);font-weight:800;color:var(--cc-navy)}
+.table{--bs-table-bg:transparent;font-size:1rem}
+.table th{background:var(--cc-navy);color:#fff;font-weight:700;padding:.8rem}
+.table td{padding:.8rem;vertical-align:middle;border-color:#e1ebf4}
+.table-responsive{border-radius:var(--cc-radius)}
+.alert{border-radius:12px;border-width:2px;font-size:1rem;padding:1rem 1.15rem}
+.alert-success{background:var(--cc-ok-bg);border-color:#9fd8b4;color:#0d4d20}
+.alert-danger{background:var(--cc-bad-bg);border-color:#f2b8b3;color:#7c130d}
+.alert-warning{background:var(--cc-warn-bg);border-color:#ecd28a;color:#5f3e00}
+.alert-info{background:var(--cc-info-bg);border-color:#bcd7f2;color:#0b3a66}
+.badge{font-size:.85rem;padding:.45em .8em;border-radius:999px}
+.text-muted{color:var(--cc-muted)!important}
+.small,small{font-size:.92rem}
+
+/* ---- Page head: title + where you are + next step ---- */
+.cc-page-head{background:linear-gradient(135deg,var(--cc-navy),var(--cc-blue) 60%,var(--cc-teal));
+  color:#fff;border-radius:16px;padding:1.4rem 1.6rem;margin-bottom:1.5rem;box-shadow:var(--cc-shadow)}
+.cc-page-head h1,.cc-page-head h2{color:#fff;margin:0 0 .35rem;font-size:1.7rem}
+.cc-page-head p{margin:0;opacity:.95;max-width:60rem}
+.cc-next-step{background:var(--cc-info-bg);border:2px solid #bcd7f2;border-radius:12px;
+  padding:.9rem 1.1rem;font-weight:700;color:#0b3a66;margin-bottom:1.25rem}
+.cc-disclaimer{background:var(--cc-warn-bg);border:2px solid #ecd28a;border-radius:12px;
+  padding:.9rem 1.1rem;color:#5f3e00;font-weight:600;margin:1.25rem 0}
+
+/* ---- Empty states ---- */
+.cc-empty{text-align:center;padding:2.5rem 1.25rem;color:var(--cc-muted)}
+.cc-empty i{font-size:2.6rem;color:var(--cc-teal);display:block;margin-bottom:.75rem}
+.cc-empty h3,.cc-empty h4{color:var(--cc-navy)}
+.cc-empty .btn{margin-top:.75rem}
+
+/* ---- Home service gateway ---- */
+.cc-services{padding:2.5rem 0 1rem}
+.cc-service-card{display:flex;flex-direction:column;gap:.5rem;height:100%;background:var(--cc-surface);
+  border:2px solid var(--cc-border);border-radius:16px;padding:1.5rem;text-decoration:none;
+  box-shadow:var(--cc-shadow);transition:transform .15s,border-color .15s}
+.cc-service-card:hover{transform:translateY(-3px);border-color:var(--cc-teal)}
+.cc-service-card .cc-service-icon{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;
+  justify-content:center;font-size:1.7rem;color:#fff;background:linear-gradient(135deg,var(--cc-blue),var(--cc-teal))}
+.cc-service-card h3{font-size:1.25rem;margin:0}
+.cc-service-card p{color:var(--cc-muted);margin:0;flex:1}
+.cc-service-card .cc-service-go{font-weight:800;color:var(--cc-teal)}
+.cc-quick-tools{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.cc-quick-tools a{background:#fff;border:2px solid var(--cc-border);border-radius:999px;
+  padding:.6rem 1.2rem;font-weight:700;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;gap:.5rem}
+.cc-quick-tools a:hover{border-color:var(--cc-teal)}
+
+/* ---- Steps indicator (booking / forms) ---- */
+.cc-steps{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1.5rem;counter-reset:ccstep}
+.cc-steps li{flex:1 1 8rem;display:flex;align-items:center;gap:.6rem;background:#fff;
+  border:2px solid var(--cc-border);border-radius:12px;padding:.7rem .9rem;font-weight:700;color:var(--cc-muted)}
+.cc-steps li::before{counter-increment:ccstep;content:counter(ccstep);width:34px;height:34px;flex:0 0 34px;
+  border-radius:50%;background:var(--cc-info-bg);color:var(--cc-blue);display:flex;align-items:center;
+  justify-content:center;font-weight:800}
+.cc-steps li.cc-step-active{border-color:var(--cc-teal);color:var(--cc-navy)}
+.cc-steps li.cc-step-active::before{background:var(--cc-teal);color:#fff}
+.cc-form-section{border:2px solid var(--cc-border);border-radius:var(--cc-radius);
+  padding:1.25rem;margin-bottom:1.25rem;background:#fff}
+.cc-form-section>legend,.cc-form-section-title{font-size:1.15rem;font-weight:800;color:var(--cc-navy);margin-bottom:1rem}
+
+/* ---- Status pills (Arabic labels, one system) ---- */
+.cc-status{display:inline-flex;align-items:center;gap:.4rem;font-weight:800;font-size:.9rem;
+  padding:.4em .9em;border-radius:999px;border:2px solid transparent;white-space:nowrap}
+.cc-status::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}
+.cc-status-wait{background:var(--cc-warn-bg);color:var(--cc-warn);border-color:#ecd28a}
+.cc-status-progress{background:var(--cc-info-bg);color:var(--cc-blue);border-color:#bcd7f2}
+.cc-status-done{background:var(--cc-ok-bg);color:var(--cc-ok);border-color:#9fd8b4}
+.cc-status-bad{background:var(--cc-bad-bg);color:var(--cc-bad);border-color:#f2b8b3}
+.cc-status-neutral{background:#eef2f6;color:var(--cc-muted);border-color:var(--cc-border)}
+/* New delivery stages get badges too (national.css predates them) */
+.stage-PharmacyPreparing,.stage-AssignedCourier{background:#e8f2fb;color:#0b3a66}
+.stage-PreparedSealed,.stage-ReadyForPickup{background:#e6f6ec;color:#146c2e}
+.stage-ReturnedToPharmacy{background:#fff4d6;color:#8a5a00}
+.stage-badge{font-size:.9rem!important;padding:.45em .9em!important}
+
+/* ---- Tracking timeline: done / current / upcoming ---- */
+.cc-timeline{list-style:none;padding:0;margin:0;position:relative}
+.cc-timeline li{position:relative;padding:0 2.6rem 1.4rem 0;color:var(--cc-muted)}
+.cc-timeline li::before{content:'';position:absolute;right:.55rem;top:.35rem;width:20px;height:20px;
+  border-radius:50%;background:#fff;border:3px solid var(--cc-border);z-index:1}
+.cc-timeline li::after{content:'';position:absolute;right:1.12rem;top:1.8rem;bottom:-.2rem;width:3px;background:var(--cc-border)}
+.cc-timeline li:last-child::after{display:none}
+.cc-timeline li.cc-done{color:var(--cc-ink)}
+.cc-timeline li.cc-done::before{background:var(--cc-ok);border-color:var(--cc-ok)}
+.cc-timeline li.cc-done::after{background:var(--cc-ok)}
+.cc-timeline li.cc-current{color:var(--cc-navy);font-weight:700}
+.cc-timeline li.cc-current::before{background:var(--cc-teal);border-color:var(--cc-teal);
+  box-shadow:0 0 0 5px rgba(63,187,192,.3)}
+.cc-timeline .cc-tl-title{font-weight:800;font-size:1.05rem}
+.cc-timeline .cc-tl-meta{font-size:.92rem}
+
+/* ---- Work queues (doctor / pharmacy / courier / admin) ---- */
+.cc-queue-card{background:#fff;border:2px solid var(--cc-border);border-radius:var(--cc-radius);
+  padding:1.15rem 1.25rem;margin-bottom:1rem;box-shadow:var(--cc-shadow)}
+.cc-queue-card.cc-urgent{border-color:#ecd28a;background:#fffdf4}
+.cc-queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.cc-queue-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+.cc-queue-actions .btn{flex:1 1 auto}
+.cc-queue-actions form{display:flex;flex-wrap:wrap;gap:.6rem;flex:1 1 100%}
+.cc-queue-actions .form-control{flex:1 1 12rem}
+.cc-searchbar{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.25rem}
+.cc-searchbar .form-control,.cc-searchbar .form-select{flex:1 1 12rem;width:auto}
+.cc-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:1rem;margin-bottom:1.5rem}
+.cc-kpi{background:#fff;border:2px solid var(--cc-border);border-radius:var(--cc-radius);padding:1.1rem;box-shadow:var(--cc-shadow)}
+.cc-kpi .cc-kpi-num{font-size:2rem;font-weight:800;color:var(--cc-blue);line-height:1.2}
+.cc-kpi .cc-kpi-label{color:var(--cc-muted);font-weight:700}
+.cc-kpi.cc-kpi-bad{border-color:#f2b8b3;background:#fff7f6}.cc-kpi.cc-kpi-bad .cc-kpi-num{color:var(--cc-bad)}
+.cc-kpi.cc-kpi-warn{border-color:#ecd28a;background:#fffdf4}.cc-kpi.cc-kpi-warn .cc-kpi-num{color:var(--cc-warn)}
+.cc-kpi.cc-kpi-ok{border-color:#9fd8b4;background:#f6fcf8}.cc-kpi.cc-kpi-ok .cc-kpi-num{color:var(--cc-ok)}
+
+/* ---- Clinic / hospital cards ---- */
+.clinic-card{border:2px solid var(--cc-border)!important;border-radius:16px!important;overflow:hidden}
+.clinic-card:hover{border-color:var(--cc-teal)!important}
+.cc-clinic-facts{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.cc-fact{background:var(--cc-info-bg);color:#0b3a66;border-radius:999px;padding:.3em .85em;
+  font-size:.9rem;font-weight:700;display:inline-flex;gap:.4rem;align-items:center}
+
+/* ---- Chat suggestions ---- */
+.cc-suggestions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0}
+.cc-suggestions button{background:#fff;border:2px solid var(--cc-border);border-radius:999px;
+  padding:.55rem 1.1rem;font-weight:700;color:var(--cc-blue);min-height:48px;font-family:var(--cc-font)}
+.cc-suggestions button:hover{border-color:var(--cc-teal)}
+
+/* ---- Nav / header touch targets ---- */
+.navbar .nav-link,.navmenu a{min-height:48px;display:inline-flex;align-items:center;font-size:1.02rem;font-weight:600}
+.dropdown-item{padding:.7rem 1.1rem;font-size:1rem}
+
+/* ---- Mobile-first refinements ---- */
+@media (max-width:767.98px){
+  html{font-size:16.5px}
+  .btn{width:auto}
+  .cc-queue-actions .btn,.cc-queue-actions form .btn{flex:1 1 100%}
+  .cc-page-head{padding:1.1rem;border-radius:12px}
+  .cc-page-head h1,.cc-page-head h2{font-size:1.4rem}
+  .table td,.table th{padding:.65rem .55rem}
+  .national-hero{padding:1.1rem!important}
+  .national-card{padding:1.05rem!important}
+  .cc-steps li{flex:1 1 42%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  .cc-services,.cc-quick-tools,.cc-searchbar{display:none!important}
+}
+
+/* ============================================================
+   RTL pass: html[dir=rtl] in all layouts. Bootstrap 5.3 logical
+   utilities (ms/me, text-start/end) flip automatically; the
+   rules below fix the physical-property leftovers.
+   ============================================================ */
+[dir="rtl"] body{text-align:right}
+[dir="rtl"] .dropdown-menu{text-align:right}
+[dir="rtl"] .dropdown-toggle::after{margin-left:0;margin-inline-start:.35em}
+[dir="rtl"] .table th,[dir="rtl"] .table td{text-align:right}
+[dir="rtl"] .form-check{padding-left:0;padding-inline-start:1.9em}
+[dir="rtl"] .form-check .form-check-input{float:right;margin-left:0;margin-inline-start:-1.9em}
+[dir="rtl"] .form-switch{padding-inline-start:3.2em}
+[dir="rtl"] .form-switch .form-check-input{margin-inline-start:-3.2em}
+[dir="rtl"] .alert-dismissible{padding-right:1.15rem;padding-inline-end:3.2rem}
+[dir="rtl"] .alert-dismissible .btn-close{right:auto;left:0}
+[dir="rtl"] .modal-header .btn-close{margin-left:0;margin-inline-start:auto}
+[dir="rtl"] .accordion-button::after{margin-left:0;margin-inline-start:auto}
+[dir="rtl"] .breadcrumb-item+.breadcrumb-item{padding-left:0;padding-inline-start:.5rem}
+[dir="rtl"] .breadcrumb-item+.breadcrumb-item::before{float:right;padding-right:0;padding-inline-end:.5rem}
+[dir="rtl"] .pagination{padding-right:0}
+[dir="rtl"] .input-group>:not(:first-child){margin-left:0;margin-inline-start:-2px;border-top-left-radius:10px;border-bottom-left-radius:10px;border-top-right-radius:0;border-bottom-right-radius:0}
+[dir="rtl"] .input-group>:not(:last-child){border-top-right-radius:10px;border-bottom-right-radius:10px;border-top-left-radius:0;border-bottom-left-radius:0}
+[dir="rtl"] .nav-tabs{padding-right:0}
+[dir="rtl"] .list-group{padding-right:0}
+[dir="rtl"] .toast-header .btn-close{margin-left:0;margin-inline-start:auto}
+/* Latin/digit content stays readable inside RTL pages */
+input[type="email"],input[type="password"],input[type="tel"],input[type="number"],
+input[name="ssn"],input[name="referenceCode"],input[name="otpCode"],input[name="deliveryOtp"],
+.cc-ltr{unicode-bidi:plaintext}
+.hash-pill,code{direction:ltr;unicode-bidi:embed}
+/* Carousels keep their own mechanics; slides stay Arabic */
+.swiper,.carousel{direction:ltr}
+.swiper-slide,.carousel-item{direction:rtl;text-align:right}
+/* Back arrows point right in RTL */
+[dir="rtl"] .fa-arrow-left{transform:scaleX(-1)}
+/* Nav: logo at inline-start (right), account at inline-end */
+[dir="rtl"] .header .logo{margin-inline-end:auto}
+[dir="rtl"] .user-welcome{margin-left:0;margin-inline-start:10px}
+[dir="rtl"] .navmenu .dropdown-menu{right:0;left:auto}
+@media (max-width:1199.98px){
+  [dir="rtl"] .navmenu ul{text-align:right}
+  [dir="rtl"] .mobile-nav-toggle{margin-inline-start:auto}
+}
+
+/* ---- Type tabs (clinics / hospitals feel like one search) ---- */
+.cc-tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.25rem}
+.cc-tabs a{background:#fff;border:2px solid var(--cc-border);border-radius:999px;
+  padding:.55rem 1.25rem;font-weight:800;color:var(--cc-blue);text-decoration:none;
+  min-height:48px;display:inline-flex;align-items:center;gap:.45rem}
+.cc-tabs a:hover{border-color:var(--cc-teal)}
+.cc-tabs a.cc-tab-active{background:var(--cc-blue);border-color:var(--cc-blue);color:#fff}
+
+/* ---- Unified login choices ---- */
+.cc-login-choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.cc-login-choices a,.cc-login-choices span{border:2px solid var(--cc-border);border-radius:12px;
+  padding:.7rem .5rem;text-align:center;font-weight:800;text-decoration:none;color:var(--cc-blue);
+  display:flex;flex-direction:column;gap:.25rem;align-items:center;font-size:.95rem}
+.cc-login-choices a:hover{border-color:var(--cc-teal)}
+.cc-login-choices .cc-choice-active{background:var(--cc-info-bg);border-color:var(--cc-teal);color:var(--cc-navy)}
+.cc-login-choices i{font-size:1.35rem;color:var(--cc-teal)}
+
+/* ---- Forum filter chips ---- */
+.cc-chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem}
+.cc-chips button{background:#fff;border:2px solid var(--cc-border);border-radius:999px;
+  padding:.45rem 1.1rem;font-weight:800;color:var(--cc-blue);min-height:48px;font-family:var(--cc-font)}
+.cc-chips button.cc-chip-active{background:var(--cc-teal);border-color:var(--cc-teal);color:#fff}
+.cc-report-btn{background:none;border:none;color:var(--cc-muted);font-weight:700;min-height:44px;padding:.35rem .6rem}
+.cc-report-btn:hover{color:var(--cc-bad)}
+
+/* ---- Rating summary bars ---- */
+.cc-rating-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.45rem}
+.cc-rating-row .cc-rating-label{flex:0 0 4.2rem;font-weight:800;color:var(--cc-navy)}
+.cc-rating-row .progress{flex:1;height:16px;border-radius:999px;background:#e8eff6}
+.cc-rating-row .progress-bar{background:#e8a100;border-radius:999px}
+.cc-rating-row .cc-rating-count{flex:0 0 5rem;color:var(--cc-muted);font-size:.92rem}
+
+/* Receipt / print */
+@media print{
+  header,footer,.no-print,.cc-next-step{display:none!important}
+  .receipt-box{box-shadow:none!important;border:1px solid #999}
+}

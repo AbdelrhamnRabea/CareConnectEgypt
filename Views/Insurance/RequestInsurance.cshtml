@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "طلب تأمين صحي";
 }
 
@@ -364,7 +364,15 @@
                         </h3>
                     </div>
                     <div class="insurance-card-body">
-                        <form action="@(ViewBag.IsEdit == true ? "/Insurance/UpdateRequest" : "/Insurance/RequestInsurance")" method="post" enctype="multipart/form-data">
+                        <ol class="cc-steps" dir="rtl">
+                                <li class="cc-step-active">بيانات الطلب</li>
+                                <li>الأدوية والتخصص</li>
+                                <li>المستندات</li>
+                                <li>المراجعة والإرسال</li>
+                            </ol>
+                            <div class="cc-next-step" dir="rtl">جهّز شهادة الميلاد والروشتة قبل ما تبدأ، وتقدر تتابع حالة الطلب والخطوة الجاية من صفحة «طلباتي».</div>
+                            <form action="@(ViewBag.IsEdit == true ? "/Insurance/UpdateRequest" : "/Insurance/RequestInsurance")" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
                             @if (ViewBag.IsEdit == true && ViewBag.RequestId != null)
                             {
                                 <input type="hidden" name="RequestId" value="@ViewBag.RequestId" />

@@ -3,6 +3,7 @@
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
     var people = ViewBag.Beneficiaries as List<CareConnectEgypt.Models.Beneficiary> ?? new();
 }
+<div class="cc-next-step">امشِ على الخطوات بالترتيب قدام الجمهور، وكل خطوة مربوطة بصفحة حقيقية في النظام.</div>
 <div dir="rtl" class="national-page">
     <div class="national-hero">
         <span class="badge bg-light text-dark mb-2">مسار 10 دقائق قدام الجهة</span>
@@ -16,7 +17,7 @@
             <table class="table table-sm national-table">
                 <thead><tr><th>الحالة</th><th>الرقم القومي (وهمي)</th><th>قانون الانتفاع</th><th>الاسم الثلاثي</th><th> اللي بيحصل</th></tr></thead>
                 <tbody>
-                    <tr><td>✅ الحالة السليمة</td><td class="hash-pill">28503120123456</td><td>معاشات</td><td>حنان ابراهيم عمر</td><td>بروتوكول ضغط مستقر → طلب صرف → OTP → موافقة دكتور → توصيل → استلام بـ OTP وتوقيع</td></tr>
+                    <tr><td>✅ الحالة السليمة</td><td class="hash-pill">28503120123456</td><td>معاشات</td><td>هبة وليد الشاذلي</td><td>بروتوكول ضغط مستقر → طلب صرف → OTP → موافقة دكتور → توصيل → استلام بـ OTP وتوقيع</td></tr>
                     <tr><td>⛔ متوفاة</td><td class="hash-pill">29511201789012</td><td>تكافل وكرامة</td><td>فاطمة حسن محمود</td><td>السجل المدني يوقف الصرف فوراً ويسجّل الحدث</td></tr>
                     <tr><td>⚠️ كشف متأخر</td><td class="hash-pill">27806140124567</td><td>موظفين</td><td>محمد السيد عبد الرحمن</td><td>النظام يجبر المريض يحضر الكشف قبل الصرف</td></tr>
                 </tbody>

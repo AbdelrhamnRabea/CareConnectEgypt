@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,7 +54,6 @@ namespace CareConnectEgypt.Controllers
                 ViewBag.Weight = Weight;
                 ViewBag.IsSmoking = IsSmoking;
                 ViewBag.Email = Email;
-                ViewBag.Password = Password;
                 ViewBag.PhoneNumber = PhoneNumber;
                 ViewBag.SSN = SSN;
                 ViewBag.MedicalHistory = MedicalHistory;
@@ -74,7 +74,8 @@ namespace CareConnectEgypt.Controllers
                 if (string.IsNullOrWhiteSpace(Email)) ModelState.AddModelError("Email", "Email is required");
                 else if (_context.Users.Any(u => u.Email.ToLower() == Email.Trim().ToLower()))
                     ModelState.AddModelError("Email", "Email already exists");
-                if (string.IsNullOrWhiteSpace(Password)) ModelState.AddModelError("Password", "Password is required");
+                var passwordError = CredentialSecurity.PasswordPolicyError(Password);
+                if (passwordError != null) ModelState.AddModelError("Password", passwordError);
                 if (string.IsNullOrWhiteSpace(PhoneNumber)) ModelState.AddModelError("PhoneNumber", "Phone number is required");
                 if (string.IsNullOrWhiteSpace(SSN)) ModelState.AddModelError("SSN", "SSN is required");
                 else if (_context.Users.Any(u => u.SSN == SSN.Trim()))
@@ -115,7 +116,7 @@ namespace CareConnectEgypt.Controllers
                     DiseasesList = diseasesList?.Trim(),
                     MedicalHistory = MedicalHistory?.Trim() ?? "",
                     Email = Email.Trim(),
-                    Password = Password,
+                    Password = CredentialSecurity.HashPassword(Password),
                     PhoneNumber = PhoneNumber.Trim(),
                     SSN = SSN.Trim(),
                     Governate = Governate.Trim(),
@@ -152,10 +153,23 @@ namespace CareConnectEgypt.Controllers
         public IActionResult Login(string email, string password, string? returnUrl = null)
         {
             var emailNorm = (email ?? "").Trim().ToLower();
-            var user = _context.Users.FirstOrDefault(u => u.Email.ToLower() == emailNorm && u.Password == password && u.IsActive);
-
-            if (user != null)
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var lockKey = $"login:user:{emailNorm}|{ip}";
+            if (AttemptLimiter.IsLocked(lockKey))
             {
+                TempData["ErrorMessage"] = "محاولات دخول كتير غلط. استنى شوية وحاول تاني.";
+                return RedirectToAction("Index", "Home");
+            }
+            var user = _context.Users.FirstOrDefault(u => u.Email.ToLower() == emailNorm && u.IsActive);
+            var needsRehash = false;
+            var passwordOk = user != null &&
+                CredentialSecurity.VerifyPassword(user.Password, password, out needsRehash);
+
+            if (user != null && passwordOk)
+            {
+                AttemptLimiter.RecordSuccess(lockKey);
+                if (needsRehash)
+                    user.Password = CredentialSecurity.HashPassword(password);
                 LoginUser(user);
                 user.LastLoginDate = DateTime.Now;
                 _context.SaveChanges();
@@ -165,12 +179,17 @@ namespace CareConnectEgypt.Controllers
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     return Redirect(returnUrl);
 
-                if (user.Role == "Admin")
-                    return RedirectToAction("Index", "Admin");
-
-                return RedirectToAction("Index", "Home");
+                return Roles.Normalize(user.Role) switch
+                {
+                    Roles.Admin => RedirectToAction("Index", "Admin"),
+                    Roles.Pharmacy => RedirectToAction("PharmacyQueue", "Refill"),
+                    Roles.Courier => RedirectToAction("CourierQueue", "Refill"),
+                    Roles.Oversight => RedirectToAction("Index", "Oversight"),
+                    _ => RedirectToAction("Index", "Home")
+                };
             }
 
+            AttemptLimiter.RecordFailure(lockKey, 5, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
             TempData["ErrorMessage"] = "Invalid email or password";
             var referer = Request.Headers["Referer"].ToString();
             if (!string.IsNullOrEmpty(referer))
@@ -188,11 +207,16 @@ namespace CareConnectEgypt.Controllers
 
         private void LoginUser(User user)
         {
+            // One identity per session: a user login ends any doctor session.
+            HttpContext.Session.Remove("DoctorId");
+            HttpContext.Session.Remove("DoctorName");
+            HttpContext.Session.Remove("DoctorEmail");
+            HttpContext.Session.Remove("DoctorSpecialty");
             HttpContext.Session.SetInt32("UserId", user.Id);
             HttpContext.Session.SetString("UserName", user.FirstName);
             HttpContext.Session.SetString("UserFullName", user.FullName);
             HttpContext.Session.SetString("UserEmail", user.Email);
-            HttpContext.Session.SetString("UserRole", user.Role ?? "Patient");
+            HttpContext.Session.SetString("UserRole", Roles.Normalize(user.Role));
         }
 
         private bool IsUserLoggedIn()

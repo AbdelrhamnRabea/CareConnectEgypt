@@ -1,10 +1,12 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CareConnectEgypt.Controllers
 {
+    [RequireRole(Roles.Doctor)]
     public class DoctorController : Controller
     {
         private readonly CareConnectContext _context;
@@ -15,6 +17,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         // GET: Doctor login page
+        [AllowGuest]
         public IActionResult Login()
         {
             if (IsDoctorLoggedIn())
@@ -23,6 +26,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         // POST: Handle doctor login
+        [AllowGuest]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Login(string email, string password)
@@ -34,31 +38,44 @@ namespace CareConnectEgypt.Controllers
             }
 
             var emailNorm = email.Trim().ToLower();
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var lockKey = $"login:doctor:{emailNorm}|{ip}";
+            if (AttemptLimiter.IsLocked(lockKey))
+            {
+                TempData["ErrorMessage"] = "محاولات دخول كتير غلط. استنى شوية وحاول تاني.";
+                return View();
+            }
             var doctor = _context.Doctors.FirstOrDefault(d => d.Email.ToLower() == emailNorm);
 
-            if (doctor == null)
+            if (doctor == null || !doctor.IsActive)
             {
-                TempData["ErrorMessage"] = "Email not found.";
-                return View();
-            }
-            if (!doctor.IsActive)
-            {
-                TempData["ErrorMessage"] = "This account is inactive. Contact admin.";
+                AttemptLimiter.RecordFailure(lockKey, 5, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
+                TempData["ErrorMessage"] = "Invalid email or password.";
                 return View();
             }
 
-            // Support seeded password + legacy default
-            var ok = doctor.Password == password || (string.IsNullOrWhiteSpace(doctor.Password) && password == "doctor123") || password == "doctor123";
-            // Prefer exact stored password when present
-            if (!string.IsNullOrWhiteSpace(doctor.Password))
-                ok = doctor.Password == password;
-
+            // Hashed passwords; legacy plaintext verifies once and is rehashed.
+            // No default/blank-password acceptance.
+            var ok = CredentialSecurity.VerifyPassword(doctor.Password, password, out var needsRehash);
             if (!ok)
             {
-                TempData["ErrorMessage"] = "Invalid password.";
+                AttemptLimiter.RecordFailure(lockKey, 5, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
+                TempData["ErrorMessage"] = "Invalid email or password.";
                 return View();
             }
+            AttemptLimiter.RecordSuccess(lockKey);
+            if (needsRehash)
+            {
+                doctor.Password = CredentialSecurity.HashPassword(password);
+                _context.SaveChanges();
+            }
 
+            // One identity per session: a doctor login ends any user session.
+            HttpContext.Session.Remove("UserId");
+            HttpContext.Session.Remove("UserName");
+            HttpContext.Session.Remove("UserFullName");
+            HttpContext.Session.Remove("UserEmail");
+            HttpContext.Session.Remove("UserRole");
             HttpContext.Session.SetInt32("DoctorId", doctor.Id);
             HttpContext.Session.SetString("DoctorName", doctor.FullName);
             HttpContext.Session.SetString("DoctorEmail", doctor.Email);

@@ -5,7 +5,7 @@
     var counts = ViewBag.AppointmentCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
 }
 
-<div class="container-fluid">
+<div class="container-fluid"><div class="cc-next-step">دول المرضى اللي حجزوا عند عياداتك بس. افتح مواعيدك لمتابعة كل حالة.</div>
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="mb-1">المرضى</h2>
@@ -45,7 +45,7 @@
             }
             else
             {
-                <div class="text-center py-4 text-muted">لا يوجد مرضى حتى الآن.</div>
+                <div class="cc-empty"><i class="fas fa-users"></i><h4>لا يوجد مرضى حتى الآن</h4><p>هيظهروا هنا أول ما يتحجز موعد في عياداتك.</p></div>
             }
         </div>
     </div>

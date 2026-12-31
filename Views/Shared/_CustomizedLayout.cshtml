@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
     <!-- Favicons -->
     <link href="/img/favicon.png" rel="icon">
@@ -21,6 +21,8 @@
     <!-- Main CSS File -->
     <link href="/css/main.css" rel="stylesheet">
     <link href="/css/national.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/careconnect-ui.css" rel="stylesheet">
 
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -486,12 +488,28 @@
                                 <li><a class="dropdown-item" asp-controller="Refill" asp-action="Create"><i class="fas fa-pills me-2"></i>طلب صرف متكرر</a></li>
                                 <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="Track"><i class="fas fa-barcode me-2"></i>استعلام عن طلب/إيصال</a></li>
                                 <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="History"><i class="fas fa-history me-2"></i>الهيستوري الطبي</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="DoctorRequests"><i class="fas fa-user-md me-2"></i>موافقات الدكتور</a></li>
-                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="PharmacyQueue"><i class="fas fa-truck me-2"></i>التجهيز والتوصيل</a></li>
-                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="SimulateFraud"><i class="fas fa-shield-alt me-2"></i>اختبار ضوابط منع التلاعب</a></li>
+                                @if (CurrentActor.Is(Context, Roles.Doctor))
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Refill" asp-action="DoctorRequests"><i class="fas fa-user-md me-2"></i>موافقات الدكتور</a></li>
+                                }
+                                @if (CurrentActor.Is(Context, Roles.Pharmacy, Roles.Admin))
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Refill" asp-action="PharmacyQueue"><i class="fas fa-truck me-2"></i>تجهيز الصيدلية والختم</a></li>
+                                }
+                                @if (CurrentActor.Is(Context, Roles.Courier, Roles.Admin))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Refill" asp-action="CourierQueue"><i class="fas fa-motorcycle me-2"></i>شحنات المندوب</a></li>
+                                }
+                                @if (CurrentActor.Is(Context, Roles.Admin) || DemoMode.IsEnabled)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Refill" asp-action="SimulateFraud"><i class="fas fa-shield-alt me-2"></i>اختبار ضوابط منع التلاعب</a></li>
+                                }
                             </ul>
                         </li>
+                        @if (CurrentActor.Is(Context, Roles.Oversight, Roles.Admin))
+                        {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="oversightDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-chart-line" style="color:#3fbbc0;"></i> العرض والرقابة
@@ -503,6 +521,21 @@
                                 <li><a class="dropdown-item" asp-controller="Oversight" asp-action="DemoGuide"><i class="fas fa-presentation me-2"></i>سيناريو العرض الحي</a></li>
                             </ul>
                         </li>
+                        }
+                        @if (CurrentActor.Is(Context, Roles.Admin))
+                        {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-users-gear" style="color:#3fbbc0;"></i> الإدارة
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>لوحة الإدارة</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Staff"><i class="fas fa-users-gear me-2"></i>حسابات الفريق والأدوار</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="DoctorsList"><i class="fas fa-user-md me-2"></i>إدارة الأطباء</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="DeliveryExceptions"><i class="fas fa-triangle-exclamation me-2"></i>استثناءات التوصيل</a></li>
+                            </ul>
+                        </li>
+                        }
                         <li class="nav-item"><a class="nav-link" href="/home/about">من نحن؟</a></li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات أخرى</a>
@@ -513,12 +546,15 @@
                         </li>
                         <li class="nav-item"><a class="nav-link" href="/home/chat">الدردشة الطبية</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Forum" asp-action="Index"><b>المنتدى الطبي</b></a></li>
+                        @if (CurrentActor.Is(Context, Roles.Patient, Roles.Guest))
+                        {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="insuranceDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات التأمين</a>
                             <ul class="dropdown-menu" aria-labelledby="insuranceDropdown">
                                 <li><a class="dropdown-item" asp-controller="Insurance" asp-action="RequestInsurance">طلب دواء من التأمين</a></li>
                             </ul>
                         </li>
+                        }
 
                         <!-- Clinics Navigation -->
                         <li class="nav-item dropdown">
@@ -534,7 +570,7 @@
                                     </a>
                                 </li>
 
-                                @if (Context.Session.GetInt32("UserId") != null)
+                                @if (CurrentActor.Is(Context, Roles.Patient))
                                 {
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -561,7 +597,7 @@
                                     </a>
                                 </li>
 
-                                @if (Context.Session.GetInt32("UserId") != null)
+                                @if (CurrentActor.Is(Context, Roles.Patient))
                                 {
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -633,11 +669,13 @@
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="authDropdown">
                                     <li>
-                                        <div class="text-center py-2" style="background: linear-gradient(135deg, #3fbbc0, #2c9ea3); border-radius: 10px 10px 0 0;">
-                                            <a href="/doctor/login" class="text-white text-decoration-none d-block py-2">
-                                                <i class="fas fa-user-md me-2"></i>
-                                                اضغط هنا لتسجيل الدخول كطبيب
-                                            </a>
+                                        <div class="px-3 pt-3">
+                                            <p class="small text-muted mb-2 text-center fw-bold">تسجيل الدخول حسب نوع الحساب</p>
+                                            <div class="cc-login-choices">
+                                                <span class="cc-choice-active"><i class="fas fa-user"></i>مريض / موظف</span>
+                                                <a href="/doctor/login"><i class="fas fa-user-md"></i>طبيب</a>
+                                            </div>
+                                            <p class="small text-muted text-center mb-0">المريض والصيدلية والمندوب والرقابة والإدارة من النموذج اللي تحت، والدكتور من زر «طبيب».</p>
                                         </div>
                                     </li>
                                     <li><hr class="dropdown-divider my-0"></li>
@@ -649,17 +687,18 @@
                                                 تسجيل الدخول
                                             </h6>
                                             <form action="/user/login" method="post" id="quickLoginForm">
+                        @Html.AntiForgeryToken()
                                                 @if (TempData["ReturnUrl"] != null)
                                                 {
                                                     <input type="hidden" name="returnUrl" value="@TempData["ReturnUrl"]" />
                                                 }
                                                 <div class="mb-3">
                                                     <label class="form-label small">البريد الإلكتروني</label>
-                                                    <input type="email" class="form-control" name="email" placeholder="أدخل بريدك الإلكتروني" required>
+                                                    <input type="email" class="form-control" name="email" placeholder="أدخل بريدك الإلكتروني" autocomplete="email" required>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label small">كلمة المرور</label>
-                                                    <input type="password" class="form-control" name="password" placeholder="أدخل كلمة المرور" required>
+                                                    <input type="password" class="form-control" name="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
                                                 </div>
                                                 <button type="submit" class="btn btn-success w-100 mb-2">
                                                     <i class="fas fa-sign-in-alt me-1"></i> دخول

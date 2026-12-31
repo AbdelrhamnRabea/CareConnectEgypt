@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,7 @@ namespace CareConnectEgypt.Controllers
         private readonly CareConnectContext _context;
         public InsuranceController(CareConnectContext context) { _context = context; }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult RequestInsurance()
         {
             if (!IsUserLoggedIn())
@@ -40,6 +42,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         [HttpPost]
+        [RequireRole(Roles.Patient)]
         public IActionResult RequestInsurance(string UserName, string RequestedMedicines, string RequestedSpecialty,
                                             string PreferredGovernate, string PreferredCity, string AdditionalNotes,
                                             IFormFile? BirthCertificate, IFormFile? Prescription)
@@ -55,24 +58,20 @@ namespace CareConnectEgypt.Controllers
                 return RedirectToAction("RequestInsurance");
             }
 
+            var uploadError = UploadValidator.Validate(BirthCertificate, "شهادة الميلاد")
+                              ?? UploadValidator.Validate(Prescription, "الروشتة");
+            if (uploadError != null)
+            {
+                TempData["ErrorMessage"] = uploadError;
+                return RedirectToAction("RequestInsurance");
+            }
             string? birthCertPath = null;
             string? prescriptionPath = null;
-            var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-            Directory.CreateDirectory(uploadDir);
+            var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "uploads");
             if (BirthCertificate != null && BirthCertificate.Length > 0)
-            {
-                var fn = $"birth_{Guid.NewGuid():N}_{Path.GetFileName(BirthCertificate.FileName)}";
-                using var fs = new FileStream(Path.Combine(uploadDir, fn), FileMode.Create);
-                BirthCertificate.CopyTo(fs);
-                birthCertPath = $"uploads/{fn}";
-            }
+                birthCertPath = $"uploads/{UploadValidator.Save(BirthCertificate, uploadDir, "birth")}";
             if (Prescription != null && Prescription.Length > 0)
-            {
-                var fn = $"prescription_{Guid.NewGuid():N}_{Path.GetFileName(Prescription.FileName)}";
-                using var fs = new FileStream(Path.Combine(uploadDir, fn), FileMode.Create);
-                Prescription.CopyTo(fs);
-                prescriptionPath = $"uploads/{fn}";
-            }
+                prescriptionPath = $"uploads/{UploadValidator.Save(Prescription, uploadDir, "prescription")}";
 
             var req = new InsuranceRequest
             {
@@ -102,6 +101,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("MyRequests");
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult EditRequest(int id)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Index", "Home"); }
@@ -134,6 +134,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         [HttpPost]
+        [RequireRole(Roles.Patient)]
         public IActionResult UpdateRequest(int RequestId, string UserName, string RequestedMedicines, string RequestedSpecialty,
                                          string PreferredGovernate, string PreferredCity, string AdditionalNotes,
                                          IFormFile? BirthCertificate, IFormFile? Prescription)
@@ -150,22 +151,18 @@ namespace CareConnectEgypt.Controllers
                 return RedirectToAction("EditRequest", new { id = RequestId });
             }
 
-            var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-            Directory.CreateDirectory(uploadDir);
+            var updateUploadError = UploadValidator.Validate(BirthCertificate, "شهادة الميلاد")
+                                    ?? UploadValidator.Validate(Prescription, "الروشتة");
+            if (updateUploadError != null)
+            {
+                TempData["ErrorMessage"] = updateUploadError;
+                return RedirectToAction("EditRequest", new { id = RequestId });
+            }
+            var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "uploads");
             if (BirthCertificate != null && BirthCertificate.Length > 0)
-            {
-                var fn = $"birth_{Guid.NewGuid():N}_{Path.GetFileName(BirthCertificate.FileName)}";
-                using var fs = new FileStream(Path.Combine(uploadDir, fn), FileMode.Create);
-                BirthCertificate.CopyTo(fs);
-                existingRequest.BirthCertificateUrl = $"uploads/{fn}";
-            }
+                existingRequest.BirthCertificateUrl = $"uploads/{UploadValidator.Save(BirthCertificate, uploadDir, "birth")}";
             if (Prescription != null && Prescription.Length > 0)
-            {
-                var fn = $"prescription_{Guid.NewGuid():N}_{Path.GetFileName(Prescription.FileName)}";
-                using var fs = new FileStream(Path.Combine(uploadDir, fn), FileMode.Create);
-                Prescription.CopyTo(fs);
-                existingRequest.PrescriptionUrl = $"uploads/{fn}";
-            }
+                existingRequest.PrescriptionUrl = $"uploads/{UploadValidator.Save(Prescription, uploadDir, "prescription")}";
 
             existingRequest.UserName = UserName.Trim();
             existingRequest.RequestedMedicines = RequestedMedicines.Trim();
@@ -183,6 +180,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("MyRequests");
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult MyRequests()
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Index", "Home"); }
@@ -194,6 +192,7 @@ namespace CareConnectEgypt.Controllers
             return View(userRequests);
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult RequestDetails(int id)
         {
             if (!IsUserLoggedIn()) return RedirectToAction("Index", "Home");
@@ -203,6 +202,7 @@ namespace CareConnectEgypt.Controllers
             return View(request);
         }
 
+        [RequireRole(Roles.Doctor)]
         public IActionResult DoctorDashboard(int? doctorId = null)
         {
             var loggedInDoctor = GetLoggedInDoctor();
@@ -225,6 +225,7 @@ namespace CareConnectEgypt.Controllers
         }
 
         [HttpPost]
+        [RequireRole(Roles.Doctor)]
         public IActionResult RespondToRequest(int requestId, int? doctorId = null, string action = "", string responseMessage = "",
                                             DateTime? appointmentDate = null, decimal? fees = null, string? clinicLocation = null)
         {
@@ -283,7 +284,37 @@ namespace CareConnectEgypt.Controllers
             return _context.Doctors.FirstOrDefault(d => d.Id == doctorId.Value);
         }
 
+        // Attachments live outside wwwroot and are served only to the owning
+        // patient, the responding doctor, or an admin.
         [HttpGet]
+        [RequireRole(Roles.Patient, Roles.Doctor, Roles.Admin)]
+        public IActionResult DownloadAttachment(int id, string kind)
+        {
+            var request = _context.InsuranceRequests.FirstOrDefault(r => r.Id == id);
+            if (request == null) return NotFound();
+
+            var currentUser = GetCurrentUser();
+            var loggedInDoctor = GetLoggedInDoctor();
+            var isAdmin = HttpContext.Session.GetString("UserRole") == "Admin";
+            var isOwner = currentUser != null && request.UserId == currentUser.Id;
+            var isRespondingDoctor = loggedInDoctor != null && request.RespondingDoctorId == loggedInDoctor.Id;
+            if (!isOwner && !isRespondingDoctor && !isAdmin) return Forbid();
+
+            var stored = kind == "birth" ? request.BirthCertificateUrl
+                : kind == "prescription" ? request.PrescriptionUrl
+                : null;
+            if (string.IsNullOrWhiteSpace(stored)) return NotFound();
+
+            var fileName = Path.GetFileName(stored);
+            var privatePath = Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "uploads", fileName);
+            var legacyPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", fileName);
+            var fullPath = System.IO.File.Exists(privatePath) ? privatePath : legacyPath;
+            if (!System.IO.File.Exists(fullPath)) return NotFound();
+            return PhysicalFile(fullPath, "application/octet-stream", fileName);
+        }
+
+        [HttpGet]
+        [RequireRole(Roles.Patient)]
         public IActionResult GetUnreadRequestsCount()
         {
             if (!IsUserLoggedIn()) return Json(new { count = 0 });
@@ -293,9 +324,8 @@ namespace CareConnectEgypt.Controllers
             return Json(new { count = unreadCount });
         }
 
-        public IActionResult GetAllRequests() => Json(_context.InsuranceRequests.OrderByDescending(r => r.RequestDate).ToList());
-
         [HttpGet]
+        [RequireRole(Roles.Doctor)]
         public IActionResult GetPendingRequestsCount()
         {
             var loggedInDoctor = GetLoggedInDoctor();

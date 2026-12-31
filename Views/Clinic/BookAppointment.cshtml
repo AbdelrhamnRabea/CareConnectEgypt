@@ -71,6 +71,13 @@
                             </div>
                         </div>
 
+                        <ol class="cc-steps" dir="rtl">
+                            <li class="cc-step-active">اختار اليوم</li>
+                            <li>اختار المعاد</li>
+                            <li>راجع بياناتك</li>
+                            <li>أكّد الحجز</li>
+                        </ol>
+                        <div class="cc-next-step" dir="rtl">ابدأ باختيار اليوم، وبعدها هتظهر المواعيد الفاضية بس عشان تختار منها.</div>
                         <!-- Booking Form -->
                         <form asp-action="BookAppointment" method="post" id="bookingForm" enctype="multipart/form-data">
                             <input type="hidden" asp-for="ClinicId" value="@clinic.Id" />

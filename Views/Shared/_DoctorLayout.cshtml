@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8" />
@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="/css/careconnect-ui.css" rel="stylesheet">
 
     <style>
         /* Doctor-specific CSS Variables */
@@ -459,6 +460,7 @@
                                     الإعدادات
                                 </a>
                                 <form method="post" action="/Doctor/Logout" style="margin: 0;">
+                        @Html.AntiForgeryToken()
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="doctor-dropdown-item" style="width: 100%; border: none; background: none; text-align: right;">
                                         <i class="fas fa-sign-out-alt"></i>
@@ -500,18 +502,6 @@
                     <a href="/Refill/DoctorRequests" class="doctor-sidebar-link">
                         <i class="fas fa-pills doctor-sidebar-icon"></i>
                         <span>موافقات صرف الدواء</span>
-                    </a>
-                </li>
-                <li class="doctor-sidebar-item">
-                    <a href="/Refill/PharmacyQueue" class="doctor-sidebar-link">
-                        <i class="fas fa-truck doctor-sidebar-icon"></i>
-                        <span>التجهيز والتوصيل</span>
-                    </a>
-                </li>
-                <li class="doctor-sidebar-item">
-                    <a href="/Oversight/Index" class="doctor-sidebar-link">
-                        <i class="fas fa-chart-line doctor-sidebar-icon"></i>
-                        <span>لوحة الرقابة</span>
                     </a>
                 </li>
                 <li class="doctor-sidebar-item">

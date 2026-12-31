@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using CareConnectEgypt.Services;
+using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -25,20 +26,21 @@ namespace CareConnectEgypt.Controllers
         }
 
         // GET: Chat/Test
+        [RequireRole(Roles.Admin, AllowDemo = true)]
         public IActionResult Test()
         {
             return View();
         }
 
         // GET: Chat/TestAPI
+        [RequireRole(Roles.Admin, AllowDemo = true)]
         public async Task<IActionResult> TestAPI()
         {
+            if (!DemoMode.IsEnabled && HttpContext.Session.GetString("UserRole") != "Admin")
+                return Unauthorized(new { ok = false, error = "Admin access required." });
             try
             {
                 var (apiKey, apiUrl, model) = GetAiConfig();
-                var masked = string.IsNullOrWhiteSpace(apiKey)
-                    ? ""
-                    : (apiKey.Length <= 8 ? "****" : apiKey.Substring(0, 6) + "..." + apiKey.Substring(apiKey.Length - 4));
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
@@ -57,7 +59,6 @@ namespace CareConnectEgypt.Controllers
                 {
                     ok = true,
                     apiKeyConfigured = true,
-                    apiKeyMasked = masked,
                     apiUrl,
                     model,
                     testReply = reply
@@ -80,6 +81,28 @@ namespace CareConnectEgypt.Controllers
                 {
                     return BadRequest(new { success = false, error = "Message is required." });
                 }
+                if (request.Message.Length > 2000)
+                {
+                    return BadRequest(new { success = false, error = "الرسالة طويلة جداً (الحد 2000 حرف)." });
+                }
+                var chatIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                if (!AttemptLimiter.TryAcquire($"chat:{chatIp}", 20, TimeSpan.FromMinutes(1)))
+                {
+                    return StatusCode(StatusCodes.Status429TooManyRequests,
+                        new { success = false, reply = "رسائل كتير في وقت قصير. استنى دقيقة وحاول تاني." });
+                }
+
+                // Built-in site-usage help: correct Arabic steps even without an AI key.
+                var faq = SiteGuideFaq.TryAnswer(request.Message);
+                if (faq != null)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        reply = faq,
+                        timestamp = DateTime.Now.ToString("HH:mm")
+                    });
+                }
 
                 var (apiKey, _, _) = GetAiConfig();
                 if (string.IsNullOrWhiteSpace(apiKey))
@@ -87,7 +110,7 @@ namespace CareConnectEgypt.Controllers
                     return Json(new
                     {
                         success = false,
-                        reply = "خدمة الذكاء الاصطناعي غير مفعّلة حالياً. من فضلك أضف مفتاح API في الإعدادات (AI:ApiKey أو DeepSeek:ApiKey) ثم أعد المحاولة.",
+                        reply = "خدمة الذكاء الاصطناعي غير مفعّلة حالياً، لكن أقدر أساعدك في استخدام الموقع: اسألني «إزاي أحجز كشف؟» أو «إزاي أطلب صرف علاجي؟» أو «إزاي أتابع طلبي؟».",
                         timestamp = DateTime.Now.ToString("HH:mm")
                     });
                 }
@@ -105,6 +128,16 @@ namespace CareConnectEgypt.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending chat message to AI");
+                var faq = SiteGuideFaq.TryAnswer(request?.Message);
+                if (faq != null)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        reply = faq,
+                        timestamp = DateTime.Now.ToString("HH:mm")
+                    });
+                }
                 return Json(new
                 {
                     success = false,
@@ -148,7 +181,9 @@ namespace CareConnectEgypt.Controllers
                 "Reply in the same language as the user when possible (Arabic or English). " +
                 "Be clear, helpful, and accurate. " +
                 "If the question is medical, give general guidance and recommend seeing a doctor for diagnosis/emergencies. " +
-                "If you are not sure, say so honestly.";
+                "If you are not sure, say so honestly. " +
+                "When the user asks how to use this website, explain step by step in Arabic using this guide, and mention the exact menu/page names: " +
+                SiteGuideFaq.SiteGuideForPrompt;
 
             var messages = new List<object>
             {
@@ -156,13 +191,13 @@ namespace CareConnectEgypt.Controllers
             };
 
             // include recent history for context (last 20 messages)
-            foreach (var item in history.TakeLast(20))
+            foreach (var item in history.TakeLast(10))
             {
                 var role = (item.Role ?? "").Trim().ToLowerInvariant();
                 if (role != "user" && role != "assistant") continue;
                 var content = (item.Content ?? "").Trim();
                 if (string.IsNullOrWhiteSpace(content)) continue;
-                if (content.Length > 4000) content = content.Substring(0, 4000);
+                if (content.Length > 1000) content = content.Substring(0, 1000);
                 messages.Add(new { role, content });
             }
 

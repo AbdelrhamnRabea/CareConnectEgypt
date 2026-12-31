@@ -7,6 +7,7 @@
         <h2><i class="fas fa-barcode me-2"></i>استعلام عن حجز / طلب منتفع</h2>
         <p>نفس فكرة «استعلام عن حجز المنتفع» في منظومة التأمين الصحي: كود الإيصال + الرقم القومي، ويظهر لك كامل مسار الصرف والتوصيل وإثبات الاستلام.</p>
     </div>
+    <div class="cc-next-step">محتاج الرقم القومي وكود الإيصال مع بعض. الكود لوحده مش هيكشف أي بيانات.</div>
     @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
     <div class="national-card" style="max-width:620px">
         <form asp-action="Track" method="post">

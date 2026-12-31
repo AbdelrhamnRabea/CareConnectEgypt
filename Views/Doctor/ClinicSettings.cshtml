@@ -4,6 +4,7 @@
     Layout = "~/Views/Shared/_DoctorLayout.cshtml";
     var clinics = ViewBag.Clinics as List<CareConnectEgypt.Models.Clinic>;
 }
+<div class="cc-next-step">مواعيد العمل هنا هي اللي الحجز بيتبني عليها، فخليها دقيقة ومحدّثة.</div>
 
 <style>
     .clinic-settings-container {
@@ -300,6 +301,7 @@
                         </div>
 
                         <form method="post" action="@Url.Action("UpdateClinicHours", "Doctor")">
+                        @Html.AntiForgeryToken()
                             @Html.AntiForgeryToken()
 
                             <div class="form-group">

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace CareConnectEgypt.Models
 {
@@ -35,8 +36,9 @@ namespace CareConnectEgypt.Models
 		[Display(Name = "البريد الإلكتروني")]
 		public string Email { get; set; } = string.Empty;
 
+		[ValidateNever]
 		[Display(Name = "كلمة المرور")]
-		public string Password { get; set; } = "doctor123";
+		public string Password { get; set; } = string.Empty; // PBKDF2 hash, never plaintext/default
 
 		[Display(Name = "سنوات الخبرة")]
 		public int YearsOfExperience { get; set; }

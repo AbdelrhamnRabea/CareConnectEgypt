@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,7 @@ namespace CareConnectEgypt.Controllers
             return View(posts);
         }
 
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult Create()
         {
             if (!IsSessionValid())
@@ -46,6 +48,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult Create(string Content)
         {
             if (!IsSessionValid())
@@ -77,6 +80,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("Index");
         }
 
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult Edit(int id)
         {
             var post = _context.ForumPosts.FirstOrDefault(p => p.Id == id);
@@ -86,6 +90,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult Edit(int id, string Content)
         {
             var post = _context.ForumPosts.FirstOrDefault(p => p.Id == id);
@@ -98,6 +103,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult Delete(int id)
         {
             var post = _context.ForumPosts.Include(p => p.Comments).FirstOrDefault(p => p.Id == id);
@@ -110,6 +116,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult AddComment(int postId, string commentContent)
         {
             if (!IsSessionValid()) { TempData["ErrorMessage"] = "Session expired. Please login again."; return RedirectToAction("Index", "Home"); }
@@ -151,6 +158,7 @@ namespace CareConnectEgypt.Controllers
             return HttpContext.Session.GetString("UserRole") == "Admin";
         }
 
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult EditComment(int id)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);
@@ -160,6 +168,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult EditComment(int id, string Content)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);
@@ -172,6 +181,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, Roles.Admin)]
         public IActionResult DeleteComment(int id)
         {
             var comment = _context.Comments.FirstOrDefault(c => c.Id == id);

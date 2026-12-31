@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "لوحة تحكم الإدارة";
 
 }
@@ -187,6 +187,18 @@
             <p>إدارة الأطباء والعيادات والتأمين الصحي</p>
         </div>
 
+        @if ((ViewBag.DeliveryExceptions as int? ?? 0) > 0)
+        {
+            <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" dir="rtl">
+                <span><i class="fas fa-triangle-exclamation me-1"></i> فيه <b>@ViewBag.DeliveryExceptions</b> حالة توصيل محتاجة تدخّلك (فشل تسليم / ختم غير مطابق / طلب متأخر).</span>
+                <a href="@Url.Action("DeliveryExceptions", "Admin")" class="btn btn-warning">راجع الاستثناءات دلوقتي</a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success" dir="rtl"><i class="fas fa-check-circle me-1"></i> مفيش استثناءات توصيل محتاجة تدخّل حاليًا.</div>
+        }
+
         <!-- Statistics Cards -->
         <div class="row mb-4">
             <div class="col-lg-3 col-md-6">
@@ -243,13 +255,17 @@
                         <i class="fas fa-list me-2"></i>
                         عرض جميع الأطباء
                     </a>
-                    <a href="@Url.Action("DoctorDashboard", "Insurance")" class="action-btn secondary">
-                        <i class="fas fa-stethoscope me-2"></i>
-                        لوحة الأطباء
+                    <a href="@Url.Action("Staff", "Admin")" class="action-btn secondary">
+                        <i class="fas fa-users-gear me-2"></i>
+                        حسابات الفريق والأدوار
                     </a>
-                    <a href="@Url.Action("MyRequests", "Insurance")" class="action-btn secondary">
-                        <i class="fas fa-file-medical me-2"></i>
-                        طلبات التأمين
+                    <a href="@Url.Action("DeliveryExceptions", "Admin")" class="action-btn secondary">
+                        <i class="fas fa-triangle-exclamation me-2"></i>
+                        استثناءات التوصيل (@ViewBag.DeliveryExceptions)
+                    </a>
+                    <a href="@Url.Action("Index", "Oversight")" class="action-btn secondary">
+                        <i class="fas fa-chart-line me-2"></i>
+                        لوحة الرقابة
                     </a>
                 </div>
 

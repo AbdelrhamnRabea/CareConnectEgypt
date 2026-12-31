@@ -1,4 +1,4 @@
-@model CareConnectEgypt.Models.RefillRequest
+﻿@model CareConnectEgypt.Models.RefillRequest
 @{
     ViewData["Title"] = "نتيجة الاستعلام | " + Model.ReferenceCode;
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
@@ -18,7 +18,7 @@
                     <tbody>
                         <tr><th>المنتفع</th><td>@person?.FullNameTriple (@EgyptianNationalId.Mask(person?.SSN ?? ""))</td></tr>
                         <tr><th>البروتوكول</th><td>@protocol?.Diagnosis — @protocol?.Medicines</td></tr>
-                        <tr><th>مقدّم الطلب</th><td>@Model.RequestedBy • @Model.RequesterPhone</td></tr>
+                        <tr><th>مقدّم الطلب</th><td>@Model.RequestedBy • @CurrentActor.MaskPhone(Model.RequesterPhone)</td></tr>
                         <tr><th>طريقة الاستلام</th><td>@Model.DeliveryMethod</td></tr>
                         <tr><th>العنوان</th><td>@Model.DeliveryAddress</td></tr>
                         <tr><th>إثبات الهوية / الحياة</th><td>@(Model.IdentityConfirmed ? $"مؤكد ({Model.ProofOfLifeMethod})" : "غير مؤكد")</td></tr>

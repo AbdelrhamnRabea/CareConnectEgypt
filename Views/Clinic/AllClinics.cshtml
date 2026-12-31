@@ -84,6 +84,11 @@
                 </div>
             </div>
 
+            <nav class="cc-tabs" aria-label="نوع العيادات">
+                <a href="/Clinic/AllClinics" class="cc-tab-active"><i class="fas fa-user-md"></i>عيادات خاصة</a>
+                <a href="/Clinic/GovernmentalClinics" class=""><i class="fas fa-landmark"></i>عيادات حكومية</a>
+                <a href="/Hospital/Index"><i class="fas fa-hospital"></i>المستشفيات</a>
+            </nav>
             <div class="row">
                 @if (Model.Any())
                 {
@@ -137,6 +142,12 @@
                                 </div>
                                 
                                 <div class="card-body">
+                                    <div class="cc-clinic-facts" dir="rtl">
+                                        <span class="cc-fact"><i class="fas fa-stethoscope"></i> @clinic.Doctor.Specialty</span>
+                                        @if (clinic.ConsultationFees.HasValue) { <span class="cc-fact"><i class="fas fa-money-bill-wave"></i> الكشف @clinic.ConsultationFees.Value.ToString("C", new System.Globalization.CultureInfo("ar-EG"))</span> }
+                                        else { <span class="cc-fact"><i class="fas fa-hand-holding-heart"></i> كشف مجاني / تأمين</span> }
+                                        @if (clinic.ReviewCount > 0) { <span class="cc-fact"><i class="fas fa-star"></i> @clinic.AverageRating.ToString("0.0") (@clinic.ReviewCount تقييم)</span> }
+                                    </div>
                                     <div class="doctor-info mb-3">
                                         <h6 class="doctor-name">
                                             <i class="fas fa-user-md text-primary"></i>
@@ -207,7 +218,7 @@
                 else
                 {
                     <div class="col-12">
-                        <div class="text-center py-5">
+                        <div class="cc-empty">
                             <i class="fas fa-search fa-3x text-muted mb-3"></i>
                             <h4>لا توجد عيادات تطابق معايير البحث</h4>
                             <p class="text-muted">جرب تعديل معايير البحث أو إعادة تعيينها</p>

@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "استثناءات التوصيل";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var exceptions = ViewBag.Exceptions as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var allActive = ViewBag.AllActive as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var couriers = ViewBag.Couriers as List<CareConnectEgypt.Models.User> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-triangle-exclamation me-2"></i>استثناءات توصيل الدواء</h2>
+        <p>طلبات فشل تسليمها أو رجعت الصيدلية أو فيها محاولات OTP/ختم مشبوهة أو متعطلة أكثر من 24 ساعة. إعادة الإسناد لازم سبب مكتوب وبتتسجل في سجل التدقيق.</p>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3">استثناءات تحتاج متابعة (@exceptions.Count)</h5>
+        @foreach (var r in exceptions)
+        {
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <b>@r.ReferenceCode — @CurrentActor.MaskName(r.Beneficiary?.FullNameTriple)</b>
+                    <span class="stage-badge stage-@r.Status">@r.Status</span>
+                </div>
+                <div class="small mt-1">
+                    ختم: @(string.IsNullOrEmpty(r.SealCode) ? "—" : r.SealCode) •
+                    محاولات OTP: @r.DeliveryOtpAttempts/5 •
+                    عدم مطابقة ختم: @r.SealMismatchCount •
+                    آخر تحديث: @r.UpdatedDate.ToString("yyyy-MM-dd HH:mm")
+                </div>
+                @if (!string.IsNullOrEmpty(r.DeliveryFailureReason)) { <div class="small text-danger">فشل التسليم: @r.DeliveryFailureReason</div> }
+                @if (!string.IsNullOrEmpty(r.LastExceptionReason)) { <div class="small text-danger">آخر استثناء: @r.LastExceptionReason</div> }
+                <form asp-action="ReassignCourier" method="post" class="d-flex flex-wrap gap-2 mt-2">
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                    <select name="courierUserId" class="form-select form-select-sm" style="width:200px" required>
+                        <option value="">مندوب جديد</option>
+                        @foreach (var c in couriers) { <option value="@c.Id">@c.FullName</option> }
+                    </select>
+                    <input name="reason" class="form-control form-control-sm" style="width:320px" placeholder="سبب إعادة الإسناد (إلزامي)" required />
+                    <button class="btn btn-sm btn-warning" type="submit">إعادة إسناد</button>
+                    <a href="/Refill/Track?code=@r.ReferenceCode" class="btn btn-sm btn-outline-secondary">تتبّع</a>
+                </form>
+            </div>
+        }
+        @if (!exceptions.Any()) { <p class="text-muted mb-0">لا توجد استثناءات توصيل حالياً.</p> }
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">كل الطلبات النشطة (@allActive.Count)</h5>
+        <div class="table-responsive">
+            <table class="table table-sm national-table">
+                <thead><tr><th>الكود</th><th>المنتفع</th><th>الحالة</th><th>آخر تحديث</th></tr></thead>
+                <tbody>
+                @foreach (var r in allActive)
+                {
+                    <tr>
+                        <td><a href="/Refill/Track?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
+                        <td>@CurrentActor.MaskName(r.Beneficiary?.FullNameTriple)</td>
+                        <td><span class="stage-badge stage-@r.Status">@r.Status</span></td>
+                        <td>@r.UpdatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
