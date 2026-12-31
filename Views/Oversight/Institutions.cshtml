@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "المطلوب من المؤسسات لخدمة الجميع";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var reqs = ViewBag.Requirements as List<CareConnectEgypt.Models.InstitutionRequirement> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge bg-light text-dark mb-2">خريطة الاعتماد والتكامل</span>
+        <h2><i class="fas fa-handshake me-2"></i>إيه اللي محتاجينه من المؤسسات عشان المشروع يكمل بدون توقف؟</h2>
+        <p>النظام مبني وجاهز للعرض ببيانات وهمية، وكل تكامل خارجي مكتوب كـ Adapter مستقل. اللي بيوقف التعميم للـ 120 مليون مش الكود، ده فتح القنوات الرسمية والاعتمادات التنظيمية في الجدول ده.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="national-kpi"><div class="kpi-num">@ViewBag.Requirements.Count</div><div class="kpi-label">جهة/متطلب تنظيمي محدَّد بدقة</div></div></div>
+        <div class="col-md-4"><div class="national-kpi ok"><div class="kpi-num">@ViewBag.AdaptersReady</div><div class="kpi-label">Adapter جاهز وجرّبناه في الديمو</div></div></div>
+        <div class="col-md-4"><div class="national-kpi warn"><div class="kpi-num">3 مراحل</div><div class="kpi-label">Pilot 100 ألف ← إقليمي 5 مليون ← وطني 120 مليون</div></div></div>
+    </div>
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3"><i class="fas fa-list-check me-2 text-primary"></i>جدول المتطلبات بالأولوية</h5>
+        <div class="table-responsive">
+            <table class="table national-table">
+                <thead><tr><th>#</th><th>المؤسسة</th><th>المطلوب بالتحديد</th><th>ليه محتاجينه؟</th><th>الجاهزية الحالية</th><th>Adapter</th><th>المرحلة</th></tr></thead>
+                <tbody>
+                @foreach (var r in reqs)
+                {
+                    <tr>
+                        <td>@r.SortOrder</td>
+                        <td class="fw-bold">@r.Institution</td>
+                        <td>@r.Requirement</td>
+                        <td class="small text-muted">@r.WhyNeeded</td>
+                        <td><span class="badge @(r.CurrentStatus.Contains("محاكى") || r.CurrentStatus.Contains("Hash") ? "bg-success" : "bg-warning text-dark")">@r.CurrentStatus</span></td>
+                        <td><span class="hash-pill">@r.AdapterName</span></td>
+                        <td><small>@r.Phase</small></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="national-card h-100">
+                <h5 class="text-primary">المرحلة 1 — Pilot (100 ألف)</h5>
+                <ul class="small" style="line-height:2">
+                    <li>واجهة استعلام المنتفع + البطاقة العلاجية</li>
+                    <li>تحقق الوفاة من السجل المدني</li>
+                    <li>OTP مرخّص + ولي أمر معتمد</li>
+                    <li>صيدليتان + شركة توصيل واحدة + إثبات استلام</li>
+                    <li>سجل تدقيق موقّع ومؤشرات الرقابة</li>
+                </ul>
+                <div class="small text-muted">السعة المقترحة: ~200 طلب/دقيقة • PostgreSQL + Redis</div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="national-card h-100">
+                <h5 class="text-primary">المرحلة 2 — إقليمي (5 مليون)</h5>
+                <ul class="small" style="line-height:2">
+                    <li>SSO عبر بوابة مصر الرقمية</li>
+                    <li>ربط المعامل بـ HL7 FHIR وصيدليات المحافظة</li>
+                    <li>Kubernetes + Queue + Object Storage</li>
+                    <li>WORM audit + استضافة بيانات داخل مصر</li>
+                    <li>تقارير استهلاك الأدوية المدعومة</li>
+                </ul>
+                <div class="small text-muted">السعة المقترحة: ~5 آلاف طلب/دقيقة • Read Replicas</div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="national-card h-100">
+                <h5 class="text-primary">المرحلة 3 — وطني (120 مليون)</h5>
+                <ul class="small" style="line-height:2">
+                    <li>توسّع Multi-region وDR مُختبر</li>
+                    <li>USSD `*...#` وIVR للقرى</li>
+                    <li>GS1 لتتبّع علب الدواء وربط سلسلة الإمداد</li>
+                    <li>اعتمادات وزارة الصحة والتأمين الصحي</li>
+                    <li>~300 مليون طلب/سنة + مليار حدث تدقيق/سنة</li>
+                </ul>
+                <div class="small text-muted">السعة المقترحة: ~100 ألف طلب/دقيقة • Partitioning</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-2"><i class="fas fa-bullhorn me-2 text-primary"></i>الرسالة الأساسية للعرض</h5>
+        <p class="mb-0">منظومة حجز عيادات التأمين الصحي القائمة بتعمل <b>حجز كشف إلزامي فقط</b>. إحنا مش بنبني نظام موازي ولا نطلب من المواطن يعمل حساب باسورد جديد؛ إحنا <b>نكمّل نفس المسار</b> بنفس الرقم القومي وقانون الانتفاع والبطاقة العلاجية، ونضيف فوقه «صرف العلاج المتكرر دون حضور بضوابط وتأكيد استلام»، ونحتاج بس القنوات الرسمية المذكورة فوق عشان نعمّمه على كل المواطنين بدون توقف.</p>
+    </div>
+</div>

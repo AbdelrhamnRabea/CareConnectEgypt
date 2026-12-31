@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "نتيجة بوابة منع التلاعب";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var result = ((bool allowed, string reason, string code))ViewBag.Result;
+    var person = ViewBag.Person as CareConnectEgypt.Models.Beneficiary;
+    var protocol = ViewBag.Protocol as CareConnectEgypt.Models.TreatmentProtocol;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero" style="background:@(result.allowed ? "linear-gradient(135deg,#14532d,#1b7a43)" : "linear-gradient(135deg,#7f1d1d,#b3261e)")">
+        <span class="badge bg-light @(result.allowed ? "text-success" : "text-danger") mb-2">@result.code</span>
+        <h2>@(result.allowed ? "✅ كل ضوابط الصرف مستوفاة" : "⛔ تم إيقاف الصرف تلقائياً")</h2>
+        <p>@result.reason</p>
+    </div>
+    <div class="national-card">
+        <table class="table table-sm mb-3">
+            <tbody>
+                <tr><th>المنتفع</th><td>@person?.FullNameTriple (@EgyptianNationalId.Mask(person?.SSN ?? ""))</td></tr>
+                <tr><th>البروتوكول</th><td>@protocol?.Diagnosis — @protocol?.Medicines</td></tr>
+                <tr><th>نتيجة الفحص</th><td><b>@(result.allowed ? "مسموح بالطلب ثم موافقة الدكتور" : "موقوف قبل صرف الدواء")</b></td></tr>
+            </tbody>
+        </table>
+        <a href="/Oversight/Audit" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-signature me-1"></i>عرض الحدث في سجل التدقيق</a>
+        <a href="/Refill/SimulateFraud" class="btn btn-outline-secondary btn-sm ms-2">جرّب سيناريو آخر</a>
+    </div>
+</div>

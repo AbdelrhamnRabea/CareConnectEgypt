@@ -1,0 +1,147 @@
+@model CareConnectEgypt.Models.Beneficiary
+@{
+    ViewData["Title"] = "ملف المنتفع | الهوية الوطنية";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var protocols = ViewBag.Protocols as List<CareConnectEgypt.Models.TreatmentProtocol> ?? new();
+    var checks = ViewBag.ProtocolChecks as Dictionary<int, (bool allowed, string reason, string code)> ?? new();
+    var requests = ViewBag.Requests as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var guardians = ViewBag.Guardians as List<CareConnectEgypt.Models.GuardianContact> ?? new();
+    var slots = ViewBag.Slots as List<CareConnectEgypt.Models.ClinicSlotBooking> ?? new();
+    var docs = ViewBag.Docs as List<CareConnectEgypt.Models.MedicalDocument> ?? new();
+    var deceased = ViewBag.Deceased is bool d && d;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge @(deceased ? "bg-danger" : "bg-light text-dark") mb-2">
+            @(deceased ? "⛔ مسجّل كمتوفى في السجل المدني" : "✅ تحرى أحقية الانتفاع ناجح")
+        </span>
+        <h2>@Model.FullNameTriple</h2>
+        <p>الرقم القومي: @EgyptianNationalId.Mask(Model.SSN) &nbsp;•&nbsp; قانون الانتفاع: <b>@Model.LawOfEntitlement</b> &nbsp;•&nbsp; بطاقة علاجية: <b>@Model.HealthCardNumber</b></p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="national-kpi"><div class="kpi-num">@Model.HealthCardNumber</div><div class="kpi-label">رقم البطاقة العلاجية</div></div></div>
+        <div class="col-md-3"><div class="national-kpi"><div class="kpi-num" style="font-size:1.05rem">@Model.AssignedClinic</div><div class="kpi-label">العيادة التابعة للبطاقة</div></div></div>
+        <div class="col-md-3"><div class="national-kpi"><div class="kpi-num" style="font-size:1rem">@Model.CardIssuingCenter</div><div class="kpi-label">مركز إصدار البطاقة</div></div></div>
+        <div class="col-md-3"><div class="national-kpi"><div class="kpi-num" style="font-size:1rem">@Model.EntitlementRight</div><div class="kpi-label">@Model.MotherEntitlementRight</div></div></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4 no-print">
+        <a href="/Refill/Create" class="btn btn-primary"><i class="fas fa-pills me-2"></i>اطلب صرف متكرر دون حضور</a>
+        <a href="/NationalIdentity/BookSlot" class="btn btn-outline-primary"><i class="fas fa-calendar-check me-2"></i>احجز كشف إلزامي</a>
+        <a href="/NationalIdentity/History" class="btn btn-outline-success"><i class="fas fa-history me-2"></i>الهيستوري الطبي</a>
+        <a href="/NationalIdentity/Guardians" class="btn btn-outline-secondary"><i class="fas fa-user-friends me-2"></i>ولي الأمر / التابعين</a>
+        <a href="/Oversight/DemoGuide" class="btn btn-outline-dark"><i class="fas fa-presentation me-2"></i>دليل العرض</a>
+    </div>
+
+    <div class="national-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-prescription-bottle-alt me-2 text-primary"></i>البروتوكول العلاجي وحالة الأحقية</h5>
+            <small class="text-muted">التحقق يتم قبل أي صرف</small>
+        </div>
+        @foreach (var p in protocols)
+        {
+            var chk = checks.ContainsKey(p.Id) ? checks[p.Id] : (allowed: true, reason: "", code: "OK");
+            <div class="border rounded p-3 mb-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <h6 class="mb-1 fw-bold">@p.Diagnosis</h6>
+                        <div class="small text-muted">@p.Medicines — @p.Dosage</div>
+                        <div class="small">الدكتور: <b>@p.DoctorName</b> • الصيدلية التابعة: <b>@p.DispensingPharmacy</b></div>
+                        <div class="small">الدورة: كل @p.CycleDays يوم • الدورات المستخدمة: @p.RefillsUsed / @p.MaxRefills • حصة الشهر: @p.MonthlyQuota</div>
+                        <div class="small">آخر كشف: @(p.LastExaminationDate?.ToString("yyyy-MM-dd") ?? "—") • الكشف القادم: @(p.NextExaminationDue?.ToString("yyyy-MM-dd") ?? "—")</div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        @if (chk.allowed)
+                        {
+                            <span class="badge bg-success mb-2">✅ مؤهل لطلب صرف دون حضور</span>
+                            <br><a href="/Refill/Create?protocolId=@p.Id" class="btn btn-sm btn-success"><i class="fas fa-truck me-1"></i>ابدأ طلب الصرف</a>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger mb-2">⛔ صرف موقوف: @chk.code</span>
+                            <div class="alert alert-danger py-2 mb-0 small">@chk.reason</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!protocols.Any()) { <div class="alert alert-info mb-0">لا يوجد بروتوكول علاجي مسجّل لهذا المنتفع.</div> }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-clipboard-list me-2 text-primary"></i>طلبات الصرف والتوصيل</h5>
+                @if (requests.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm national-table align-middle">
+                            <thead><tr><th>الكود</th><th>التاريخ</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
+                            <tbody>
+                            @foreach (var r in requests)
+                            {
+                                <tr>
+                                    <td><a href="/Refill/Track?code=@r.ReferenceCode"><b>@r.ReferenceCode</b></a></td>
+                                    <td>@r.CreatedDate.ToString("yyyy-MM-dd")</td>
+                                    <td><span class="stage-badge stage-@r.Status">@r.Status</span></td>
+                                    <td class="small">@(r.BlockReason ?? r.RejectionReason ?? r.DeliveryMethod)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else { <p class="text-muted mb-0">لا توجد طلبات بعد.</p> }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card mb-3">
+                <h5 class="mb-3"><i class="fas fa-user-friends me-2 text-primary"></i>ولي الأمر المعتمد</h5>
+                @if (guardians.Any())
+                {
+                    foreach (var g in guardians)
+                    {
+                        <div class="small border-bottom py-2"><b>@g.FullName</b> — @g.Relation<br><span class="text-muted">@g.PhoneNumber</span> <span class="badge bg-success">موثّق</span></div>
+                    }
+                }
+                else { <p class="small text-muted mb-0">لا يوجد ولي أمر معتمد.</p> }
+            </div>
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-file-medical me-2 text-primary"></i>آخر مستندات الهيستوري</h5>
+                @foreach (var doc in docs)
+                {
+                    <div class="small border-bottom py-2"><b>@doc.Title</b> <span class="badge bg-light text-dark">@doc.DocumentType</span><br><span class="text-muted">@doc.CreatedDate.ToString("yyyy-MM-dd") • @doc.UploadedBy</span></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (slots.Any())
+    {
+        <div class="national-card mt-4">
+            <h5 class="mb-3"><i class="fas fa-calendar-alt me-2 text-primary"></i>مواعيد الكشف بالطاقة الاستيعابية</h5>
+            <div class="table-responsive">
+                <table class="table table-sm national-table">
+                    <thead><tr><th>الموعد</th><th>العيادة</th><th>التخصص / الطبيب</th><th>الحجز حسب الطاقة</th><th>المتبقي</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in slots)
+                    {
+                        var left = s.Capacity - s.BookedCount;
+                        <tr>
+                            <td>@s.SlotDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@s.ClinicName</td>
+                            <td>@s.Specialty — @s.DoctorName</td>
+                            <td>@s.BookedCount / @s.Capacity</td>
+                            <td><span class="badge @(left > 0 ? "bg-success" : "bg-danger")">@(left > 0 ? $"متبقي {left}" : "مكتمل")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

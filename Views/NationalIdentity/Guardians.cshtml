@@ -1,0 +1,57 @@
+@model CareConnectEgypt.Models.Beneficiary
+@{
+    ViewData["Title"] = "ولي الأمر والتابعين المعتمدين";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var guardians = ViewBag.Guardians as List<CareConnectEgypt.Models.GuardianContact> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-user-friends me-2"></i>ولي الأمر / التابعين المعتمدين</h2>
+        <p>مقابل «حق الأم والتابعين» في منظومة التأمين الصحي: قريب معتمد يقدر يطلب الصرف ويوقّع الاستلام نيابة عن المريض غير القادر، بهوية موثّقة وOTP على موبايله.</p>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3">الأشخاص المعتمدون للمواطن: <b>@Model.FullNameTriple</b></h5>
+                @if (guardians.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table national-table">
+                            <thead><tr><th>الاسم</th><th>الصلة</th><th>الموبايل</th><th>الرقم القومي</th><th>التوثيق</th></tr></thead>
+                            <tbody>
+                            @foreach (var g in guardians)
+                            {
+                                <tr>
+                                    <td><b>@g.FullName</b></td>
+                                    <td>@g.Relation</td>
+                                    <td>@g.PhoneNumber</td>
+                                    <td>@(string.IsNullOrEmpty(g.SSN) ? "—" : EgyptianNationalId.Mask(g.SSN))</td>
+                                    <td><span class="badge bg-success">موثّق بـ OTP</span></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else { <div class="alert alert-info">لا يوجد ولي أمر معتمد بعد.</div> }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-user-plus me-2 text-primary"></i>إضافة ولي أمر معتمد</h5>
+                <form asp-action="AddGuardian" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3"><label class="form-label">الاسم الثلاثي</label><input name="fullName" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">صلة القرابة</label><select name="relation" class="form-select" required><option>الابن (ولي أمر معتمد)</option><option>الابنة (ولي أمر معتمد)</option><option>الزوج / الزوجة</option><option>الأخ / الأخت</option><option>قريب من الدرجة الأولى</option></select></div>
+                    <div class="mb-3"><label class="form-label">رقم الموبايل (لـ OTP)</label><input name="phoneNumber" class="form-control" inputmode="numeric" required></div>
+                    <div class="mb-3"><label class="form-label">الرقم القومي (اختياري)</label><input name="ssn" class="form-control" maxlength="14" inputmode="numeric"></div>
+                    <button class="btn btn-primary w-100" type="submit"><i class="fas fa-shield-check me-2"></i>إضافة وتوثيق</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3"><a href="/NationalIdentity/Beneficiary" class="btn btn-outline-secondary btn-sm">← العودة لملف المنتفع</a></div>
+</div>

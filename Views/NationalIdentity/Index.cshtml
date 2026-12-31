@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "تحرى أحقية الانتفاع | الهوية الوطنية";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var laws = ViewBag.Laws as List<string> ?? new List<string>();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge bg-light text-dark mb-2">امتداد منظومة التأمين الصحي القائمة</span>
+        <h2><i class="fas fa-id-card me-2"></i>تحرى أحقية الانتفاع</h2>
+        <p>نفس خطوات منظومة حجز عيادات التأمين الصحي: الرقم القومي + قانون الانتفاع + الاسم الثلاثي، وبعدين نجيب بيانات البطاقة العلاجية والعيادة التابعة والبروتوكول العلاجي تلقائياً.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3 text-primary"><i class="fas fa-search me-2"></i>استعلام عن المنتفع</h5>
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Error</div>
+                }
+                <form asp-action="Eligibility" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الرقم القومي <span class="text-danger">*</span></label>
+                        <input type="text" name="ssn" value="@ViewBag.Ssn" maxlength="14" pattern="[0-9]{14}" inputmode="numeric"
+                               class="form-control form-control-lg text-end" placeholder="14 رقماً" required autofocus>
+                        <div class="form-text">يتحقق محلياً من صحة القرن وتاريخ الميلاد وكود المحافظة، والتأكيد النهائي عبر Adapter السجل المدني.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">قانون الانتفاع <span class="text-danger">*</span></label>
+                        <select name="lawOfEntitlement" class="form-select form-select-lg" required>
+                            <option value="">-- اختر قانون الانتفاع --</option>
+                            @foreach (var law in laws)
+                            {
+                                <option value="@law" selected="@(ViewBag.Law == law)">@law</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الاسم الثلاثي للمطابقة <span class="text-danger">*</span></label>
+                        <input type="text" name="fullNameTriple" value="@ViewBag.Name" class="form-control form-control-lg"
+                               placeholder="مثال: حنان ابراهيم عمر" required>
+                        <div class="form-text">بيُطابق مع الاسم المدوّن على البطاقة العلاجية، مش تسجيل حساب جديد.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-check-circle me-2"></i>تحرى أحقية الانتفاع
+                    </button>
+                </form>
+
+                <div class="alert alert-warning mt-4 mb-0 small">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    يرجى التأكد من مطابقة العيادة المدونة على البطاقة الصحية مع النظام، وفي حالة عدم المطابقة يُرجى التوجه لمركز إصدار البطاقات العلاجية لتحديث البيان. لا يُعتد بخطاب تحويل لعيادة غير تابعة لها المريض.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="national-card">
+                <h5 class="mb-2 text-primary"><i class="fas fa-flask me-2"></i>بيانات عرض وهمية جاهزة للتجربة</h5>
+                <p class="small text-muted">اضغط على أي حالة لتعبئة النموذج تلقائياً وتجربة السيناريو كامل بدون أي بيانات مواطن حقيقية.</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-success text-start demo-fill"
+                            data-ssn="28503120123456" data-law="معاشات" data-name="حنان ابراهيم عمر">
+                        <b>✅ حالة سليمة: حنان ابراهيم عمر</b><br><small>معاشات • بروتوكول ضغط • مؤهلة للصرف دون حضور</small>
+                    </button>
+                    <button type="button" class="btn btn-outline-warning text-start demo-fill"
+                            data-ssn="27806140124567" data-law="موظفين" data-name="محمد السيد عبد الرحمن">
+                        <b>⚠️ كشف متأخر: محمد السيد عبد الرحمن</b><br><small>موظفين • السكري • لازم يتكشف قبل الصرف</small>
+                    </button>
+                    <button type="button" class="btn btn-outline-danger text-start demo-fill"
+                            data-ssn="29511201789012" data-law="تكافل وكرامة" data-name="فاطمة حسن محمود">
+                        <b>⛔ مسجّلة كمتوفاة: فاطمة حسن محمود</b><br><small>تكافل وكرامة • السجل المدني يوقف أي صرف</small>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary text-start demo-fill"
+                            data-ssn="28204051234568" data-law="أرامل" data-name="منى عبد الله حسن">
+                        <b>🩺 موافقة الدكتور مطلوبة: منى عبد الله حسن</b><br><small>أرامل • ربو • الصرف دون حضور غير مفعّل</small>
+                    </button>
+                    <button type="button" class="btn btn-outline-dark text-start demo-fill"
+                            data-ssn="29007091234569" data-law="معاشات" data-name="سارة محمود علي">
+                        <b>🔁 استنفاد الدورات: سارة محمود علي</b><br><small>معاشات • محتاجة كشف لتجديد البروتوكول</small>
+                    </button>
+                </div>
+                <hr>
+                <a href="/Oversight/DemoGuide" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="fas fa-presentation me-2"></i>دليل العرض الحي خطوة بخطوة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.demo-fill').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelector('input[name="ssn"]').value = this.dataset.ssn;
+                document.querySelector('select[name="lawOfEntitlement"]').value = this.dataset.law;
+                document.querySelector('input[name="fullNameTriple"]').value = this.dataset.name;
+                document.querySelector('input[name="ssn"]').focus();
+            });
+        });
+    </script>
+}

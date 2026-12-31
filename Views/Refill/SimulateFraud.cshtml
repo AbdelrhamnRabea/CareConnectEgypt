@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "اختبار ضوابط منع التلاعب";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var people = ViewBag.Beneficiaries as List<CareConnectEgypt.Models.Beneficiary> ?? new();
+    var protocols = ViewBag.Protocols as List<CareConnectEgypt.Models.TreatmentProtocol> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-shield-alt me-2"></i>محاكاة محاولات التلاعب قدام الجهة</h2>
+        <p>اختار منتفع + بروتوكول، والنظام بيطبّق بوابة الفحص تلقائياً وبيسجّل كل محاولة رفض في سجل التدقيق الموقّع بسلسلة Hash.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3">تشغيل بوابة الفحص</h5>
+                <form asp-action="SimulateFraud" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3"><label class="form-label">المنتفع</label>
+                        <select name="beneficiaryId" id="simPerson" class="form-select" required>
+                            @foreach (var b in people)
+                            {
+                                <option value="@b.Id">@b.FullNameTriple — @b.LawOfEntitlement @(b.IsDeceased ? "⛔ متوفى" : "")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">البروتوكول</label>
+                        <select name="protocolId" id="simProtocol" class="form-select" required>
+                            @foreach (var p in protocols)
+                            {
+                                <option value="@p.Id" data-person="@p.BeneficiaryId">@p.Beneficiary?.FullNameTriple — @p.Diagnosis</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="btn btn-danger btn-lg w-100" type="submit"><i class="fas fa-shield-alt me-2"></i>اختبر بوابة منع الصرف</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card">
+                <h6 class="mb-3">السيناريوهات الجاهزة في بيانات العرض</h6>
+                <ul class="small mb-0" style="line-height:2">
+                    <li><b>فاطمة حسن محمود</b> → متوفاة في السجل المدني → <span class="text-danger">BLOCK_DECEASED</span></li>
+                    <li><b>محمد السيد عبد الرحمن</b> → كشف دوري متأخر → <span class="text-danger">BLOCK_EXAM_OVERDUE</span></li>
+                    <li><b>منى عبد الله حسن</b> → الصرف دون حضور غير مفعّل → <span class="text-danger">BLOCK_NO_REMOTE_APPROVAL</span></li>
+                    <li><b>سارة محمود علي</b> → استنفدت عدد الدورات → <span class="text-danger">BLOCK_MAX_REFILLS</span></li>
+                    <li><b>حنان ابراهيم عمر</b> → تكرر طلب نفس اليوم بعد إنشاء طلب جديد → <span class="text-danger">BLOCK_DUPLICATE</span></li>
+                </ul>
+                <hr>
+                <a href="/Oversight/Audit" class="btn btn-sm btn-outline-primary">سجل التدقيق الكامل</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        const person = document.getElementById('simPerson');
+        const proto = document.getElementById('simProtocol');
+        function filterProtocols() {
+            Array.from(proto.options).forEach(o => { o.hidden = o.dataset.person !== person.value; });
+            const first = Array.from(proto.options).find(o => !o.hidden);
+            if (first) proto.value = first.value;
+        }
+        person.addEventListener('change', filterProtocols);
+        filterProtocols();
+    </script>
+}

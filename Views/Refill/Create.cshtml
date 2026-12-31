@@ -1,0 +1,106 @@
+@model CareConnectEgypt.Models.Beneficiary
+@{
+    ViewData["Title"] = "طلب صرف علاج متكرر";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var protocols = ViewBag.Protocols as List<CareConnectEgypt.Models.TreatmentProtocol> ?? new();
+    var guardians = ViewBag.Guardians as List<CareConnectEgypt.Models.GuardianContact> ?? new();
+    var checks = ViewBag.Checks as Dictionary<int, (bool allowed, string reason, string code)> ?? new();
+    var preselect = Context.Request.Query["protocolId"].ToString();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-pills me-2"></i>طلب صرف علاج متكرر دون حضور</h2>
+        <p>بيُصرّف دواء البروتوكول الثابت بس بعد: تحقق السجل المدني (الحياة) + كشف دوري ساري + موافقة الدكتور + OTP/ولي أمر + إثبات استلام بـ OTP وتوقيع.</p>
+    </div>
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3">بيانات الطلب — @Model.FullNameTriple</h5>
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">البروتوكول العلاجي</label>
+                        <select name="protocolId" class="form-select" required>
+                            @foreach (var p in protocols)
+                            {
+                                var ok = checks.ContainsKey(p.Id) && checks[p.Id].allowed;
+                                <option value="@p.Id" selected="@(preselect == p.Id.ToString())">@(ok ? "✅" : "⛔") @p.Diagnosis — @p.Medicines (@p.DoctorName)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">مَن بيطلب الصرف؟</label>
+                        <select name="requesterType" class="form-select">
+                            <option value="المواطن">المواطن نفسه (OTP على موبايله)</option>
+                            @foreach (var g in guardians)
+                            {
+                                <option value="ولي الأمر: @g.FullName">ولي الأمر المعتمد: @g.FullName (@g.Relation)</option>
+                            }
+                        </select>
+                        <select name="guardianId" class="form-select mt-2">
+                            <option value="">بدون ولي أمر</option>
+                            @foreach (var g in guardians)
+                            {
+                                <option value="@g.Id">@g.FullName — @g.PhoneNumber</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">إثبات الحياة الخفيف</label>
+                        <select name="proofOfLifeMethod" class="form-select">
+                            <option>OTP موبايل + سيلفي بتاريخ اليوم</option>
+                            <option>OTP موبايل + تأكيد ولي الأمر</option>
+                            <option>مكالمة توثيق من قريب معتمد</option>
+                        </select>
+                        <div class="form-text">بيمنع صرف الدواء لمنتفع متوفى أو باسم طرف تاني.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">طريقة الاستلام</label>
+                        <select name="deliveryMethod" class="form-select">
+                            <option value="PharmacyPickup">الاستلام من صيدلية البطاقة العلاجية</option>
+                            <option value="Courier">مندوب معتمد (توصيل للمنزل)</option>
+                            <option value="ShippingCompany">شركة شحن مع تتبّع</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">عنوان التوصيل</label>
+                        <input name="deliveryAddress" class="form-control" value="@(Model.City)، @(Model.Governorate)" required>
+                        <div class="form-text">أي تغيير في العنوان أو المستلم بيُسجّل في سجل التدقيق.</div>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">
+                        <i class="fas fa-shield-alt me-2"></i>تحقق تلقائي وإرسال الطلب
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-lock me-2 text-primary"></i>ضوابط بتُفحص قبل أي صرف</h5>
+                <ol class="small mb-0" style="line-height:2">
+                    <li>السجل المدني: المنتفع لسه حي؟</li>
+                    <li>الكشف الإلزامي الدوري ساري؟</li>
+                    <li>الدكتور فعّل الصرف دون حضور؟</li>
+                    <li>الدورات والحصة الشهرية مش مستنفدة؟</li>
+                    <li>مفيش طلب مكرر لنفس البروتوكول اليوم؟</li>
+                    <li>OTP + إثبات حياة + ولي أمر معتمد</li>
+                    <li>موافقة الدكتور على دورة محدودة</li>
+                    <li>تسليم بـ OTP استلام + توقيع + رقم قومي</li>
+                    <li>كل خطوة موقّعة في سجل تدقيق بسلسلة Hash</li>
+                </ol>
+            </div>
+            <div class="national-card mt-3">
+                <h6 class="mb-2">حالة البروتوكولات الحالية</h6>
+                @foreach (var p in protocols)
+                {
+                    var ok = checks.ContainsKey(p.Id) && checks[p.Id].allowed;
+                    <div class="small border-bottom py-2">
+                        <b>@p.Diagnosis</b><br>
+                        <span class="badge @(ok ? "bg-success" : "bg-danger")">@(ok ? "مؤهل" : checks[p.Id].code)</span>
+                        <span class="text-muted">@(ok ? "" : checks[p.Id].reason)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

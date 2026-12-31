@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "استعلام عن طلب صرف أو إيصال";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-barcode me-2"></i>استعلام عن حجز / طلب منتفع</h2>
+        <p>نفس فكرة «استعلام عن حجز المنتفع» في منظومة التأمين الصحي: كود الإيصال + الرقم القومي، ويظهر لك كامل مسار الصرف والتوصيل وإثبات الاستلام.</p>
+    </div>
+    @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+    <div class="national-card" style="max-width:620px">
+        <form asp-action="Track" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3"><label class="form-label fw-bold">الرقم القومي</label><input name="ssn" class="form-control" maxlength="14" inputmode="numeric" required></div>
+            <div class="mb-3"><label class="form-label fw-bold">كود الإيصال / طلب الصرف</label><input name="referenceCode" class="form-control" placeholder="RF-2026-0001 أو BK-1001" required></div>
+            <button class="btn btn-primary w-100" type="submit"><i class="fas fa-search me-2"></i>استعلام</button>
+        </form>
+        <hr>
+        <div class="small text-muted">
+            <b>أكواد جاهزة للتجربة:</b>
+            <a href="/NationalIdentity/Receipt?code=RF-2026-0001">RF-2026-0001</a> (طلب تم استلامه بـ OTP وتوقيع) •
+            <a href="/NationalIdentity/Receipt?code=RF-2026-0003">RF-2026-0003</a> (موقوف بعد الوفاة) •
+            <a href="/NationalIdentity/Receipt?code=BK-1001">BK-1001</a> (إيصال حجز كشف)
+        </div>
+    </div>
+</div>

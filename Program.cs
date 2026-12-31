@@ -1,4 +1,5 @@
 ﻿using CareConnectEgypt.Data;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,14 @@ namespace CareConnectEgypt
             builder.Services.AddAuthorization();
             builder.Services.AddDbContext<CareConnectContext>(options =>
                 options.UseSqlite(connectionString));
+
+            // National identity & refill module adapters (swap to official gateways via DI)
+            builder.Services.AddScoped<ICivilRegistryAdapter, SimulatedNationalAdapters>();
+            builder.Services.AddScoped<IHealthInsuranceAdapter, SimulatedNationalAdapters>();
+            builder.Services.AddScoped<ISmsGateway, SimulatedNationalAdapters>();
+            builder.Services.AddScoped<IShippingGateway, SimulatedNationalAdapters>();
+            builder.Services.AddScoped<AuditService>();
+            builder.Services.AddScoped<RefillGuardService>();
 
             // Persist data-protection keys so login sessions survive restarts
             var keysDirectory = Environment.GetEnvironmentVariable("DP_KEYS_PATH")

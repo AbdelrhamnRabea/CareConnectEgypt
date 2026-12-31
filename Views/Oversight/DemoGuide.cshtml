@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "سيناريو العرض الحي";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var people = ViewBag.Beneficiaries as List<CareConnectEgypt.Models.Beneficiary> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge bg-light text-dark mb-2">مسار 10 دقائق قدام الجهة</span>
+        <h2><i class="fas fa-presentation me-2"></i>سيناريو العرض الحي خطوة بخطوة</h2>
+        <p>بيوضّح الفكرة كاملة من نفس شاشة التأمين الصحي لحد إثبات الاستلام، ومنع التلاعب، والمطلوب من المؤسسات للتعميم.</p>
+    </div>
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3">بيانات الدخول الوهمية الجاهزة</h5>
+        <div class="table-responsive">
+            <table class="table table-sm national-table">
+                <thead><tr><th>الحالة</th><th>الرقم القومي (وهمي)</th><th>قانون الانتفاع</th><th>الاسم الثلاثي</th><th> اللي بيحصل</th></tr></thead>
+                <tbody>
+                    <tr><td>✅ الحالة السليمة</td><td class="hash-pill">28503120123456</td><td>معاشات</td><td>حنان ابراهيم عمر</td><td>بروتوكول ضغط مستقر → طلب صرف → OTP → موافقة دكتور → توصيل → استلام بـ OTP وتوقيع</td></tr>
+                    <tr><td>⛔ متوفاة</td><td class="hash-pill">29511201789012</td><td>تكافل وكرامة</td><td>فاطمة حسن محمود</td><td>السجل المدني يوقف الصرف فوراً ويسجّل الحدث</td></tr>
+                    <tr><td>⚠️ كشف متأخر</td><td class="hash-pill">27806140124567</td><td>موظفين</td><td>محمد السيد عبد الرحمن</td><td>النظام يجبر المريض يحضر الكشف قبل الصرف</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <a href="/NationalIdentity/Index" class="btn btn-primary btn-sm"><i class="fas fa-play me-1"></i>ابدأ من شاشة تحرى الأحقية</a>
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">خطوات العرض</h5>
+        <div class="national-timeline">
+            <div class="tl-item"><b>1) تحرى أحقية الانتفاع</b><div class="small text-muted">/NationalIdentity/Index — رقم قومي + قانون انتفاع + اسم ثلاثي (نفس شاشة التأمين الصحي، بدون حساب أو باسورد).</div><a class="btn btn-sm btn-outline-primary mt-1" href="/NationalIdentity/Index">افتح</a></div>
+            <div class="tl-item"><b>2) ملف المنتفع والبطاقة العلاجية</b><div class="small text-muted">بيعرض العيادة التابعة، مركز الإصدار، حق القانون/حق الأم، وحالة البروتوكول (مؤهل / موقوف وسبب الإيقاف).</div></div>
+            <div class="tl-item"><b>3) طلب صرف متكرر + OTP وإثبات الحياة</b><div class="small text-muted">/Refill/Create — بوابة الفحص تمر، SMS محاكاة بيظهر كود الـ OTP، وبعد التأكيد بيروح للدكتور.</div><a class="btn btn-sm btn-outline-primary mt-1" href="/Refill/Create">افتح (بعد تحرى الأحقية)</a></div>
+            <div class="tl-item"><b>4) موافقة الدكتور</b><div class="small text-muted">/Refill/DoctorRequests — الدكتور يوافق على دورة واحدة محدودة أو يرفض ويحيل للكشف، ويولّد كود الاستلام.</div><a class="btn btn-sm btn-outline-primary mt-1" href="/Refill/DoctorRequests">افتح</a></div>
+            <div class="tl-item"><b>5) تجهيز الصيدلية والتوصيل</b><div class="small text-muted">/Refill/PharmacyQueue — تجهيز ← إخراج للتوصيل برقم تتبّع (أو استلام من الصيدلية).</div><a class="btn btn-sm btn-outline-primary mt-1" href="/Refill/PharmacyQueue">افتح</a></div>
+            <div class="tl-item"><b>6) إثبات الاستلام بـ OTP وتوقيع</b><div class="small text-muted">/Refill/ConfirmDelivery — مطابقة الرقم القومي للمستلم + TOC الاستلام + توقيع، وبعدين الإيصال القابل للطباعة والاستعلام.</div></div>
+            <div class="tl-item"><b>7) لحظة الإقناع: محاولة تلاعب موقوفة</b><div class="small text-muted">/Refill/SimulateFraud — جرّب «فاطمة حسن محمود» (متوفاة) أو «محمد السيد عبد الرحمن» (كشف متأخر) والنظام بيوقف الصرف ويسجّل الحدث.</div><a class="btn btn-sm btn-outline-danger mt-1" href="/Refill/SimulateFraud">جرّب الآن</a></div>
+            <div class="tl-item"><b>8) الهيستوري الطبي الموحّد</b><div class="small text-muted">/NationalIdentity/History — خط زمني بيجمع الكشوفات والتحاليل والبروتوكولات والصرفيات وإثباتات الاستلام.</div></div>
+            <div class="tl-item"><b>9) لوحة الرقابة وسجل التدقيق</b><div class="small text-muted">/Oversight/Index + /Oversight/Audit — أرقام حيّة وسلسلة Hash سليمة قابلة للتصدير CSV.</div><a class="btn btn-sm btn-outline-dark mt-1" href="/Oversight/Index">افتح اللوحة</a></div>
+            <div class="tl-item"><b>10) الخاتمة: إيه اللي محتاجينه من المؤسسات</b><div class="small text-muted">/Oversight/Institutions — 10 متطلبات محددة بجهاتها وAdapter الجاهز ومراحل التوسّع لـ 120 مليون.</div><a class="btn btn-sm btn-primary mt-1" href="/Oversight/Institutions">افتح الجدول</a></div>
+        </div>
+    </div>
+</div>

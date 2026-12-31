@@ -1,0 +1,69 @@
+@model CareConnectEgypt.Models.RefillRequest
+@{
+    ViewData["Title"] = "تتبّع طلب الصرف";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var labels = new Dictionary<string, string>
+    {
+        ["Submitted"] = "تم الطلب — بانتظار تأكيد الهوية وموافقة الدكتور",
+        ["DoctorApproved"] = "وافق الدكتور — بانتظار تجهيز الصيدلية",
+        ["PharmacyPrepared"] = "جهّزت الصيدلية الدواء حسب البروتوكول",
+        ["OutForDelivery"] = "خرج للتوصيل مع المندوب / شركة الشحن",
+        ["Delivered"] = "تم الاستلام بـ OTP وتوقيع المستلم",
+        ["Blocked"] = "موقوف تلقائياً بوابة منع التلاعب",
+        ["DoctorRejected"] = "رفض الدكتور وأحال المريض للكشف",
+        ["DeliveryFailed"] = "فشل التسليم"
+    };
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-route me-2"></i>تتبّع طلب الصرف والتوصيل</h2>
+        <p>كل مرحلة موثّقة بحدث موقّع في سجل التدقيق، والطلب مش بيتقفل إلا بإثبات الاستلام.</p>
+    </div>
+    @if (Model == null)
+    {
+        <div class="national-card" style="max-width:600px">
+            <div class="alert alert-info">أدخل كود الطلب من الإيصال أو اختر أحد الطلبات الجاهزة:</div>
+            <form asp-action="Track" method="get" class="d-flex gap-2">
+                <input name="code" class="form-control" placeholder="RF-2026-0001" required>
+                <button class="btn btn-primary" type="submit">تتبّع</button>
+            </form>
+            <div class="small mt-3">
+                <a href="/Refill/Track?code=RF-2026-0001">RF-2026-0001 (تم الاستلام)</a> •
+                <a href="/Refill/Track?code=RF-2026-0002">RF-2026-0002 (بانتظار الدكتور)</a> •
+                <a href="/Refill/Track?code=RF-2026-0003">RF-2026-0003 (موقوف بعد الوفاة)</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="national-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">@Model.ReferenceCode</h5>
+                        <span class="stage-badge stage-@Model.Status">@Model.Status</span>
+                    </div>
+                    <div class="fw-bold mb-3">@(labels.ContainsKey(Model.Status) ? labels[Model.Status] : Model.Status)</div>
+                    <div class="national-timeline">
+                        <div class="tl-item"><b>طلب الصرف</b><div class="small text-muted">@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm") • @Model.RequestedBy</div></div>
+                        @if (Model.IdentityConfirmed) { <div class="tl-item"><b>تأكيد الهوية وإثبات الحياة</b><div class="small text-muted">@Model.ProofOfLifeMethod</div></div> }
+                        @if (Model.DoctorDecisionDate.HasValue) { <div class="tl-item"><b>قرار الدكتور: @Model.Status</b><div class="small text-muted">@Model.DoctorDecisionDate.Value.ToString("yyyy-MM-dd HH:mm") • @Model.DoctorDecisionNotes</div></div> }
+                        @if (!string.IsNullOrEmpty(Model.TrackingNumber)) { <div class="tl-item"><b>الشحنة</b><div class="small text-muted">@Model.Carrier • @Model.TrackingNumber</div></div> }
+                        @if (Model.DeliveredAt.HasValue) { <div class="tl-item"><b>إثبات الاستلام</b><div class="small text-muted">@Model.DeliveredAt.Value.ToString("yyyy-MM-dd HH:mm") • OTP مؤكد • توقيع @Model.RecipientName</div></div> }
+                        @if (!string.IsNullOrEmpty(Model.BlockReason)) { <div class="tl-item"><b class="text-danger">إيقاف تلقائي</b><div class="small text-danger">@Model.BlockReason</div></div> }
+                    </div>
+                    <a href="/NationalIdentity/Receipt?code=@Model.ReferenceCode" class="btn btn-outline-primary btn-sm"><i class="fas fa-print me-1"></i>الإيصال</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="national-card">
+                    <h6 class="mb-3">سجل الأحداث الموثّقة</h6>
+                    @foreach (var e in (ViewBag.Events as List<CareConnectEgypt.Models.AuditEvent> ?? new()))
+                    {
+                        <div class="border-bottom py-2 small"><b>@e.Action</b><br><span class="text-muted">@e.Timestamp.ToString("yyyy-MM-dd HH:mm:ss") • @e.Details</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

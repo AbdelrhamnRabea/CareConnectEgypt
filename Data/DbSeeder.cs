@@ -7,6 +7,7 @@ namespace CareConnectEgypt.Data
         public static void Seed(CareConnectContext context)
         {
             context.Database.EnsureCreated();
+            NationalDbSeeder.SeedNationalModule(context);
 
             var hasUsers = context.Users.Any();
             var hasDoctors = context.Doctors.Any();

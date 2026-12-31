@@ -1,0 +1,36 @@
+@model CareConnectEgypt.Models.RefillRequest
+@{
+    ViewData["Title"] = "تأكيد الهوية وإثبات الحياة";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-mobile-alt me-2"></i>تأكيد الهوية وإثبات الحياة</h2>
+        <p>الطلب <b>@Model.ReferenceCode</b> بانتظار تأكيد OTP على موبايل @Model.RequesterPhone قبل عرضه على الدكتور.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="national-card">
+                @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+                <form asp-action="VerifyIdentity" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">كود OTP (6 أرقام)</label>
+                        <input name="otpCode" class="form-control form-control-lg text-center" maxlength="6" inputmode="numeric" required autofocus>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit"><i class="fas fa-check me-2"></i>تأكيد الهوية</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="national-card">
+                <h6 class="text-primary mb-2"><i class="fas fa-sms me-2"></i>بوابة SMS محاكاة (للعرض)</h6>
+                <div class="alert alert-info mb-3">@ViewBag.SmsPreview</div>
+                <div class="small text-muted">إثبات الحياة المسجّل: <b>@Model.ProofOfLifeMethod</b><br>محاولات OTP: @Model.OtpAttempts / 5</div>
+                <hr>
+                <small class="text-muted">في التشغيل الفعلي تُستبدل بوابة المحاكاة بـ ISmsGateway مرخّصة، وOTP بيتبعت للموبايل المسجّل للبطاقة أو موبايل ولي الأمر المعتمد.</small>
+            </div>
+        </div>
+    </div>
+</div>

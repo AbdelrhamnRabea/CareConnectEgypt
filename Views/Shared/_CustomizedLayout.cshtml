@@ -20,6 +20,7 @@
 
     <!-- Main CSS File -->
     <link href="/css/main.css" rel="stylesheet">
+    <link href="/css/national.css" rel="stylesheet">
 
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -476,6 +477,32 @@
 
                 <nav id="navmenu" class="navmenu" style="direction: rtl; text-align: right;">
                     <ul class="nav-list">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="nationalDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-id-card custom-icon-color"></i> الهوية والصرف المتكرر
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="nationalDropdown">
+                                <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="Index"><i class="fas fa-search me-2"></i>تحرى أحقية الانتفاع</a></li>
+                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="Create"><i class="fas fa-pills me-2"></i>طلب صرف متكرر</a></li>
+                                <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="Track"><i class="fas fa-barcode me-2"></i>استعلام عن طلب/إيصال</a></li>
+                                <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="History"><i class="fas fa-history me-2"></i>الهيستوري الطبي</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="DoctorRequests"><i class="fas fa-user-md me-2"></i>موافقات الدكتور</a></li>
+                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="PharmacyQueue"><i class="fas fa-truck me-2"></i>التجهيز والتوصيل</a></li>
+                                <li><a class="dropdown-item" asp-controller="Refill" asp-action="SimulateFraud"><i class="fas fa-shield-alt me-2"></i>اختبار ضوابط منع التلاعب</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="oversightDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-chart-line" style="color:#3fbbc0;"></i> العرض والرقابة
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="oversightDropdown">
+                                <li><a class="dropdown-item" asp-controller="Oversight" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>لوحة الرقابة</a></li>
+                                <li><a class="dropdown-item" asp-controller="Oversight" asp-action="Institutions"><i class="fas fa-handshake me-2"></i>المطلوب من المؤسسات</a></li>
+                                <li><a class="dropdown-item" asp-controller="Oversight" asp-action="Audit"><i class="fas fa-file-signature me-2"></i>سجل التدقيق الموقّع</a></li>
+                                <li><a class="dropdown-item" asp-controller="Oversight" asp-action="DemoGuide"><i class="fas fa-presentation me-2"></i>سيناريو العرض الحي</a></li>
+                            </ul>
+                        </li>
                         <li class="nav-item"><a class="nav-link" href="/home/about">من نحن؟</a></li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات أخرى</a>

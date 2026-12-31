@@ -77,7 +77,34 @@ Docker and Render deployment files (`Dockerfile`, `.dockerignore`, `render.yaml`
 
 ## Smoke QA
 
-`qa/qa_get.py` and `qa/qa_post.py` cover every GET route and every POST action across Guest, Patient, Doctor, and Admin roles against an **isolated copy** of the DB. See [`qa/README.md`](qa/README.md) for the exact commands.
+`qa/qa_get.py`, `qa/qa_post.py` and `qa/qa_national.py` cover every GET route, every legacy POST action, and the full national identity → OTP → doctor approval → delivery → receipt → fraud-block → audit-chain flow against an **isolated copy** of the DB. See [`qa/README.md`](qa/README.md) for the exact commands.
+
+## National Identity & Chronic Refill Module (الوحدة الوطنية)
+
+Additive module that extends the existing HIOC-style booking flow without touching any existing users, passwords, or login logic:
+
+**`الرقم القومي (14) + قانون الانتفاع + الاسم الثلاثي` → «تحرى أحقية الانتفاع» → البطاقة العلاجية / مركز الإصدار / العيادة التابعة / حق القانون / حق الأم → حجز كشف بالطاقة الاستيعابية → طلب صرف متكرر دون حضور → OTP وإثبات حياة → موافقة الدكتور → تجهيز الصيدلية وتوصيل → إثبات استلام بـ OTP وتوقيع ورقم قومي → هيستوري طبي موحّد → سجل تدقيق موقّع بسلسلة Hash.**
+
+- `Models/NationalHealthModels.cs` — 8 entities (`Beneficiary`, `GuardianContact`, `TreatmentProtocol`, `RefillRequest`, `ClinicSlotBooking`, `MedicalDocument`, `AuditEvent`, `InstitutionRequirement`).
+- `Services/NationalHealthServices.cs` — `EgyptianNationalId` structural validation, swappable DI adapters (`ICivilRegistryAdapter`, `IHealthInsuranceAdapter`, `ISmsGateway`, `IShippingGateway`) implemented by `SimulatedNationalAdapters`, SHA-256 hash-chained `AuditService`, and `RefillGuardService` (`DECEASED`, `EXAM_OVERDUE`, `NO_REMOTE_APPROVAL`, `MAX_REFILLS`, `DUPLICATE`, `QUOTA`).
+- `Data/NationalDbSeeder.cs` — `CREATE TABLE IF NOT EXISTS` in-place schema upgrade (safe on existing `careconnect.db` with `EnsureCreated()`) + clearly synthetic demo data; no real citizen data, and no POSTs to the live HIOC site.
+- Controllers / views: `NationalIdentity` (eligibility, beneficiary card, guardians, history, capacity-aware slot booking, receipts & lookup), `Refill` (create, OTP, doctor approve/reject, pharmacy/delivery, delivery OTP + signature, tracking, fraud simulation), `Oversight` (live KPIs, institutional requirements matrix, hash-chain audit viewer + CSV export, demo guide).
+
+### Synthetic demo beneficiaries (بيانات عرض وهمية)
+
+| الحالة | الرقم القومي (وهمي) | قانون الانتفاع | الاسم الثلاثي | السيناريو |
+| --- | --- | --- | --- | --- |
+| ✅ سليمة | `28503120123456` | معاشات | حنان ابراهيم عمر | مؤهلة لصرف متكرر دون حضور + ولي أمر معتمد |
+| ⚠️ كشف متأخر | `27806140124567` | موظفين | محمد السيد عبد الرحمن | `BLOCK_EXAM_OVERDUE` |
+| ⛔ متوفاة | `29511201789012` | تكافل وكرامة | فاطمة حسن محمود | `BLOCK_DECEASED` (السجل المدني) |
+| 🩺 موافقة الدكتور | `28204051234568` | أرامل | منى عبد الله حسن | `BLOCK_NO_REMOTE_APPROVAL` |
+| 🔁 دورات مستنفدة | `29007091234569` | معاشات | سارة محمود علي | `BLOCK_MAX_REFILLS` |
+
+Ready-made lookup codes: `RF-2026-0001` (delivered with OTP + signature), `RF-2026-0002` (pending doctor), `RF-2026-0003` (blocked after death), `BK-1001` (clinic booking receipt).
+
+### Institutional dependencies (المطلوب من المؤسسات للتعميم)
+
+`/Oversight/Institutions` lists 10 concrete requirements with the responsible entity, why it is needed, the ready adapter, and rollout phase (Pilot 100k → regional 5M → national 120M): HIOC beneficiary entitlement API, Civil Registry death check, Egypt Digital ID SSO, Ministry of Health / Pharmacists Syndicate remote-dispensing approval, shipping API with proof of delivery, licensed SMS/WhatsApp OTP gateway, HL7 FHIR lab integration, WORM audit + national hosting, GS1 drug serialization, and USSD/IVR channels for villages. `/Oversight/DemoGuide` is a 10-step live presentation script.
 
 ## Demo scope
 
@@ -91,3 +118,4 @@ This is a presentation/demo build, not a production deployment: passwords are st
 2. افتح رابط `trycloudflare.com` اللي هيظهر في نافذة Cloudflare، واكتب اليوزر `careconnect` والباسورد `CareConnect#2026`.
 3. على الشبكة المحلية: `http://192.168.1.7:5080` (أو عنوان Wi-Fi الحالي) بدون كلمة سر.
 4. حسابات التجربة: الأدمن `admin@careconnect.com` / `Admin@123`، مريض `patient@careconnect.com` / `Patient@123`، دكتور `dr.ahmed@careconnect.com` / `Doctor@123` (دخول الدكاترة من `/Doctor/Login`).
+5. للعرض الوطني: ابدأ من `/Oversight/DemoGuide` أو «الهوية والصرف المتكرر» ← «تحرى أحقية الانتفاع»، واضغط على زر حالة وهمية لتعبئة الرقم القومي وقانون الانتفاع والاسم الثلاثي تلقائياً، ثم كمل المسار لحد إثبات الاستلام بـ OTP وتوقيع، وجرّب `/Refill/SimulateFraud` و`/Oversight/Institutions`.

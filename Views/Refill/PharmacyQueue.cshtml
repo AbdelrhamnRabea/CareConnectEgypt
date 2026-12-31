@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "تجهيز الصيدلية والتوصيل";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var ready = ViewBag.Ready as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var delivered = ViewBag.Delivered as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-truck me-2"></i>تجهيز الصيدلية والتوصيل وإثبات الاستلام</h2>
+        <p>الدواء ما بيعتبرش «تم تسليمه» بمجرد خروجه من الصيدلية؛ الطلب بيقفل بس بعد OTP الاستلام + توقيع المستلم + مطابقة الرقم القومي.</p>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3">طلبات في مسار التجهيز والتوصيل (@ready.Count)</h5>
+        @foreach (var r in ready)
+        {
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <b>@r.ReferenceCode — @r.Beneficiary?.FullNameTriple</b>
+                    <span class="stage-badge stage-@r.Status">@r.Status</span>
+                </div>
+                <div class="small mt-1">@r.DeliveryMethod • @r.DeliveryAddress • @r.RequesterPhone</div>
+                <div class="small text-muted">الجهة: @(string.IsNullOrEmpty(r.Carrier) ? "تُحدد عند الإخراج" : r.Carrier) @(string.IsNullOrEmpty(r.TrackingNumber) ? "" : "• " + r.TrackingNumber)</div>
+                <div class="mt-2">
+                    @if (r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.OutForDelivery))
+                    {
+                        <a href="/Refill/ConfirmDelivery?id=@r.Id" class="btn btn-sm btn-success"><i class="fas fa-signature me-1"></i>تأكيد الاستلام (OTP + توقيع)</a>
+                    }
+                    else
+                    {
+                        <form asp-action="Advance" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <button class="btn btn-sm btn-primary" type="submit">
+                                @(r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.DoctorApproved) ? "تجهيز الدواء" : "إخراج للتوصيل")
+                            </button>
+                        </form>
+                    }
+                    <a href="/Refill/Track?code=@r.ReferenceCode" class="btn btn-sm btn-outline-secondary ms-2">تتبّع</a>
+                </div>
+            </div>
+        }
+        @if (!ready.Any()) { <p class="text-muted mb-0">لا توجد طلبات جاهزة للتجهيز. وافق على طلب من <a href="/Refill/DoctorRequests">موافقات الدكتور</a> أولاً.</p> }
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">إثباتات الاستلام الموثّقة (@delivered.Count)</h5>
+        <div class="table-responsive">
+            <table class="table table-sm national-table">
+                <thead><tr><th>الكود</th><th>المنتفع</th><th>المستلم</th><th>التوقيع</th><th>وقت الاستلام</th></tr></thead>
+                <tbody>
+                @foreach (var r in delivered)
+                {
+                    <tr>
+                        <td><a href="/NationalIdentity/Receipt?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
+                        <td>@r.Beneficiary?.FullNameTriple</td>
+                        <td>@r.RecipientName</td>
+                        <td class="small">@r.RecipientSignature</td>
+                        <td>@r.DeliveredAt?.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

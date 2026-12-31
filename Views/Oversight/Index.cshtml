@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "لوحة الرقابة | CareConnect Egypt";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var chain = ((bool valid, int checkedCount, int brokenId))ViewBag.Chain;
+    var recent = ViewBag.Recent as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var lastEvents = ViewBag.LastEvents as List<CareConnectEgypt.Models.AuditEvent> ?? new();
+    var statusCounts = ViewBag.StatusCounts as List<dynamic> ?? new();
+    var blockedReasons = ViewBag.BlockedReasons as List<dynamic> ?? new();
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge bg-light text-dark mb-2">وضع العرض الحي • بيانات وهمية واضحة</span>
+        <h2><i class="fas fa-tachometer-alt me-2"></i>لوحة الرقابة العليا</h2>
+        <p>مؤشرات حيّة من قاعدة البيانات: الصرف المتكرر، الحالات الموقوفة، إثباتات الاستلام، وسلامة سجل التدقيق الموقّع بسلسلة Hash.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4 no-print">
+        <a href="/Oversight/Institutions" class="btn btn-primary"><i class="fas fa-handshake me-2"></i>المطلوب من المؤسسات عشان نعمّم الخدمة</a>
+        <a href="/Oversight/DemoGuide" class="btn btn-outline-primary"><i class="fas fa-presentation me-2"></i>سيناريو العرض الحي</a>
+        <a href="/Oversight/Audit" class="btn btn-outline-dark"><i class="fas fa-file-signature me-2"></i>سجل التدقيق</a>
+        <a href="/NationalIdentity/Index" class="btn btn-outline-success"><i class="fas fa-id-card me-2"></i>ابدأ من تحرى الأحقية</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-6"><div class="national-kpi"><div class="kpi-num">@ViewBag.Beneficiaries</div><div class="kpi-label">منتفع مسجّل بالبطاقة</div></div></div>
+        <div class="col-md-2 col-6"><div class="national-kpi"><div class="kpi-num">@ViewBag.Protocols</div><div class="kpi-label">بروتوكول علاجي نشط</div></div></div>
+        <div class="col-md-2 col-6"><div class="national-kpi ok"><div class="kpi-num">@ViewBag.Delivered</div><div class="kpi-label">صرف مُسلّم بـ OTP وتوقيع</div></div></div>
+        <div class="col-md-2 col-6"><div class="national-kpi warn"><div class="kpi-num">@ViewBag.PendingDoctor</div><div class="kpi-label">بانتظار موافقة الدكتور</div></div></div>
+        <div class="col-md-2 col-6"><div class="national-kpi bad"><div class="kpi-num">@ViewBag.Blocked</div><div class="kpi-label">موقوف بوابة منع التلاعب</div></div></div>
+        <div class="col-md-2 col-6"><div class="national-kpi @(chain.valid ? "ok" : "bad")"><div class="kpi-num" style="font-size:1.1rem">@(chain.valid ? "سليم ✓" : "مكسور ✗")</div><div class="kpi-label">سلسلة التدقيق (@chain.checkedCount حدث)</div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-clipboard-list me-2 text-primary"></i>آخر طلبات الصرف</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm national-table">
+                        <thead><tr><th>الكود</th><th>المنتفع</th><th>الحالة</th><th>الملاحظة</th></tr></thead>
+                        <tbody>
+                        @foreach (var r in recent)
+                        {
+                            <tr>
+                                <td><a href="/Refill/Track?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
+                                <td>@r.Beneficiary?.FullNameTriple</td>
+                                <td><span class="stage-badge stage-@r.Status">@r.Status</span></td>
+                                <td class="small">@(r.BlockReason ?? r.RejectionReason ?? r.DeliveryMethod)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card mb-3">
+                <h5 class="mb-3"><i class="fas fa-ban me-2 text-danger"></i>أسباب الإيقاف التلقائي</h5>
+                @foreach (var g in blockedReasons)
+                {
+                    <div class="small border-bottom py-2"><span class="badge bg-danger">@g.Count</span> @g.Reason</div>
+                }
+                @if (!blockedReasons.Any()) { <p class="small text-muted mb-0">لا توجد حالات موقوفة بعد.</p> }
+                <hr>
+                <a href="/Refill/SimulateFraud" class="btn btn-sm btn-outline-danger w-100">جرّب محاولة تلاعب الآن</a>
+            </div>
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-file-signature me-2 text-primary"></i>آخر أحداث التدقيق</h5>
+                @foreach (var e in lastEvents)
+                {
+                    <div class="border-bottom py-2 small">
+                        <b>@e.Action</b> <span class="badge bg-light text-dark">@e.ActorType</span><br>
+                        <span class="text-muted">@e.Timestamp.ToString("HH:mm:ss") • @e.Details</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

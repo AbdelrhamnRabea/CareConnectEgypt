@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "الإيصال الرسمي | كود الاستعلام";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var booking = ViewBag.Booking as CareConnectEgypt.Models.ClinicSlotBooking;
+    var refill = ViewBag.Refill as CareConnectEgypt.Models.RefillRequest;
+    var person = ViewBag.Beneficiary as CareConnectEgypt.Models.Beneficiary;
+    var code = booking?.BookingCode ?? refill?.ReferenceCode ?? "";
+}
+<div dir="rtl" class="national-page">
+    <div class="receipt-box">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h3 class="mb-0">CareConnect Egypt</h3>
+                <div class="text-muted small">إيصال @(booking != null ? "حجز كشف إلزامي" : "صرف علاج متكرر / توصيل")</div>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-primary fs-6">@code</span>
+                <div class="small text-muted mt-1">كود الاستعلام الرسمي</div>
+            </div>
+        </div>
+        <hr>
+        @if (person != null)
+        {
+            <div class="row g-2 small mb-3">
+                <div class="col-md-4"><b>المنتفع:</b> @person.FullNameTriple</div>
+                <div class="col-md-4"><b>الرقم القومي:</b> @EgyptianNationalId.Mask(person.SSN)</div>
+                <div class="col-md-4"><b>قانون الانتفاع:</b> @person.LawOfEntitlement</div>
+                <div class="col-md-6"><b>البطاقة العلاجية:</b> @person.HealthCardNumber</div>
+                <div class="col-md-6"><b>العيادة التابعة:</b> @person.AssignedClinic</div>
+            </div>
+        }
+        @if (booking != null)
+        {
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><th>الموعد</th><td>@booking.SlotDate.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                    <tr><th>التخصص / الطبيب</th><td>@booking.Specialty — @booking.DoctorName</td></tr>
+                    <tr><th>الطاقة الاستيعابية</th><td>@booking.BookedCount من @booking.Capacity (المتبقي @(booking.Capacity - booking.BookedCount))</td></tr>
+                    <tr><th>تسجيل الجهاز / IP</th><td>@booking.DeviceInfo • @booking.IpAddress</td></tr>
+                </tbody>
+            </table>
+        }
+        @if (refill != null)
+        {
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><th>حالة الطلب</th><td><span class="stage-badge stage-@refill.Status">@refill.Status</span></td></tr>
+                    <tr><th>طريقة الاستلام</th><td>@refill.DeliveryMethod</td></tr>
+                    <tr><th>العنوان</th><td>@refill.DeliveryAddress</td></tr>
+                    <tr><th>جهة التوصيل / التتبّع</th><td>@(string.IsNullOrEmpty(refill.Carrier) ? "يُحدد بعد الموافقة" : $"{refill.Carrier} • {refill.TrackingNumber}") </td></tr>
+                    <tr><th>إثبات الهوية والحياة</th><td>@(refill.IdentityConfirmed ? $"مؤكد ({refill.ProofOfLifeMethod})" : "غير مؤكد")</td></tr>
+                    <tr><th>قرار الدكتور</th><td>@(string.IsNullOrEmpty(refill.DoctorDecisionNotes) ? "بانتظار المراجعة" : refill.DoctorDecisionNotes)</td></tr>
+                    <tr><th>إثبات الاستلام</th><td>@(refill.DeliveredAt.HasValue ? $"تم في {refill.DeliveredAt.Value:yyyy-MM-dd HH:mm} بـ OTP وتوقيع «{refill.RecipientName}»" : "لم يتم بعد")</td></tr>
+                    @if (!string.IsNullOrEmpty(refill.BlockReason)) { <tr><th>سبب الإيقاف</th><td class="text-danger fw-bold">@refill.BlockReason</td></tr> }
+                </tbody>
+            </table>
+        }
+        <div class="mt-4 small text-muted d-flex justify-content-between no-print">
+            <span>كل خطوة موثّقة بسجل تدقيق موقّع بسلسلة Hash</span>
+            <div>
+                <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="fas fa-print me-1"></i>طباعة / حفظ PDF</button>
+                <a href="/NationalIdentity/Track" class="btn btn-sm btn-outline-secondary">استعلام برمز آخر</a>
+            </div>
+        </div>
+    </div>
+</div>

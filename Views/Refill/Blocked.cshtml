@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "تم إيقاف الصرف";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var request = ViewBag.Request as CareConnectEgypt.Models.RefillRequest;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero" style="background:linear-gradient(135deg,#7f1d1d,#b3261e)">
+        <span class="badge bg-light text-danger mb-2">@ViewBag.Code</span>
+        <h2><i class="fas fa-ban me-2"></i>تم إيقاف طلب الصرف تلقائياً</h2>
+        <p>النظام بيوقف الصرف قبل ما الدواء يخرج من الصيدلية، وبيسجّل المحاولة في سجل التدقيق الموقّع.</p>
+    </div>
+    <div class="national-card">
+        <div class="alert alert-danger fs-5"><i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Reason</div>
+        @if (request != null)
+        {
+            <p class="small text-muted mb-2">رقم المحاولة الموثّقة: <b>@request.ReferenceCode</b> • الحالة: <span class="stage-badge stage-Blocked">@request.Status</span></p>
+            <a href="/Oversight/Audit" class="btn btn-outline-danger btn-sm"><i class="fas fa-file-signature me-1"></i>شاهد الحدث في سجل التدقيق</a>
+        }
+        <a href="/NationalIdentity/Beneficiary" class="btn btn-outline-secondary btn-sm ms-2">← العودة لملف المنتفع</a>
+    </div>
+</div>

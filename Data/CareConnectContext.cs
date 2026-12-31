@@ -20,6 +20,16 @@ namespace CareConnectEgypt.Data
 		public DbSet<ForumPost> ForumPosts => Set<ForumPost>();
 		public DbSet<Comment> Comments => Set<Comment>();
 
+		// National identity & chronic-care refill module
+		public DbSet<Beneficiary> Beneficiaries => Set<Beneficiary>();
+		public DbSet<GuardianContact> GuardianContacts => Set<GuardianContact>();
+		public DbSet<TreatmentProtocol> TreatmentProtocols => Set<TreatmentProtocol>();
+		public DbSet<RefillRequest> RefillRequests => Set<RefillRequest>();
+		public DbSet<ClinicSlotBooking> ClinicSlotBookings => Set<ClinicSlotBooking>();
+		public DbSet<MedicalDocument> MedicalDocuments => Set<MedicalDocument>();
+		public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+		public DbSet<InstitutionRequirement> InstitutionRequirements => Set<InstitutionRequirement>();
+
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			modelBuilder.Entity<User>().Ignore(u => u.Medicines);
@@ -87,6 +97,35 @@ namespace CareConnectEgypt.Data
 				.WithOne()
 				.HasForeignKey(c => c.PostId)
 				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<Beneficiary>().HasIndex(b => b.SSN).IsUnique();
+			modelBuilder.Entity<GuardianContact>()
+				.HasOne(g => g.Beneficiary)
+				.WithMany()
+				.HasForeignKey(g => g.BeneficiaryId)
+				.OnDelete(DeleteBehavior.Cascade);
+			modelBuilder.Entity<TreatmentProtocol>()
+				.HasOne(p => p.Beneficiary)
+				.WithMany()
+				.HasForeignKey(p => p.BeneficiaryId)
+				.OnDelete(DeleteBehavior.Cascade);
+			modelBuilder.Entity<RefillRequest>().HasIndex(r => r.ReferenceCode).IsUnique();
+			modelBuilder.Entity<RefillRequest>()
+				.HasOne(r => r.Beneficiary)
+				.WithMany()
+				.HasForeignKey(r => r.BeneficiaryId)
+				.OnDelete(DeleteBehavior.Restrict);
+			modelBuilder.Entity<ClinicSlotBooking>()
+				.HasOne(b => b.Beneficiary)
+				.WithMany()
+				.HasForeignKey(b => b.BeneficiaryId)
+				.OnDelete(DeleteBehavior.Restrict);
+			modelBuilder.Entity<MedicalDocument>()
+				.HasOne(d => d.Beneficiary)
+				.WithMany()
+				.HasForeignKey(d => d.BeneficiaryId)
+				.OnDelete(DeleteBehavior.Cascade);
+			modelBuilder.Entity<AuditEvent>().HasIndex(a => a.Timestamp);
 		}
 	}
 }

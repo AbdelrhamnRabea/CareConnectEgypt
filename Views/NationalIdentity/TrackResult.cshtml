@@ -1,0 +1,48 @@
+@model CareConnectEgypt.Models.RefillRequest
+@{
+    ViewData["Title"] = "نتيجة الاستعلام | " + Model.ReferenceCode;
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var person = ViewBag.Beneficiary as CareConnectEgypt.Models.Beneficiary;
+    var protocol = ViewBag.Protocol as CareConnectEgypt.Models.TreatmentProtocol;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <span class="badge stage-badge stage-@Model.Status mb-2">@Model.Status</span>
+        <h2>طلب @Model.ReferenceCode</h2>
+        <p>مسار الصرف والتوصيل من لحظة الطلب لحد إثبات الاستلام، موثّق في سجل التدقيق.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="national-card">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr><th>المنتفع</th><td>@person?.FullNameTriple (@EgyptianNationalId.Mask(person?.SSN ?? ""))</td></tr>
+                        <tr><th>البروتوكول</th><td>@protocol?.Diagnosis — @protocol?.Medicines</td></tr>
+                        <tr><th>مقدّم الطلب</th><td>@Model.RequestedBy • @Model.RequesterPhone</td></tr>
+                        <tr><th>طريقة الاستلام</th><td>@Model.DeliveryMethod</td></tr>
+                        <tr><th>العنوان</th><td>@Model.DeliveryAddress</td></tr>
+                        <tr><th>إثبات الهوية / الحياة</th><td>@(Model.IdentityConfirmed ? $"مؤكد ({Model.ProofOfLifeMethod})" : "غير مؤكد")</td></tr>
+                        <tr><th>قرار الدكتور</th><td>@(string.IsNullOrEmpty(Model.DoctorDecisionNotes) ? "بانتظار المراجعة" : Model.DoctorDecisionNotes)</td></tr>
+                        <tr><th>الجهة / رقم التتبّع</th><td>@(string.IsNullOrEmpty(Model.TrackingNumber) ? "يُحدد بعد التجهيز" : $"{Model.Carrier} • {Model.TrackingNumber}")</td></tr>
+                        <tr><th>إثبات الاستلام</th><td>@(Model.DeliveredAt.HasValue ? $"{Model.DeliveredAt.Value:yyyy-MM-dd HH:mm} • OTP مؤكد • توقيع {Model.RecipientName}" : "لم يتم الاستلام بعد")</td></tr>
+                        @if (!string.IsNullOrEmpty(Model.BlockReason)) { <tr><th>سبب الإيقاف</th><td class="text-danger fw-bold">@Model.BlockReason</td></tr> }
+                    </tbody>
+                </table>
+                <a href="/NationalIdentity/Receipt?code=@Model.ReferenceCode" class="btn btn-primary btn-sm"><i class="fas fa-print me-1"></i>الإيصال القابل للطباعة</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="national-card">
+                <h5 class="mb-3"><i class="fas fa-file-signature me-2 text-primary"></i>أحداث التدقيق الخاصة بالطلب</h5>
+                @if (ViewBag.SmsPreview != null) { <div class="alert alert-info small">@ViewBag.SmsPreview</div> }
+                @foreach (var e in (ViewBag.Events as List<CareConnectEgypt.Models.AuditEvent> ?? new()))
+                {
+                    <div class="border-bottom py-2 small">
+                        <b>@e.Action</b> <span class="badge bg-light text-dark">@e.ActorType</span><br>
+                        <span class="text-muted">@e.Timestamp.ToString("yyyy-MM-dd HH:mm:ss") • @e.Details</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

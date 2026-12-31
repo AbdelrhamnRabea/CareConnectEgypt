@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "موافقات الدكتور على الصرف المتكرر";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var pending = ViewBag.Pending as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var history = ViewBag.History as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var isDoctor = ViewBag.IsDoctor is bool d && d;
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-user-md me-2"></i> موافقة الدكتور على الصرف دون حضور</h2>
+        <p>الدكتور هو اللي بيقرر: هل البروتوكول مستقر ويُصرّف دورة واحدة للمريض غير القادر، ولا لازم يحضر للكشف. @(isDoctor ? "" : "（وضع العرض: سجّل دخول كطبيب لتقييد الموافقة باسمك، أو استخدم الأزرار للمعاينة）")</p>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["InfoMessage"] != null) { <div class="alert alert-info">@TempData["InfoMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3"><i class="fas fa-clock me-2 text-warning"></i>بانتظار قرار الدكتور (@pending.Count)</h5>
+        @foreach (var r in pending)
+        {
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+                    <b>@r.ReferenceCode — @r.Beneficiary?.FullNameTriple</b>
+                    <span class="badge @(r.IdentityConfirmed ? "bg-success" : "bg-danger")">
+                        @(r.IdentityConfirmed ? "OTP + إثبات حياة مؤكد" : "غير مؤكد — ممنوع الموافقة")
+                    </span>
+                </div>
+                <div class="small">مقدّم الطلب: @r.RequestedBy • @r.DeliveryMethod • @r.DeliveryAddress</div>
+                <div class="small text-muted">إثبات الحياة: @r.ProofOfLifeMethod • @r.CreatedDate.ToString("yyyy-MM-dd HH:mm")</div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <form asp-action="DoctorApprove" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <input type="text" name="doctorNotes" class="form-control form-control-sm d-inline-block" style="width:320px" placeholder="ملاحظة الموافقة (اختياري)">
+                        <button class="btn btn-sm btn-success" type="submit"><i class="fas fa-check me-1"></i>موافقة على دورة واحدة</button>
+                    </form>
+                    <form asp-action="DoctorReject" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <input type="text" name="doctorNotes" class="form-control form-control-sm d-inline-block" style="width:260px" placeholder="سبب الرفض">
+                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fas fa-times me-1"></i>رفض وإحالة للكشف</button>
+                    </form>
+                </div>
+            </div>
+        }
+        @if (!pending.Any()) { <p class="text-muted mb-0">لا توجد طلبات بانتظار الموافقة حالياً. جرّب <a href="/Refill/Create">إنشاء طلب جديد</a> بعد تحرى الأحقية.</p> }
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">سجل القرارات والطلبات (@history.Count)</h5>
+        <div class="table-responsive">
+            <table class="table table-sm national-table">
+                <thead><tr><th>الكود</th><th>المنتفع</th><th>الحالة</th><th>القرار / السبب</th></tr></thead>
+                <tbody>
+                @foreach (var r in history)
+                {
+                    <tr>
+                        <td><a href="/Refill/Track?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
+                        <td>@r.Beneficiary?.FullNameTriple</td>
+                        <td><span class="stage-badge stage-@r.Status">@r.Status</span></td>
+                        <td class="small">@(r.DoctorDecisionNotes ?? r.BlockReason ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
