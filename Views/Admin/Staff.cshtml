@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "إدارة حسابات الفريق";
+    Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
+    var staff = ViewBag.Staff as List<CareConnectEgypt.Models.User> ?? new();
+    var roles = new[] { "Pharmacy", "Courier", "Oversight", "Admin", "Patient" };
+}
+<div dir="rtl" class="national-page">
+    <div class="national-hero">
+        <h2><i class="fas fa-users-gear me-2"></i>حسابات الفريق والأدوار</h2>
+        <p>الصيدلية والمندوب والرقابة والأدمن حسابات مستقلة، وكل دور بيشوف اللي يخصه بس. عدد المرضى المسجلين: @ViewBag.PatientsCount</p>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+    <div class="national-card mb-4">
+        <h5 class="mb-3">إنشاء حساب فريق</h5>
+        <form asp-action="CreateStaff" method="post" class="row g-2">
+            @Html.AntiForgeryToken()
+            <div class="col-md-2"><input name="firstName" class="form-control" placeholder="الاسم الأول" required /></div>
+            <div class="col-md-2"><input name="lastName" class="form-control" placeholder="اسم العائلة" /></div>
+            <div class="col-md-2"><input name="email" type="email" class="form-control" placeholder="البريد" required /></div>
+            <div class="col-md-2"><input name="password" type="password" class="form-control" placeholder="كلمة المرور" required /></div>
+            <div class="col-md-2"><input name="ssn" class="form-control" placeholder="الرقم القومي" maxlength="14" required /></div>
+            <div class="col-md-2">
+                <select name="role" class="form-select" required>
+                    @foreach (var role in roles) { <option value="@role">@role</option> }
+                </select>
+            </div>
+            <div class="col-md-2"><input name="phoneNumber" class="form-control" placeholder="الموبايل" /></div>
+            <div class="col-md-2"><input name="governate" class="form-control" placeholder="المحافظة" /></div>
+            <div class="col-md-2"><input name="city" class="form-control" placeholder="المدينة" /></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">إنشاء الحساب</button></div>
+        </form>
+    </div>
+
+    <div class="national-card">
+        <h5 class="mb-3">الفريق الحالي (@staff.Count)</h5>
+        <div class="cc-searchbar">
+            <input type="search" class="form-control" id="staffSearch" placeholder="دور بالاسم أو البريد…" aria-label="بحث في الفريق">
+            <select class="form-select" id="staffRoleFilter" aria-label="فلترة بالدور">
+                <option value="">كل الأدوار</option>
+                @foreach (var role in roles) { <option value="@role">@role</option> }
+            </select>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm national-table">
+                <thead><tr><th>الاسم</th><th>البريد</th><th>الرقم القومي</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                @foreach (var u in staff)
+                {
+                    <tr data-search="@u.FullName @u.Email" data-role="@u.Role">
+                        <td>@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td>@EgyptianNationalId.Mask(u.SSN)</td>
+                        <td><span class="badge bg-primary">@u.Role</span></td>
+                        <td>@(u.IsActive ? "مفعّل" : "موقوف")</td>
+                        <td>
+                            <form asp-action="ChangeStaffRole" method="post" class="d-inline-flex gap-1" onsubmit="return confirm('تأكيد تغيير دور هذا الحساب؟ هيتغيّر اللي يقدر يشوفه فورًا.');">
+                                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@u.Id" />
+                                <select name="role" class="form-select form-select-sm">
+                                    @foreach (var role in roles)
+                                    {
+                                        <option value="@role" selected="@(role == u.Role)">@role</option>
+                                    }
+                                </select>
+                                <button class="btn btn-sm btn-outline-primary" type="submit">تغيير الدور</button>
+                            </form>
+                            <form asp-action="ToggleStaffActive" method="post" class="d-inline" onsubmit="return confirm('@(u.IsActive ? "إيقاف هذا الحساب؟ هيتلغي دخوله فورًا." : "تفعيل هذا الحساب؟")');">
+                                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@u.Id" />
+                                <button class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">
+                                    @(u.IsActive ? "إيقاف" : "تفعيل")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){var q=document.getElementById('staffSearch'),f=document.getElementById('staffRoleFilter');
+function apply(){document.querySelectorAll('tr[data-search]').forEach(function(r){
+ r.style.display=(!q.value||r.dataset.search.includes(q.value.trim()))&&(!f.value||r.dataset.role===f.value)?'':'none';});}
+q&&q.addEventListener('input',apply);f&&f.addEventListener('change',apply);})();
+</script>

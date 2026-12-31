@@ -1,4 +1,4 @@
-﻿@model HealthCalculator
+@model HealthCalculator
 @{
     ViewData["Title"] = "حاسبة السعرات الحرارية و مؤشر BMI";
 }
@@ -101,6 +101,7 @@
 <body class="body">
     <div class="container">
         <div class="form">
+            <div class="cc-disclaimer" dir="rtl">مؤشر كتلة الجسم رقم إرشادي عام، ومش تشخيص. لو النتيجة مقلقة أو عندك مرض مزمن، راجع دكتورك.</div>
             <form class="card"  asp-action="Calculate" method="post" dir="rtl">
                 <label>الوزن (كجم):</label>
                 <input type="number" step="0.5" name="Weight" required />

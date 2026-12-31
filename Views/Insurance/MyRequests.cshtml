@@ -1,4 +1,4 @@
-﻿@model List<InsuranceRequest>
+@model List<InsuranceRequest>
 @{
     ViewData["Title"] = "طلباتي";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -145,7 +145,7 @@
 
     @if (Model == null || !Model.Any())
     {
-        <div class="no-requests">
+        <div class="no-requests cc-empty">
             <div class="mb-4">
                 <i class="fas fa-file-medical text-muted" style="font-size: 4rem;"></i>
             </div>
@@ -213,6 +213,30 @@
                                     <div class="small">@request.DoctorResponse</div>
                                 </div>
                             }
+
+                            <div class="cc-next-step" dir="rtl">
+                                @switch (request.Status)
+                                {
+                                    case InsuranceRequest.RequestStatuses.Pending:
+                                        <span>الخطوة الجاية: طلبك وصل ولسه ما اتراجعش — تقدر تعدّله لحد ما يبدأ الدكتور المراجعة.</span>
+                                        break;
+                                    case InsuranceRequest.RequestStatuses.UnderReview:
+                                        <span>الخطوة الجاية: الدكتور بيراجع طلبك دلوقتي، وهيوصلك الرد هنا.</span>
+                                        break;
+                                    case InsuranceRequest.RequestStatuses.NeedsModification:
+                                        <span>الخطوة الجاية: الدكتور طلب تعديل — افتح الطلب وكمّل المطلوب وبعدين ابعته تاني.</span>
+                                        break;
+                                    case InsuranceRequest.RequestStatuses.Accepted:
+                                        <span>الخطوة الجاية: طلبك اتقبل — شوف التفاصيل وميعاد ومكان الكشف.</span>
+                                        break;
+                                    case InsuranceRequest.RequestStatuses.Rejected:
+                                        <span>الخطوة الجاية: شوف سبب الرفض في رد الدكتور، وتقدر تقدّم طلب جديد بعد تصحيح السبب.</span>
+                                        break;
+                                    default:
+                                        <span>تابع حالة الطلب من هنا.</span>
+                                        break;
+                                }
+                            </div>
 
                             <!-- Action Buttons -->
                             <div class="mt-4 d-flex gap-2 flex-wrap">

@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "لوحة الرقابة | CareConnect Egypt";
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
     var chain = ((bool valid, int checkedCount, int brokenId))ViewBag.Chain;
@@ -13,6 +13,7 @@
         <h2><i class="fas fa-tachometer-alt me-2"></i>لوحة الرقابة العليا</h2>
         <p>مؤشرات حيّة من قاعدة البيانات: الصرف المتكرر، الحالات الموقوفة، إثباتات الاستلام، وسلامة سجل التدقيق الموقّع بسلسلة Hash.</p>
     </div>
+    <div class="cc-next-step">راجع الحالات الموقوفة وبانتظار الدكتور الأول، وبعدها سلامة سجل التدقيق.</div>
 
     <div class="d-flex flex-wrap gap-2 mb-4 no-print">
         <a href="/Oversight/Institutions" class="btn btn-primary"><i class="fas fa-handshake me-2"></i>المطلوب من المؤسسات عشان نعمّم الخدمة</a>
@@ -42,7 +43,7 @@
                         {
                             <tr>
                                 <td><a href="/Refill/Track?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
-                                <td>@r.Beneficiary?.FullNameTriple</td>
+                                <td>@CurrentActor.MaskName(r.Beneficiary?.FullNameTriple)</td>
                                 <td><span class="stage-badge stage-@r.Status">@r.Status</span></td>
                                 <td class="small">@(r.BlockReason ?? r.RejectionReason ?? r.DeliveryMethod)</td>
                             </tr>
@@ -61,7 +62,7 @@
                 }
                 @if (!blockedReasons.Any()) { <p class="small text-muted mb-0">لا توجد حالات موقوفة بعد.</p> }
                 <hr>
-                <a href="/Refill/SimulateFraud" class="btn btn-sm btn-outline-danger w-100">جرّب محاولة تلاعب الآن</a>
+                @if (CurrentActor.Is(Context, Roles.Admin) || DemoMode.IsEnabled) { <a href="/Refill/SimulateFraud" class="btn btn-sm btn-outline-danger w-100">جرّب محاولة تلاعب الآن</a> }
             </div>
             <div class="national-card">
                 <h5 class="mb-3"><i class="fas fa-file-signature me-2 text-primary"></i>آخر أحداث التدقيق</h5>

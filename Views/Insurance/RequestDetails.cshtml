@@ -4,6 +4,7 @@
 }
 
 <div class="container mt-4" style="direction: rtl; text-align: right;">
+<div class="cc-next-step">راجع المستندات المرفقة وحالة الطلب، والخطوة الجاية بتتحدد حسب رد الدكتور.</div>
     <div class="row">
         <div class="col-12">
             <!-- Header -->
@@ -126,7 +127,7 @@
                                         <div class="border rounded p-3 text-center">
                                             <i class="fas fa-file-alt fa-3x text-primary mb-2"></i>
                                             <h6>شهادة الميلاد</h6>
-                                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                            <a href="@Url.Action("DownloadAttachment", "Insurance", new { id = Model.Id, kind = "birth" })" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-download me-1"></i>تحميل
                                             </a>
                                         </div>
@@ -138,7 +139,7 @@
                                         <div class="border rounded p-3 text-center">
                                             <i class="fas fa-prescription-bottle-alt fa-3x text-success mb-2"></i>
                                             <h6>الروشتة الطبية</h6>
-                                            <a href="#" class="btn btn-outline-success btn-sm">
+                                            <a href="@Url.Action("DownloadAttachment", "Insurance", new { id = Model.Id, kind = "prescription" })" class="btn btn-outline-success btn-sm">
                                                 <i class="fas fa-download me-1"></i>تحميل
                                             </a>
                                         </div>

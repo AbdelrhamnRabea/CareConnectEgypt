@@ -2,9 +2,10 @@
     ViewData["Title"] = "احجز موعد";
 }
 
-<div class="container mt-5" style="direction: rtl; text-align: right;">
+<div class="container mt-5" style="direction: rtl; text-align: right;"><div class="container mt-5"><div class="cc-next-step">املأ بياناتك وهنراجع الطلب. للحجز الفوري بمواعيد حقيقية استخدم <a href="/Clinic/AllClinics">بحث العيادات</a>.</div>
     <h2 class="text-center mb-4">احجز موعدك الآن</h2>
     <form method="post" action="/Home/SubmitBooking">
+                        @Html.AntiForgeryToken()
         <div class="mb-3">
             <label for="name" class="form-label">الاسم</label>
             <input type="text" class="form-control" id="name" name="Name" placeholder="ادخل اسمك" required />

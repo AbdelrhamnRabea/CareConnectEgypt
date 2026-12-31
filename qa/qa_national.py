@@ -61,7 +61,7 @@ def main():
 
     # 1) تحرى أحقية الانتفاع (حالة سليمة)
     st, loc, _ = cit.post('/NationalIdentity/Index', '/NationalIdentity/Eligibility',
-                          {'ssn': '28503120123456', 'lawOfEntitlement': 'معاشات', 'fullNameTriple': 'حنان ابراهيم عمر'})
+                          {'ssn': '28503120123456', 'lawOfEntitlement': 'معاشات', 'fullNameTriple': 'هبة وليد الشاذلي'})
     check('eligibility Hanan', st == 302 and loc == '/NationalIdentity/Beneficiary', f'{st} {loc}')
     st, _, html = cit.get('/NationalIdentity/Beneficiary')
     check('beneficiary card', st == 200 and 'HIO-10023456' in html and 'مؤهل' in html)
@@ -110,7 +110,7 @@ def main():
 
     # 6) إثبات الاستلام: OTP خاطئ يرفض، والرقم القومي غير المطابق يرفض، ثم الاستلام الصحيح يقفل الطلب
     st, _, html = ops.post(f'/Refill/ConfirmDelivery?id={req_id}', '/Refill/ConfirmDelivery',
-                           {'id': str(req_id), 'deliveryOtp': '000000', 'recipientName': 'حنان ابراهيم عمر',
+                           {'id': str(req_id), 'deliveryOtp': '000000', 'recipientName': 'هبة وليد الشاذلي',
                             'recipientSSN': '28503120123456', 'recipientSignature': 'توقيع حنان'})
     check('wrong delivery OTP rejected', st == 200 and 'غير صحيح' in html)
     st, _, html = ops.post(f'/Refill/ConfirmDelivery?id={req_id}', '/Refill/ConfirmDelivery',
@@ -118,8 +118,8 @@ def main():
                             'recipientSSN': '29901010123456', 'recipientSignature': 'توقيع طرف آخر'})
     check('recipient mismatch blocked', st == 200 and 'لا يطابق' in html)
     st, loc, _ = ops.post(f'/Refill/ConfirmDelivery?id={req_id}', '/Refill/ConfirmDelivery',
-                          {'id': str(req_id), 'deliveryOtp': row['DeliveryOtp'], 'recipientName': 'حنان ابراهيم عمر',
-                           'recipientSSN': '28503120123456', 'recipientSignature': 'توقيع إلكتروني: حنان ابراهيم عمر'})
+                          {'id': str(req_id), 'deliveryOtp': row['DeliveryOtp'], 'recipientName': 'هبة وليد الشاذلي',
+                           'recipientSSN': '28503120123456', 'recipientSignature': 'توقيع إلكتروني: هبة وليد الشاذلي'})
     check('delivery confirmed', st == 302 and '/NationalIdentity/Receipt' in (loc or ''), f'{st} {loc}')
     row = db('select Status,DeliveredAt,DeliveryOtpVerified,RecipientSignature from RefillRequests where Id=?', req_id)[0]
     check('delivered in db', row['Status'] == 'Delivered' and row['DeliveryOtpVerified'] == 1 and row['DeliveredAt'])

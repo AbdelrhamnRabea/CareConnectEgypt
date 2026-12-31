@@ -1,4 +1,4 @@
-using CareConnectEgypt.Models;
+﻿using CareConnectEgypt.Models;
 using CareConnectEgypt.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -50,6 +50,13 @@ namespace CareConnectEgypt.Data
                     ""DeliveredAt"" TEXT NULL, ""DeviceInfo"" TEXT NOT NULL, ""IpAddress"" TEXT NOT NULL,
                     ""DoctorDecisionNotes"" TEXT NOT NULL, ""DoctorDecisionDate"" TEXT NULL,
                     ""CreatedDate"" TEXT NOT NULL, ""UpdatedDate"" TEXT NOT NULL,
+                    ""AssignedPharmacyUserId"" INTEGER NULL, ""AssignedCourierUserId"" INTEGER NULL,
+                    ""SealCode"" TEXT NOT NULL DEFAULT '', ""PharmacyPreparedAt"" TEXT NULL,
+                    ""CourierAcceptedAt"" TEXT NULL, ""OutForDeliveryAt"" TEXT NULL,
+                    ""DeliveryOtpExpiresAt"" TEXT NULL, ""DeliveryOtpAttempts"" INTEGER NOT NULL DEFAULT 0,
+                    ""DeliveryFailureReason"" TEXT NOT NULL DEFAULT '', ""DeliveryFailedAt"" TEXT NULL,
+                    ""ReturnedAt"" TEXT NULL, ""SealMismatchCount"" INTEGER NOT NULL DEFAULT 0,
+                    ""LastExceptionReason"" TEXT NOT NULL DEFAULT '', ""ExceptionAt"" TEXT NULL,
                     CONSTRAINT ""FK_RefillRequests_Beneficiaries_BeneficiaryId"" FOREIGN KEY (""BeneficiaryId"") REFERENCES ""Beneficiaries"" (""Id"") ON DELETE RESTRICT);",
                 @"CREATE TABLE IF NOT EXISTS ""ClinicSlotBookings"" (
                     ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_ClinicSlotBookings"" PRIMARY KEY AUTOINCREMENT,
@@ -78,6 +85,69 @@ namespace CareConnectEgypt.Data
 
             foreach (var sql in tables)
                 context.Database.ExecuteSqlRaw(sql);
+
+            EnsureRefillDeliveryColumns(context);
+        }
+
+        /// <summary>
+        /// Idempotent upgrade for existing SQLite DBs: adds the delivery-chain
+        /// columns to RefillRequests when missing (PRAGMA table_info check
+        /// before ALTER TABLE) and migrates the legacy PharmacyPrepared stage.
+        /// </summary>
+        private static void EnsureRefillDeliveryColumns(CareConnectContext context)
+        {
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var connection = context.Database.GetDbConnection();
+            var wasOpen = connection.State == System.Data.ConnectionState.Open;
+            if (!wasOpen) connection.Open();
+            try
+            {
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "PRAGMA table_info(\"RefillRequests\");";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                    existing.Add(reader.GetString(1));
+            }
+            finally
+            {
+                if (!wasOpen) connection.Close();
+            }
+
+            var columns = new (string Name, string Definition)[]
+            {
+                ("AssignedPharmacyUserId", "INTEGER NULL"),
+                ("AssignedCourierUserId", "INTEGER NULL"),
+                ("SealCode", "TEXT NOT NULL DEFAULT ''"),
+                ("PharmacyPreparedAt", "TEXT NULL"),
+                ("CourierAcceptedAt", "TEXT NULL"),
+                ("OutForDeliveryAt", "TEXT NULL"),
+                ("DeliveryOtpExpiresAt", "TEXT NULL"),
+                ("DeliveryOtpAttempts", "INTEGER NOT NULL DEFAULT 0"),
+                ("DeliveryFailureReason", "TEXT NOT NULL DEFAULT ''"),
+                ("DeliveryFailedAt", "TEXT NULL"),
+                ("ReturnedAt", "TEXT NULL"),
+                ("SealMismatchCount", "INTEGER NOT NULL DEFAULT 0"),
+                ("LastExceptionReason", "TEXT NOT NULL DEFAULT ''"),
+                ("ExceptionAt", "TEXT NULL"),
+            };
+            foreach (var (name, definition) in columns)
+            {
+                if (!existing.Contains(name))
+                {
+                    // Column names/definitions come from the hard-coded list above, never user input.
+#pragma warning disable EF1002
+                    context.Database.ExecuteSqlRaw(
+                        $"ALTER TABLE \"RefillRequests\" ADD COLUMN \"{name}\" {definition};");
+#pragma warning restore EF1002
+                }
+            }
+
+            // Legacy rows prepared before the seal chain existed.
+            context.Database.ExecuteSqlRaw(
+                "UPDATE \"RefillRequests\" SET \"SealCode\" = 'SEAL-LEGACY-' || \"Id\" " +
+                "WHERE \"Status\" = 'PharmacyPrepared' AND (\"SealCode\" IS NULL OR \"SealCode\" = '');");
+            context.Database.ExecuteSqlRaw(
+                "UPDATE \"RefillRequests\" SET \"Status\" = 'PreparedSealed' WHERE \"Status\" = 'PharmacyPrepared';");
         }
 
         /// <summary>
@@ -115,7 +185,7 @@ namespace CareConnectEgypt.Data
 
             var b1 = new Beneficiary
             {
-                SSN = "28503120123456", LawOfEntitlement = "معاشات", FullNameTriple = "حنان ابراهيم عمر",
+                SSN = "28503120123456", LawOfEntitlement = "معاشات", FullNameTriple = "هبة وليد الشاذلي",
                 HealthCardNumber = "HIO-10023456", CardIssuingCenter = "مركز إصدار البطاقات العلاجية - القاهرة",
                 AssignedClinic = "عيادة التأمين الصحي - مدينة نصر", Governorate = "القاهرة", City = "مدينة نصر",
                 PhoneNumber = "01011112222", LinkedUserId = patient?.Id,
@@ -230,9 +300,9 @@ namespace CareConnectEgypt.Data
                 DeliveryMethod = nameof(RefillRequest.DeliveryChoices.Courier), DeliveryAddress = "12 شارع عباس العقاد، مدينة نصر، القاهرة",
                 Carrier = "مندوب معتمد - صيدلية التأمين", TrackingNumber = "CC-440219",
                 Status = nameof(RefillRequest.RequestStages.Delivered), IdentityConfirmed = true, ProofOfLifeMethod = "OTP موبايل + تأكيد ولي الأمر",
-                OtpCode = "482910", DeliveryOtp = "773412", DeliveryOtpVerified = true,
-                RecipientName = "حنان ابراهيم عمر", RecipientSSN = "28503120123456",
-                RecipientSignature = "توقيع إلكتروني: حنان ابراهيم عمر",
+                OtpCode = CredentialSecurity.HashOtp("482910"), DeliveryOtp = CredentialSecurity.HashOtp("773412"), DeliveryOtpVerified = true,
+                RecipientName = "هبة وليد الشاذلي", RecipientSSN = "28503120123456",
+                RecipientSignature = "توقيع إلكتروني: هبة وليد الشاذلي",
                 DeliveredAt = DateTime.Now.AddDays(-4),
                 DoctorDecisionNotes = "البروتوكول مستقر، يُصرّف دورة واحدة دون حضور.",
                 DoctorDecisionDate = DateTime.Now.AddDays(-6),
@@ -242,12 +312,12 @@ namespace CareConnectEgypt.Data
             var submitted = new RefillRequest
             {
                 ReferenceCode = "RF-2026-0002", BeneficiaryId = b1.Id, ProtocolId = p1.Id, DoctorId = ahmed?.Id,
-                RequestedBy = "المواطنة: حنان ابراهيم عمر", RequesterPhone = "01011112222",
+                RequestedBy = "المواطنة: هبة وليد الشاذلي", RequesterPhone = "01011112222",
                 DeliveryMethod = nameof(RefillRequest.DeliveryChoices.ShippingCompany),
                 DeliveryAddress = "12 شارع عباس العقاد، مدينة نصر، القاهرة",
                 Carrier = "شريك توصيل معتمد (محاكاة)", TrackingNumber = "",
                 Status = nameof(RefillRequest.RequestStages.Submitted), IdentityConfirmed = true, ProofOfLifeMethod = "OTP موبايل + سيلفي بتاريخ اليوم",
-                OtpCode = "193847", CreatedDate = DateTime.Now.AddDays(-1), UpdatedDate = DateTime.Now.AddDays(-1),
+                OtpCode = CredentialSecurity.HashOtp("193847"), CreatedDate = DateTime.Now.AddDays(-1), UpdatedDate = DateTime.Now.AddDays(-1),
                 DeviceInfo = "Demo", IpAddress = "LOCAL"
             };
             var blockedDeath = new RefillRequest
@@ -297,7 +367,7 @@ namespace CareConnectEgypt.Data
             audit.Log("Guard", "RefillGuardService", "BLOCK_EXAM_OVERDUE", "Protocol", p2.Id.ToString(),
                 "تم إيقاف طلب صرف: الكشف الإلزامي الدوري متأخر.");
             audit.Log("Doctor", ahmed?.FullName ?? "د. أحمد حسن", "DOCTOR_APPROVED", "RefillRequest", delivered.ReferenceCode,
-                "موافقة على صرف دورة واحدة دون حضور للمواطنة حنان ابراهيم عمر.");
+                "موافقة على صرف دورة واحدة دون حضور للمواطنة هبة وليد الشاذلي.");
             audit.Log("Delivery", "مندوب معتمد", "DELIVERED_WITH_OTP_SIGNATURE", "RefillRequest", delivered.ReferenceCode,
                 "تم الاستلام بعد التحقق من كود الاستلام وتوقيع المستلم ورقم البطاقة.");
         }

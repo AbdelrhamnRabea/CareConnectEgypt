@@ -3,52 +3,104 @@
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
     var ready = ViewBag.Ready as List<CareConnectEgypt.Models.RefillRequest> ?? new();
     var delivered = ViewBag.Delivered as List<CareConnectEgypt.Models.RefillRequest> ?? new();
+    var couriers = ViewBag.Couriers as List<CareConnectEgypt.Models.User> ?? new();
+    var protocols = ViewBag.Protocols as Dictionary<int, CareConnectEgypt.Models.TreatmentProtocol> ?? new();
+    var isAdmin = ViewBag.IsAdmin is bool a && a;
+    var me = ViewBag.CurrentUserId as int?;
 }
 <div dir="rtl" class="national-page">
     <div class="national-hero">
-        <h2><i class="fas fa-truck me-2"></i>تجهيز الصيدلية والتوصيل وإثبات الاستلام</h2>
-        <p>الدواء ما بيعتبرش «تم تسليمه» بمجرد خروجه من الصيدلية؛ الطلب بيقفل بس بعد OTP الاستلام + توقيع المستلم + مطابقة الرقم القومي.</p>
+        <h2><i class="fas fa-truck me-2"></i>تجهيز الصيدلية وختم الكيس والتوصيل</h2>
+        <p>سلسلة التسليم: تجهيز ← ختم برقم ← إسناد مندوب أو استلام من الشباك. الطلب ما بيقفلش غير بـ OTP الاستلام + رقم قومي المستلم + توقيعه.</p>
+        @if (isAdmin) { <span class="badge bg-warning text-dark">عرض إداري للقراءة بس — التجهيز والختم للصيدلية فقط</span> }
     </div>
     @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["InfoMessage"] != null) { <div class="alert alert-info">@TempData["InfoMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
 
     <div class="national-card mb-4">
         <h5 class="mb-3">طلبات في مسار التجهيز والتوصيل (@ready.Count)</h5>
+        <div class="cc-searchbar"><input type="search" class="form-control" id="pharmacySearch" placeholder="دور برقم الطلب أو اسم المنتفع…" aria-label="بحث في طلبات الصيدلية"></div>
         @foreach (var r in ready)
         {
-            <div class="border rounded p-3 mb-3">
+            var mine = !isAdmin && (r.AssignedPharmacyUserId == null || r.AssignedPharmacyUserId == me);
+            <div class="cc-queue-card" data-search="@r.ReferenceCode @r.Beneficiary?.FullNameTriple">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <b>@r.ReferenceCode — @r.Beneficiary?.FullNameTriple</b>
                     <span class="stage-badge stage-@r.Status">@r.Status</span>
                 </div>
-                <div class="small mt-1">@r.DeliveryMethod • @r.DeliveryAddress • @r.RequesterPhone</div>
-                <div class="small text-muted">الجهة: @(string.IsNullOrEmpty(r.Carrier) ? "تُحدد عند الإخراج" : r.Carrier) @(string.IsNullOrEmpty(r.TrackingNumber) ? "" : "• " + r.TrackingNumber)</div>
-                <div class="mt-2">
-                    @if (r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.OutForDelivery))
+                @if (protocols.TryGetValue(r.ProtocolId, out var protocol))
+                {
+                    <div class="small mt-1"><b>الدواء:</b> @protocol.Medicines — @protocol.Dosage</div>
+                }
+                <div class="small mt-1">@r.DeliveryMethod • @r.DeliveryAddress • @CurrentActor.MaskPhone(r.RequesterPhone)</div>
+                <div class="small text-muted">
+                    @(string.IsNullOrEmpty(r.SealCode) ? "لسه ما اتختمش" : "رقم الختم: " + r.SealCode)
+                    @(string.IsNullOrEmpty(r.Carrier) ? "" : " • المندوب: " + r.Carrier)
+                    @(string.IsNullOrEmpty(r.TrackingNumber) ? "" : " • تتبّع: " + r.TrackingNumber)
+                    @if (r.SealMismatchCount > 0) { <span class="text-danger fw-bold"> • عدم مطابقة ختم ×@r.SealMismatchCount</span> }
+                    @if (!string.IsNullOrEmpty(r.DeliveryFailureReason)) { <span class="text-danger"> • فشل تسليم: @r.DeliveryFailureReason</span> }
+                </div>
+                <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                    @if (mine && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.DoctorApproved))
                     {
-                        <a href="/Refill/ConfirmDelivery?id=@r.Id" class="btn btn-sm btn-success"><i class="fas fa-signature me-1"></i>تأكيد الاستلام (OTP + توقيع)</a>
-                    }
-                    else
-                    {
-                        <form asp-action="Advance" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@r.Id" />
-                            <button class="btn btn-sm btn-primary" type="submit">
-                                @(r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.DoctorApproved) ? "تجهيز الدواء" : "إخراج للتوصيل")
-                            </button>
+                        <form asp-action="StartPreparing" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <button class="btn btn-sm btn-primary" type="submit">بدء التجهيز</button>
                         </form>
                     }
-                    <a href="/Refill/Track?code=@r.ReferenceCode" class="btn btn-sm btn-outline-secondary ms-2">تتبّع</a>
+                    else if (mine && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.PharmacyPreparing))
+                    {
+                        <form asp-action="SealPackage" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <button class="btn btn-sm btn-warning" type="submit">مطابقة وختم الكيس</button>
+                        </form>
+                    }
+                    else if (mine && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.PreparedSealed)
+                             && r.DeliveryMethod == nameof(CareConnectEgypt.Models.RefillRequest.DeliveryChoices.PharmacyPickup))
+                    {
+                        <form asp-action="MarkReadyForPickup" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <button class="btn btn-sm btn-info" type="submit">جاهز للاستلام من الشباك</button>
+                        </form>
+                    }
+                    else if (mine && (r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.PreparedSealed)
+                             || r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.ReturnedToPharmacy))
+                             && r.DeliveryMethod != nameof(CareConnectEgypt.Models.RefillRequest.DeliveryChoices.PharmacyPickup))
+                    {
+                        <form asp-action="AssignCourier" method="post" class="d-inline-flex gap-2">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <select name="courierUserId" class="form-select form-select-sm" required>
+                                <option value="">اختر المندوب</option>
+                                @foreach (var c in couriers) { <option value="@c.Id">@c.FullName</option> }
+                            </select>
+                            <button class="btn btn-sm btn-primary" type="submit">إسناد مندوب</button>
+                        </form>
+                    }
+                    else if (mine && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.ReadyForPickup))
+                    {
+                        <a href="/Refill/ConfirmDelivery?id=@r.Id" class="btn btn-sm btn-success">تسليم من الشباك (OTP + توقيع)</a>
+                    }
+                    else if (mine && r.Status == nameof(CareConnectEgypt.Models.RefillRequest.RequestStages.DeliveryFailed))
+                    {
+                        <form asp-action="ConfirmReturn" method="post" class="d-inline-flex gap-2">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                            <input name="sealCode" class="form-control form-control-sm" placeholder="رقم ختم المرتجع" required />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">استلام المرتجع ومطابقة الختم</button>
+                        </form>
+                    }
+                    <a href="/Refill/Track?code=@r.ReferenceCode" class="btn btn-sm btn-outline-secondary">تتبّع</a>
                 </div>
             </div>
         }
-        @if (!ready.Any()) { <p class="text-muted mb-0">لا توجد طلبات جاهزة للتجهيز. وافق على طلب من <a href="/Refill/DoctorRequests">موافقات الدكتور</a> أولاً.</p> }
+        @if (!ready.Any()) { <div class="cc-empty"><i class="fas fa-pills"></i><h4>لا توجد طلبات معتمدة بانتظار التجهيز</h4><p>أول ما دكتور يوافق على طلب صرف هيظهر هنا.</p></div> }
     </div>
 
     <div class="national-card">
         <h5 class="mb-3">إثباتات الاستلام الموثّقة (@delivered.Count)</h5>
         <div class="table-responsive">
             <table class="table table-sm national-table">
-                <thead><tr><th>الكود</th><th>المنتفع</th><th>المستلم</th><th>التوقيع</th><th>وقت الاستلام</th></tr></thead>
+                <thead><tr><th>الكود</th><th>المنتفع</th><th>المستلم</th><th>الختم</th><th>وقت الاستلام</th></tr></thead>
                 <tbody>
                 @foreach (var r in delivered)
                 {
@@ -56,7 +108,7 @@
                         <td><a href="/NationalIdentity/Receipt?code=@r.ReferenceCode">@r.ReferenceCode</a></td>
                         <td>@r.Beneficiary?.FullNameTriple</td>
                         <td>@r.RecipientName</td>
-                        <td class="small">@r.RecipientSignature</td>
+                        <td class="small">@r.SealCode</td>
                         <td>@r.DeliveredAt?.ToString("yyyy-MM-dd HH:mm")</td>
                     </tr>
                 }
@@ -65,3 +117,8 @@
         </div>
     </div>
 </div>
+
+<script>
+document.getElementById('pharmacySearch')?.addEventListener('input',function(){var q=this.value.trim();
+document.querySelectorAll('[data-search]').forEach(function(el){el.style.display=!q||el.dataset.search.includes(q)?'':'none';});});
+</script>

@@ -1,4 +1,4 @@
-@model CareConnectEgypt.Models.RefillRequest
+﻿@model CareConnectEgypt.Models.RefillRequest
 @{
     ViewData["Title"] = "تتبّع طلب الصرف";
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
@@ -7,11 +7,16 @@
         ["Submitted"] = "تم الطلب — بانتظار تأكيد الهوية وموافقة الدكتور",
         ["DoctorApproved"] = "وافق الدكتور — بانتظار تجهيز الصيدلية",
         ["PharmacyPrepared"] = "جهّزت الصيدلية الدواء حسب البروتوكول",
+        ["PharmacyPreparing"] = "الصيدلية بتجهّز الدواء",
+        ["PreparedSealed"] = "تم تجهيز الدواء وختم الكيس",
+        ["ReadyForPickup"] = "جاهز للاستلام من شباك الصيدلية",
+        ["AssignedCourier"] = "أُسندت الشحنة لمندوب التوصيل",
         ["OutForDelivery"] = "خرج للتوصيل مع المندوب / شركة الشحن",
         ["Delivered"] = "تم الاستلام بـ OTP وتوقيع المستلم",
         ["Blocked"] = "موقوف تلقائياً بوابة منع التلاعب",
         ["DoctorRejected"] = "رفض الدكتور وأحال المريض للكشف",
-        ["DeliveryFailed"] = "فشل التسليم"
+        ["DeliveryFailed"] = "فشل التسليم — الكيس راجع للصيدلية",
+        ["ReturnedToPharmacy"] = "رجع الكيس المختوم للصيدلية"
     };
 }
 <div dir="rtl" class="national-page">
@@ -44,14 +49,53 @@
                         <span class="stage-badge stage-@Model.Status">@Model.Status</span>
                     </div>
                     <div class="fw-bold mb-3">@(labels.ContainsKey(Model.Status) ? labels[Model.Status] : Model.Status)</div>
-                    <div class="national-timeline">
-                        <div class="tl-item"><b>طلب الصرف</b><div class="small text-muted">@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm") • @Model.RequestedBy</div></div>
-                        @if (Model.IdentityConfirmed) { <div class="tl-item"><b>تأكيد الهوية وإثبات الحياة</b><div class="small text-muted">@Model.ProofOfLifeMethod</div></div> }
-                        @if (Model.DoctorDecisionDate.HasValue) { <div class="tl-item"><b>قرار الدكتور: @Model.Status</b><div class="small text-muted">@Model.DoctorDecisionDate.Value.ToString("yyyy-MM-dd HH:mm") • @Model.DoctorDecisionNotes</div></div> }
-                        @if (!string.IsNullOrEmpty(Model.TrackingNumber)) { <div class="tl-item"><b>الشحنة</b><div class="small text-muted">@Model.Carrier • @Model.TrackingNumber</div></div> }
-                        @if (Model.DeliveredAt.HasValue) { <div class="tl-item"><b>إثبات الاستلام</b><div class="small text-muted">@Model.DeliveredAt.Value.ToString("yyyy-MM-dd HH:mm") • OTP مؤكد • توقيع @Model.RecipientName</div></div> }
-                        @if (!string.IsNullOrEmpty(Model.BlockReason)) { <div class="tl-item"><b class="text-danger">إيقاف تلقائي</b><div class="small text-danger">@Model.BlockReason</div></div> }
-                    </div>
+                    @{
+                        var pickup = Model.DeliveryMethod == nameof(CareConnectEgypt.Models.RefillRequest.DeliveryChoices.PharmacyPickup);
+                        var stages = pickup
+                            ? new[] { "Submitted", "DoctorApproved", "PharmacyPreparing", "PreparedSealed", "ReadyForPickup", "Delivered" }
+                            : new[] { "Submitted", "DoctorApproved", "PharmacyPreparing", "PreparedSealed", "AssignedCourier", "OutForDelivery", "Delivered" };
+                        var stageTitles = new Dictionary<string, string>
+                        {
+                            ["Submitted"] = "تم إرسال الطلب",
+                            ["DoctorApproved"] = "وافق الدكتور على الصرف",
+                            ["PharmacyPreparing"] = "الصيدلية بتجهّز الدواء",
+                            ["PreparedSealed"] = "تم تجهيز الدواء وختم الكيس",
+                            ["ReadyForPickup"] = "جاهز للاستلام من الصيدلية",
+                            ["AssignedCourier"] = "أُسندت الشحنة لمندوب التوصيل",
+                            ["OutForDelivery"] = "في الطريق إليك",
+                            ["Delivered"] = "تم الاستلام والتوقيع"
+                        };
+                        var currentIdx = Array.IndexOf(stages, Model.Status);
+                        if (Model.Status == "PharmacyPrepared") { currentIdx = Array.IndexOf(stages, "PreparedSealed"); }
+                        if (Model.Status == "DeliveryFailed" || Model.Status == "ReturnedToPharmacy") { currentIdx = Array.IndexOf(stages, "OutForDelivery"); }
+                    }
+                    @if (Model.Status == "Blocked" || Model.Status == "DoctorRejected")
+                    {
+                        <div class="alert alert-danger">
+                            <b>@(labels.ContainsKey(Model.Status) ? labels[Model.Status] : Model.Status)</b>
+                            @if (!string.IsNullOrEmpty(Model.BlockReason)) { <div>@Model.BlockReason</div> }
+                            <div class="mt-1">الخطوة الجاية: راجع عيادتك التابعة أو تواصل مع خدمة العملاء.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <ol class="cc-timeline">
+                            @for (var i = 0; i < stages.Length; i++)
+                            {
+                                var cls = i < currentIdx || Model.Status == "Delivered" ? "cc-done" : i == currentIdx ? "cc-current" : "";
+                                <li class="@cls">
+                                    <div class="cc-tl-title">@stageTitles[stages[i]]</div>
+                                    @if (stages[i] == "Submitted") { <div class="cc-tl-meta">@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm") • @Model.RequestedBy</div> }
+                                    @if (stages[i] == "DoctorApproved" && Model.DoctorDecisionDate.HasValue) { <div class="cc-tl-meta">@Model.DoctorDecisionDate.Value.ToString("yyyy-MM-dd HH:mm")</div> }
+                                    @if (stages[i] == "PreparedSealed" && Model.PharmacyPreparedAt.HasValue) { <div class="cc-tl-meta">@Model.PharmacyPreparedAt.Value.ToString("yyyy-MM-dd HH:mm")</div> }
+                                    @if (stages[i] == "OutForDelivery" && Model.OutForDeliveryAt.HasValue) { <div class="cc-tl-meta">@Model.OutForDeliveryAt.Value.ToString("yyyy-MM-dd HH:mm") • @Model.Carrier</div> }
+                                    @if (stages[i] == "Delivered" && Model.DeliveredAt.HasValue) { <div class="cc-tl-meta">@Model.DeliveredAt.Value.ToString("yyyy-MM-dd HH:mm") • OTP مؤكد • توقيع @Model.RecipientName</div> }
+                                    @if (i == currentIdx && Model.Status == "DeliveryFailed") { <div class="cc-tl-meta text-danger">فشل التسليم — الكيس راجع للصيدلية، وهنرتب محاولة جديدة.</div> }
+                                    @if (i == currentIdx && Model.Status == "ReturnedToPharmacy") { <div class="cc-tl-meta text-danger">رجع الكيس المختوم للصيدلية لمراجعة الختم وإعادة الإسناد.</div> }
+                                </li>
+                            }
+                        </ol>
+                    }
                     <a href="/NationalIdentity/Receipt?code=@Model.ReferenceCode" class="btn btn-outline-primary btn-sm"><i class="fas fa-print me-1"></i>الإيصال</a>
                 </div>
             </div>

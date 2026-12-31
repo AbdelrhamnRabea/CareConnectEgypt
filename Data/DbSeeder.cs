@@ -1,4 +1,5 @@
 ﻿using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 
 namespace CareConnectEgypt.Data
 {
@@ -7,7 +8,7 @@ namespace CareConnectEgypt.Data
         public static void Seed(CareConnectContext context)
         {
             context.Database.EnsureCreated();
-            NationalDbSeeder.SeedNationalModule(context);
+            NationalDbSeeder.EnsureNationalSchema(context);
 
             var hasUsers = context.Users.Any();
             var hasDoctors = context.Doctors.Any();
@@ -27,7 +28,7 @@ namespace CareConnectEgypt.Data
                         Height = 175,
                         Weight = 75,
                         Email = "admin@careconnect.com",
-                        Password = "Admin@123",
+                        Password = CredentialSecurity.HashPassword("Admin@123"),
                         PhoneNumber = "01000000001",
                         SSN = "30001010000001",
                         Governate = "Cairo",
@@ -51,7 +52,7 @@ namespace CareConnectEgypt.Data
                         DiseasesList = "Hypertension",
                         MedicalHistory = "Hypertension follow up for 5 years",
                         Email = "patient@careconnect.com",
-                        Password = "Patient@123",
+                        Password = CredentialSecurity.HashPassword("Patient@123"),
                         PhoneNumber = "01012345678",
                         SSN = "29801011234567",
                         Governate = "Cairo",
@@ -74,7 +75,7 @@ namespace CareConnectEgypt.Data
                         DiseasesList = "Anemia",
                         MedicalHistory = "Seasonal allergy",
                         Email = "fatma@careconnect.com",
-                        Password = "Patient@123",
+                        Password = CredentialSecurity.HashPassword("Patient@123"),
                         PhoneNumber = "01098765432",
                         SSN = "29505051234567",
                         Governate = "Alexandria",
@@ -97,7 +98,7 @@ namespace CareConnectEgypt.Data
                         DiseasesList = "Diabetes",
                         MedicalHistory = "Type 2 diabetes",
                         Email = "mona@careconnect.com",
-                        Password = "Patient@123",
+                        Password = CredentialSecurity.HashPassword("Patient@123"),
                         PhoneNumber = "01122334455",
                         SSN = "28203031234567",
                         Governate = "Giza",
@@ -124,7 +125,7 @@ namespace CareConnectEgypt.Data
                         ClinicAddress = "12 Abbas El Akkad St, Nasr City",
                         PhoneNumber = "01012345001",
                         Email = "dr.ahmed@careconnect.com",
-                        Password = "Doctor@123",
+                        Password = CredentialSecurity.HashPassword("Doctor@123"),
                         YearsOfExperience = 15,
                         ConsultationFees = 300,
                         WorkType = WorkType.ClinicAndInsurance,
@@ -142,7 +143,7 @@ namespace CareConnectEgypt.Data
                         ClinicAddress = "45 Fawzy Moaz St, Smouha",
                         PhoneNumber = "01012345002",
                         Email = "dr.sara@careconnect.com",
-                        Password = "Doctor@123",
+                        Password = CredentialSecurity.HashPassword("Doctor@123"),
                         YearsOfExperience = 10,
                         ConsultationFees = 250,
                         WorkType = WorkType.ClinicAndInsurance,
@@ -160,7 +161,7 @@ namespace CareConnectEgypt.Data
                         ClinicAddress = "Central Axis, 6th of October",
                         PhoneNumber = "01012345003",
                         Email = "dr.mohamed@careconnect.com",
-                        Password = "Doctor@123",
+                        Password = CredentialSecurity.HashPassword("Doctor@123"),
                         YearsOfExperience = 12,
                         ConsultationFees = 350,
                         WorkType = WorkType.ClinicOnly,
@@ -178,7 +179,7 @@ namespace CareConnectEgypt.Data
                         ClinicAddress = "9 Road 233, Maadi",
                         PhoneNumber = "01012345004",
                         Email = "dr.nour@careconnect.com",
-                        Password = "Doctor@123",
+                        Password = CredentialSecurity.HashPassword("Doctor@123"),
                         YearsOfExperience = 8,
                         ConsultationFees = 200,
                         WorkType = WorkType.ClinicAndInsurance,
@@ -536,6 +537,44 @@ namespace CareConnectEgypt.Data
                     context.SaveChanges();
                 }
             }
+            // Demo staff accounts (pharmacy / courier / oversight). Seeded only
+            // from DbSeeder, which itself only runs when demo seeding is on.
+            SeedDemoStaff(context);
+
+            // National module last so protocols/beneficiaries link to the
+            // seeded doctors and patient account.
+            NationalDbSeeder.SeedNationalModule(context);
+        }
+
+        private static void SeedDemoStaff(CareConnectContext context)
+        {
+            var staff = new[]
+            {
+                new User { FirstName = "Pharmacy", LastName = "Demo", Age = 32, Gender = User.Genders.Female,
+                    BloodType = User.BloodTypes.Oplus, Height = 165, Weight = 62,
+                    Email = "pharmacy@careconnect.com", Password = CredentialSecurity.HashPassword("Pharmacy@123"),
+                    PhoneNumber = "01000000002", SSN = "30001010000002",
+                    Governate = "Cairo", City = "Nasr City", Role = "Pharmacy",
+                    IsActive = true, CreatedDate = DateTime.Now, MedicalHistory = "Demo pharmacy account" },
+                new User { FirstName = "Courier", LastName = "Demo", Age = 29, Gender = User.Genders.Male,
+                    BloodType = User.BloodTypes.Aplus, Height = 178, Weight = 76,
+                    Email = "courier@careconnect.com", Password = CredentialSecurity.HashPassword("Courier@123"),
+                    PhoneNumber = "01000000003", SSN = "30001010000003",
+                    Governate = "Cairo", City = "Nasr City", Role = "Courier",
+                    IsActive = true, CreatedDate = DateTime.Now, MedicalHistory = "Demo courier account" },
+                new User { FirstName = "Oversight", LastName = "Demo", Age = 40, Gender = User.Genders.Female,
+                    BloodType = User.BloodTypes.Bplus, Height = 168, Weight = 68,
+                    Email = "oversight@careconnect.com", Password = CredentialSecurity.HashPassword("Oversight@123"),
+                    PhoneNumber = "01000000004", SSN = "30001010000004",
+                    Governate = "Cairo", City = "Nasr City", Role = "Oversight",
+                    IsActive = true, CreatedDate = DateTime.Now, MedicalHistory = "Demo oversight account" },
+            };
+            foreach (var member in staff)
+            {
+                if (!context.Users.Any(u => u.Email == member.Email))
+                    context.Users.Add(member);
+            }
+            context.SaveChanges();
         }
     }
 }

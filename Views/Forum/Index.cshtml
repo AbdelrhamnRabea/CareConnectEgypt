@@ -94,6 +94,18 @@
 
 <div class="container mt-5 content-rtl">
     <h2 class="text-center mb-4" style="font-size: 22px; color:#3fbbc0;">هنا تجد كل ما تحتاجه من تواصل ورعاية صحية، حيث يلتقي الأطباء والمرضى لتبادل الخبرات الصحية</h2>
+    
+            <div class="cc-disclaimer" dir="rtl"><i class="fas fa-exclamation-triangle me-1"></i> المشاركات هنا تجارب وآراء، ومش بديل عن كشف أو رأي دكتور. لو عندك أعراض خطيرة روح الطوارئ أو اتصل بالإسعاف 123. ولو شفت محتوى مؤذي أو معلومة طبية غلط، بلّغ الإدارة.</div>
+            <div class="cc-searchbar" dir="rtl"><input type="search" class="form-control" id="forumSearch" placeholder="دور في المنشورات…" aria-label="بحث في المنتدى"></div>
+    <div class="cc-chips" role="group" aria-label="تصنيفات المنشورات">
+        <button type="button" class="cc-chip-active" data-forum-filter="">الكل</button>
+        <button type="button" data-forum-filter="ضغط">ضغط الدم</button>
+        <button type="button" data-forum-filter="سكر">السكر</button>
+        <button type="button" data-forum-filter="قلب">القلب</button>
+        <button type="button" data-forum-filter="دواء">الأدوية</button>
+        <button type="button" data-forum-filter="تأمين">التأمين</button>
+    </div>
+    <div class="cc-empty" id="forumEmpty" style="display:none"><i class="fas fa-comments"></i><h4>مفيش منشورات مطابقة</h4><p>جرّب كلمة تانية أو اختار «الكل».</p></div>
     <div class="mb-4">
         @if (userId != null)
         {
@@ -140,8 +152,9 @@
 
 
                 </div>
+                <div class="d-flex justify-content-end"><button type="button" class="cc-report-btn" onclick="alert('شكرًا لتنبيهك. الإبلاغ الرسمي هيتفعّل مع إشراف المنتدى؛ لو المحتوى خطير تواصل مع الإدارة فورًا.')"><i class="fas fa-flag me-1"></i>إبلاغ</button></div>
                 <div class="post-content">
-                    <p>@Html.Raw(post.Content)</p>
+                    <p>@post.Content</p>
                 </div>
                 <!-- قسم التعليقات -->
                 <div class="comments-section mt-3">
@@ -193,6 +206,7 @@
                     @if (userId != null)
                     {
                         <form action="/Forum/AddComment" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="postId" value="@post.Id" />
                             <div class="input-group">
@@ -210,7 +224,7 @@
         }
         @if (!Model.Any())
         {
-            <div class="alert alert-info">لا توجد منشورات إضافية بعد.</div>
+            <div class="cc-empty"><i class="fas fa-comments"></i><h4>لا توجد منشورات بعد</h4><p>كن أول من يشارك تجربته أو سؤاله.</p></div>
         }
     </div>
 </div>
@@ -233,3 +247,14 @@ function openLoginDropdown() {
     }
 }
 </script> 
+<script>
+(function(){var q='',cat='';
+function apply(){var shown=0;document.querySelectorAll('.post-card').forEach(function(el){
+var ok=(!q||el.textContent.includes(q))&&(!cat||el.textContent.includes(cat));
+el.style.display=ok?'':'none';if(ok)shown++;});
+var e=document.getElementById('forumEmpty');if(e)e.style.display=shown?'none':'';}
+document.getElementById('forumSearch')?.addEventListener('input',function(){q=this.value.trim();apply();});
+document.querySelectorAll('[data-forum-filter]').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('[data-forum-filter]').forEach(function(x){x.classList.remove('cc-chip-active')});
+b.classList.add('cc-chip-active');cat=b.getAttribute('data-forum-filter');apply();});});})();
+</script>

@@ -93,10 +93,16 @@ namespace CareConnectEgypt.Models
             DoctorApproved,
             DoctorRejected,
             Blocked,
+            // Legacy stage kept so old rows still parse; migrated to PreparedSealed on startup.
             PharmacyPrepared,
+            PharmacyPreparing,
+            PreparedSealed,
+            ReadyForPickup,
+            AssignedCourier,
             OutForDelivery,
             Delivered,
-            DeliveryFailed
+            DeliveryFailed,
+            ReturnedToPharmacy
         }
 
         public enum DeliveryChoices
@@ -145,6 +151,22 @@ namespace CareConnectEgypt.Models
         public DateTime? DoctorDecisionDate { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public DateTime UpdatedDate { get; set; } = DateTime.Now;
+
+        // سلسلة تسليم الدواء: صيدلية مسندة ← ختم ← مندوب مسند ← إثبات استلام
+        public int? AssignedPharmacyUserId { get; set; }
+        public int? AssignedCourierUserId { get; set; }
+        public string SealCode { get; set; } = string.Empty;
+        public DateTime? PharmacyPreparedAt { get; set; }
+        public DateTime? CourierAcceptedAt { get; set; }
+        public DateTime? OutForDeliveryAt { get; set; }
+        public DateTime? DeliveryOtpExpiresAt { get; set; }
+        public int DeliveryOtpAttempts { get; set; } = 0;
+        public string DeliveryFailureReason { get; set; } = string.Empty;
+        public DateTime? DeliveryFailedAt { get; set; }
+        public DateTime? ReturnedAt { get; set; }
+        public int SealMismatchCount { get; set; } = 0;
+        public string LastExceptionReason { get; set; } = string.Empty;
+        public DateTime? ExceptionAt { get; set; }
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,7 @@ namespace CareConnectEgypt.Controllers
             return View(list);
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult BookAppointment(int id)
         {
             if (!IsUserLoggedIn())
@@ -60,6 +62,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult BookAppointment(HospitalAppointmentRequest request)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Index", "Home"); }
@@ -101,6 +104,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("MyAppointments");
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult MyAppointments()
         {
             if (!IsUserLoggedIn())
@@ -121,6 +125,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult CancelAppointment(int id)
         {
             if (!IsUserLoggedIn()) return RedirectToAction("Index", "Home");

@@ -1,4 +1,4 @@
-@model CareConnectEgypt.Models.RefillRequest
+﻿@model CareConnectEgypt.Models.RefillRequest
 @{
     ViewData["Title"] = "إثبات الاستلام";
     Layout = "~/Views/Shared/_CustomizedLayout.cshtml";
@@ -18,7 +18,7 @@
                     <input type="hidden" name="id" value="@Model.Id" />
                     <div class="mb-3"><label class="form-label fw-bold">كود استلام الدواء (OTP من 6 أرقام)</label><input name="deliveryOtp" class="form-control form-control-lg text-center" maxlength="6" inputmode="numeric" required></div>
                     <div class="mb-3"><label class="form-label fw-bold">اسم المستلم</label><input name="recipientName" class="form-control" value="@person?.FullNameTriple" required></div>
-                    <div class="mb-3"><label class="form-label fw-bold">الرقم القومي للمستلم (للمطابقة مع المنتفع أو ولي الأمر المعتمد)</label><input name="recipientSSN" class="form-control" maxlength="14" inputmode="numeric" value="@person?.SSN"></div>
+                    <div class="mb-3"><label class="form-label fw-bold">الرقم القومي للمستلم (للمطابقة مع المنتفع أو ولي الأمر المعتمد)</label><input name="recipientSSN" class="form-control" maxlength="14" inputmode="numeric" placeholder="14 رقم — للمطابقة فقط" required></div>
                     <div class="mb-3"><label class="form-label fw-bold">توقيع المستلم</label><input name="recipientSignature" class="form-control" placeholder="اكتب التوقيع الإلكتروني للمستلم" required></div>
                     <button class="btn btn-success btn-lg w-100" type="submit"><i class="fas fa-check-double me-2"></i>تأكيد الاستلام وإقفال الطلب</button>
                 </form>
@@ -27,7 +27,7 @@
         <div class="col-lg-5">
             <div class="national-card">
                 <h6 class="text-primary mb-2"><i class="fas fa-sms me-2"></i>رسالة OTP الاستلام (محاكاة)</h6>
-                <div class="alert alert-info">@ViewBag.SmsPreview</div>
+                @if (ViewBag.SmsPreview != null) { <div class="alert alert-info">@ViewBag.SmsPreview</div> } else { <div class="alert alert-secondary small">كود الاستلام وصل للمريض برسالة، مش بيظهر هنا.</div> }
                 <div class="small text-muted">العنوان: @Model.DeliveryAddress<br>الجهة: @(string.IsNullOrEmpty(Model.Carrier) ? "مندوب معتمد" : Model.Carrier) • @Model.TrackingNumber</div>
             </div>
         </div>

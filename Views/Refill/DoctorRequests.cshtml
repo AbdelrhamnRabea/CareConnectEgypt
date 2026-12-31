@@ -8,7 +8,7 @@
 <div dir="rtl" class="national-page">
     <div class="national-hero">
         <h2><i class="fas fa-user-md me-2"></i> موافقة الدكتور على الصرف دون حضور</h2>
-        <p>الدكتور هو اللي بيقرر: هل البروتوكول مستقر ويُصرّف دورة واحدة للمريض غير القادر، ولا لازم يحضر للكشف. @(isDoctor ? "" : "（وضع العرض: سجّل دخول كطبيب لتقييد الموافقة باسمك، أو استخدم الأزرار للمعاينة）")</p>
+        <p>الدكتور هو اللي بيقرر: هل البروتوكول مستقر ويُصرّف دورة واحدة للمريض غير القادر، ولا لازم يحضر للكشف.</p>
     </div>
     @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
     @if (TempData["InfoMessage"] != null) { <div class="alert alert-info">@TempData["InfoMessage"]</div> }
@@ -43,7 +43,7 @@
                 </div>
             </div>
         }
-        @if (!pending.Any()) { <p class="text-muted mb-0">لا توجد طلبات بانتظار الموافقة حالياً. جرّب <a href="/Refill/Create">إنشاء طلب جديد</a> بعد تحرى الأحقية.</p> }
+        @if (!pending.Any()) { <div class="cc-empty"><i class="fas fa-user-md"></i><h4>لا توجد طلبات بانتظار موافقتك</h4><p>الطلبات المسندة ليك هتظهر هنا أول ما توصل.</p></div> }
     </div>
 
     <div class="national-card">

@@ -14,6 +14,7 @@
         <div class="col-lg-7">
             <div class="national-card">
                 <h5 class="mb-3 text-primary"><i class="fas fa-search me-2"></i>استعلام عن المنتفع</h5>
+                <div class="cc-next-step">دخّل الرقم القومي وقانون الانتفاع والاسم الثلاثي زي ما هم في البطاقة العلاجية، وهنعرض لك الاستحقاق والعيادة التابعة والخطوة الجاية.</div>
                 @if (ViewBag.Error != null)
                 {
                     <div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Error</div>
@@ -39,7 +40,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">الاسم الثلاثي للمطابقة <span class="text-danger">*</span></label>
                         <input type="text" name="fullNameTriple" value="@ViewBag.Name" class="form-control form-control-lg"
-                               placeholder="مثال: حنان ابراهيم عمر" required>
+                               placeholder="مثال: هبة وليد الشاذلي" required>
                         <div class="form-text">بيُطابق مع الاسم المدوّن على البطاقة العلاجية، مش تسجيل حساب جديد.</div>
                     </div>
                     <button type="submit" class="btn btn-primary btn-lg w-100">
@@ -60,8 +61,8 @@
                 <p class="small text-muted">اضغط على أي حالة لتعبئة النموذج تلقائياً وتجربة السيناريو كامل بدون أي بيانات مواطن حقيقية.</p>
                 <div class="d-grid gap-2">
                     <button type="button" class="btn btn-outline-success text-start demo-fill"
-                            data-ssn="28503120123456" data-law="معاشات" data-name="حنان ابراهيم عمر">
-                        <b>✅ حالة سليمة: حنان ابراهيم عمر</b><br><small>معاشات • بروتوكول ضغط • مؤهلة للصرف دون حضور</small>
+                            data-ssn="28503120123456" data-law="معاشات" data-name="هبة وليد الشاذلي">
+                        <b>✅ حالة سليمة: هبة وليد الشاذلي</b><br><small>معاشات • بروتوكول ضغط • مؤهلة للصرف دون حضور</small>
                     </button>
                     <button type="button" class="btn btn-outline-warning text-start demo-fill"
                             data-ssn="27806140124567" data-law="موظفين" data-name="محمد السيد عبد الرحمن">

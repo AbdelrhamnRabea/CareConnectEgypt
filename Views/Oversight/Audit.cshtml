@@ -15,10 +15,10 @@
         <div class="col-md-8">
             <div class="national-card h-100 d-flex flex-wrap align-items-center gap-2">
                 <form asp-action="Audit" method="get" class="d-flex flex-wrap gap-2 w-100">
-                    <input name="action" value="@ViewBag.Action" class="form-control form-control-sm" style="max-width:220px" placeholder="فلترة بالحدث (BLOCK / APPROVED...)">
-                    <input name="actor" value="@ViewBag.Actor" class="form-control form-control-sm" style="max-width:220px" placeholder="فلترة بالمستخدم أو الدور">
-                    <button class="btn btn-sm btn-primary" type="submit">بحث</button>
-                    <a href="/Oversight/Audit" class="btn btn-sm btn-outline-secondary">مسح</a>
+                    <input name="action" value="@ViewBag.Action" class="form-control" style="max-width:260px" placeholder="فلترة بالحدث (BLOCK / APPROVED...)">
+                    <input name="actor" value="@ViewBag.Actor" class="form-control" style="max-width:260px" placeholder="فلترة بالمستخدم أو الدور">
+                    <button class="btn btn-primary" type="submit">بحث</button>
+                    <a href="/Oversight/Audit" class="btn btn-outline-secondary">مسح الفلاتر</a>
                     <a href="/Oversight/ExportAudit" class="btn btn-sm btn-outline-success ms-auto"><i class="fas fa-file-csv me-1"></i>تصدير CSV</a>
                 </form>
             </div>
@@ -44,6 +44,7 @@
                 }
                 </tbody>
             </table>
+            @if (!events.Any()) { <div class="cc-empty"><i class="fas fa-file-signature"></i><h4>مفيش أحداث مطابقة للفلترة</h4><p>جرّب تمسح الفلاتر أو تغيّر كلمة البحث.</p><a href="/Oversight/Audit" class="btn btn-outline-primary">عرض كل الأحداث</a></div> }
         </div>
     </div>
 </div>

@@ -17,6 +17,24 @@
         <div class="col-lg-7">
             <div class="national-card">
                 <h5 class="mb-3">بيانات الطلب — @Model.FullNameTriple</h5>
+                <ol class="cc-steps">
+                    <li class="cc-step-active">اختار البروتوكول</li>
+                    <li>أكّد هويتك بـ OTP</li>
+                    <li>موافقة الدكتور</li>
+                    <li>الاستلام والتوقيع</li>
+                </ol>
+                @foreach (var p in protocols)
+                {
+                    var ok = checks.ContainsKey(p.Id) && checks[p.Id].allowed;
+                    <div class="cc-queue-card @(ok ? "" : "cc-urgent")">
+                        <div class="cc-queue-head"><b>@p.Diagnosis</b>
+                            <span class="cc-status @(ok ? "cc-status-done" : "cc-status-bad")">@(ok ? "مؤهل للصرف" : "غير مؤهل حاليًا")</span></div>
+                        <div><i class="fas fa-pills text-primary"></i> <b>الدواء:</b> @p.Medicines</div>
+                        <div><i class="fas fa-prescription text-primary"></i> <b>الجرعة:</b> @p.Dosage • دورة @p.CycleDays يوم</div>
+                        <div class="text-muted">صُرف @p.RefillsUsed من @p.MaxRefills دورة • صيدلية الصرف: @p.DispensingPharmacy</div>
+                        @if (!ok) { <div class="text-danger fw-bold mt-1">@checks[p.Id].reason</div> }
+                    </div>
+                }
                 <form asp-action="Create" method="post">
                     @Html.AntiForgeryToken()
                     <div class="mb-3">

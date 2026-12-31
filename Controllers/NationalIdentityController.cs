@@ -1,4 +1,4 @@
-using CareConnectEgypt.Data;
+﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
 using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +46,12 @@ namespace CareConnectEgypt.Controllers
         public IActionResult Eligibility(string ssn, string lawOfEntitlement, string fullNameTriple)
         {
             ViewBag.Laws = _insurance.AvailableLaws();
+            var eligibilityIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (!AttemptLimiter.TryAcquire($"eligibility:{eligibilityIp}", 20, TimeSpan.FromMinutes(10)))
+            {
+                ViewBag.Error = "محاولات استعلام كتير في وقت قصير. استنى شوية وحاول تاني.";
+                return View("Index");
+            }
             ssn = (ssn ?? string.Empty).Trim();
             lawOfEntitlement = (lawOfEntitlement ?? string.Empty).Trim();
             fullNameTriple = (fullNameTriple ?? string.Empty).Trim();
@@ -76,6 +82,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("Beneficiary");
         }
 
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult Beneficiary()
         {
             var person = CurrentBeneficiary;
@@ -100,6 +107,7 @@ namespace CareConnectEgypt.Controllers
             return View(person);
         }
 
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult Guardians()
         {
             var person = CurrentBeneficiary;
@@ -110,6 +118,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult AddGuardian(string fullName, string ssn, string phoneNumber, string relation)
         {
             var person = CurrentBeneficiary;
@@ -140,13 +149,14 @@ namespace CareConnectEgypt.Controllers
             };
             _db.GuardianContacts.Add(guardian);
             _db.SaveChanges();
-            var smsPreview = _sms.SendOtp(guardian.PhoneNumber, "GUARD-OK", "توثيق ولي الأمر");
+            _sms.SendOtp(guardian.PhoneNumber, "GUARD-OK", "توثيق ولي الأمر");
             _audit.Log("Citizen", person.FullNameTriple, "GUARDIAN_ADDED", "GuardianContact", guardian.Id.ToString(),
-                $"تم اعتماد ولي الأمر {guardian.FullName} ({guardian.Relation}) • {smsPreview}", HttpContext);
+                $"تم اعتماد ولي الأمر {guardian.FullName} ({guardian.Relation}) • تم إرسال رسالة توثيق", HttpContext);
             TempData["SuccessMessage"] = $"تم اعتماد ولي الأمر «{guardian.FullName}» وتوثيقه برقم الموبايل.";
             return RedirectToAction("Guardians");
         }
 
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult History()
         {
             var person = CurrentBeneficiary;
@@ -169,6 +179,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult AddDocument(string documentType, string title, string notes)
         {
             var person = CurrentBeneficiary;
@@ -194,6 +205,7 @@ namespace CareConnectEgypt.Controllers
             return RedirectToAction("History");
         }
 
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult BookSlot()
         {
             var person = CurrentBeneficiary;
@@ -207,6 +219,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient, AllowBeneficiarySession = true)]
         public IActionResult ConfirmSlot(int slotId)
         {
             var person = CurrentBeneficiary;
@@ -252,13 +265,25 @@ namespace CareConnectEgypt.Controllers
             var refill = _db.RefillRequests.FirstOrDefault(r => r.ReferenceCode == code);
             if (booking == null && refill == null) return NotFound();
 
+            var beneficiaryId = booking?.BeneficiaryId ?? refill!.BeneficiaryId;
+            var person = _db.Beneficiaries.FirstOrDefault(b => b.Id == beneficiaryId);
+            var role = CurrentActor.Role(HttpContext);
+            var userId = CurrentActor.UserId(HttpContext);
+            var isOwnerSession = person != null && CurrentSsn == person.SSN;
+            var isInvolvedStaff = refill != null && userId.HasValue &&
+                (refill.AssignedPharmacyUserId == userId.Value || refill.AssignedCourierUserId == userId.Value);
+            var isAssignedDoctor = refill?.DoctorId.HasValue == true &&
+                refill.DoctorId.Value == CurrentActor.DoctorId(HttpContext);
+            if (!isOwnerSession && !isInvolvedStaff && !isAssignedDoctor &&
+                role != Roles.Admin && role != Roles.Oversight)
+            {
+                TempData["ErrorMessage"] = "الإيصال متاح للمنتفع نفسه أو للفريق المسؤول عن الطلب بس. استخدم الاستعلام بالرقم القومي وكود الطلب.";
+                return RedirectToAction("Track");
+            }
+
             ViewBag.Booking = booking;
             ViewBag.Refill = refill;
-            var ssn = booking != null
-                ? _db.Beneficiaries.FirstOrDefault(b => b.Id == booking.BeneficiaryId)?.SSN
-                : _db.Beneficiaries.FirstOrDefault(b => b.Id == refill!.BeneficiaryId)?.SSN;
-            ViewBag.Beneficiary = string.IsNullOrEmpty(ssn)
-                ? null : _db.Beneficiaries.FirstOrDefault(b => b.SSN == ssn);
+            ViewBag.Beneficiary = person;
             return View();
         }
 
@@ -271,11 +296,20 @@ namespace CareConnectEgypt.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Track(string ssn, string referenceCode)
         {
+            var trackIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (!AttemptLimiter.TryAcquire($"track:{trackIp}", 20, TimeSpan.FromMinutes(10)))
+            {
+                ViewBag.Error = "محاولات استعلام كتير في وقت قصير. استنى شوية وحاول تاني.";
+                return View();
+            }
             ssn = (ssn ?? string.Empty).Trim();
             referenceCode = (referenceCode ?? string.Empty).Trim().ToUpperInvariant();
             var person = _db.Beneficiaries.FirstOrDefault(b => b.SSN == ssn && b.IsActive);
-            var request = _db.RefillRequests.FirstOrDefault(r => r.ReferenceCode.ToUpper() == referenceCode &&
-                (person == null || r.BeneficiaryId == person.Id));
+            // Both factors are mandatory: a reference code alone (or with an
+            // unknown SSN) must never reveal a request.
+            var request = person == null ? null
+                : _db.RefillRequests.FirstOrDefault(r => r.ReferenceCode.ToUpper() == referenceCode &&
+                    r.BeneficiaryId == person.Id);
             if (request == null)
             {
                 ViewBag.Error = "لا يوجد طلب مطابق للرقم القومي وكود الاستعلام. تأكد من البيانات.";
@@ -284,7 +318,11 @@ namespace CareConnectEgypt.Controllers
             var b = _db.Beneficiaries.FirstOrDefault(x => x.Id == request.BeneficiaryId);
             ViewBag.Beneficiary = b;
             ViewBag.Protocol = _db.TreatmentProtocols.FirstOrDefault(p => p.Id == request.ProtocolId);
-            ViewBag.SmsPreview = _sms.SendOtp(b?.PhoneNumber ?? "", "TRACK", "الاستعلام عن طلب صرف");
+            ViewBag.SmsPreview = null; // tracking never echoes the phone number back
+            ViewBag.Events = _db.AuditEvents.Where(e => e.EntityId == request.ReferenceCode).OrderBy(e => e.Id).ToList()
+                .Select(e => new AuditEvent { Id = e.Id, Timestamp = e.Timestamp, ActorType = e.ActorType,
+                    ActorName = e.ActorName, Action = e.Action, EntityType = e.EntityType, EntityId = e.EntityId,
+                    Details = CurrentActor.RedactSensitive(e.Details) }).ToList();
             _audit.Log("Citizen", b?.FullNameTriple ?? "مستعلم", "TRACK_REFILL_REQUEST", "RefillRequest", request.ReferenceCode,
                 "استعلام عن حالة طلب صرف/توصيل.", HttpContext);
             return View("TrackResult", request);

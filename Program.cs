@@ -2,6 +2,7 @@
 using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CareConnectEgypt
@@ -44,7 +45,19 @@ namespace CareConnectEgypt
                 }
             }
 
-            builder.Services.AddControllersWithViews();
+            // CSRF: every unsafe request needs an antiforgery token (form field
+            // or RequestVerificationToken header for JSON calls like chat).
+            builder.Services.AddControllersWithViews(options =>
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "RequestVerificationToken";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                // SameAsRequest: Secure=Always here throws on plain-http
+                // requests; the session cookie below carries the strict policy.
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            });
             builder.Services.AddHttpClient();
             builder.Services.AddAuthorization();
             builder.Services.AddDbContext<CareConnectContext>(options =>
@@ -71,16 +84,29 @@ namespace CareConnectEgypt
                 options.IdleTimeout = TimeSpan.FromMinutes(60);
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                // Secure=Always in real Production (demo off); SameAsRequest in
+                // demo/local http so presentation testing keeps working.
+                options.Cookie.SecurePolicy = builder.Environment.IsProduction() && !DemoMode.IsEnabled
+                    ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
             });
 
             var app = builder.Build();
 
-            // Ensure DB created and seeded
+            // Ensure DB created. Demo data is seeded only when explicitly
+            // allowed (SEED_DEMO_DATA=true, or Development by default).
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<CareConnectContext>();
-                DbSeeder.Seed(context);
+                if (DemoMode.SeedDemoData)
+                {
+                    DbSeeder.Seed(context);
+                }
+                else
+                {
+                    context.Database.EnsureCreated();
+                    NationalDbSeeder.EnsureNationalSchema(context);
+                }
             }
 
             app.UseForwardedHeaders(new ForwardedHeadersOptions

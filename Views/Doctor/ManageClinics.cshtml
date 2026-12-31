@@ -1,18 +1,18 @@
 ﻿@model CareConnectEgypt.Models.Doctor
 @{
-    ViewData["Title"] = "Manage Clinics";
+    ViewData["Title"] = "إدارة العيادات";
     Layout = "~/Views/Shared/_DoctorLayout.cshtml";
     var clinics = ViewBag.Clinics as List<CareConnectEgypt.Models.Clinic> ?? new List<CareConnectEgypt.Models.Clinic>();
 }
 
-<div class="container-fluid">
+<div class="container-fluid"><div class="cc-next-step">عدّل بيانات عياداتك ومواعيدها من هنا عشان الحجز يفضل دقيق للمرضى.</div>
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="mb-1">Manage Clinics</h2>
-            <p class="text-muted mb-0">Add and edit your clinics</p>
+            <h2 class="mb-1">إدارة العيادات</h2>
+            <p class="text-muted mb-0">إضافة وتعديل عياداتك</p>
         </div>
         <a asp-action="AddClinic" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Add New Clinic
+            <i class="fas fa-plus"></i> إضافة عيادة جديدة
         </a>
     </div>
 
@@ -24,13 +24,13 @@
                     <table class="table table-striped align-middle">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Type</th>
-                                <th>Location</th>
-                                <th>Phone</th>
-                                <th>Fees</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <th>الاسم</th>
+                                <th>النوع</th>
+                                <th>الموقع</th>
+                                <th>الهاتف</th>
+                                <th>الرسوم</th>
+                                <th>الحالة</th>
+                                <th>إجراءات</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,15 +52,15 @@
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Inactive</span>
+                                        <span class="badge bg-secondary">غير نشطة</span>
                                     }
                                 </td>
                                 <td class="d-flex gap-2">
                                     <a asp-action="EditClinic" asp-route-id="@clinic.Id" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-edit"></i> Edit
+                                        <i class="fas fa-edit"></i> تعديل
                                     </a>
                                     <a asp-action="ClinicAppointments" asp-route-id="@clinic.Id" class="btn btn-sm btn-outline-success">
-                                        <i class="fas fa-calendar"></i> Appointments
+                                        <i class="fas fa-calendar"></i> المواعيد
                                     </a>
                                 </td>
                             </tr>
@@ -71,11 +71,11 @@
             }
             else
             {
-                <div class="text-center py-5">
+                <div class="cc-empty">
                     <i class="fas fa-clinic-medical fa-3x text-muted mb-3"></i>
-                    <h5>No clinics found</h5>
-                    <p class="text-muted">Create your first clinic to start receiving appointments.</p>
-                    <a asp-action="AddClinic" class="btn btn-primary">Add Clinic</a>
+                    <h5>لا توجد عيادات بعد</h5>
+                    <p class="text-muted">أنشئ أول عيادة عشان تبدأ تستقبل حجوزات.</p>
+                    <a asp-action="AddClinic" class="btn btn-primary">إضافة عيادة</a>
                 </div>
             }
         </div>

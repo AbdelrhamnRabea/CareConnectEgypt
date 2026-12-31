@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
@@ -180,8 +180,9 @@ namespace CareConnectEgypt.Services
                 ActorName = actorName,
                 Action = action,
                 EntityType = entityType,
-                EntityId = entityId,
-                Details = details ?? string.Empty,
+                // Never persist a full national ID in the audit trail.
+                EntityId = CurrentActor.RedactSensitive(entityId),
+                Details = CurrentActor.RedactSensitive(details),
                 IpAddress = http?.Connection.RemoteIpAddress?.ToString() ?? "LOCAL",
                 DeviceInfo = http?.Request.Headers["User-Agent"].ToString().Truncate(140) ?? "DEMO",
                 PreviousHash = last?.Hash ?? "GENESIS"
@@ -291,7 +292,13 @@ namespace CareConnectEgypt.Services
             {
                 nameof(RefillRequest.RequestStages.DoctorApproved),
                 nameof(RefillRequest.RequestStages.PharmacyPrepared),
+                nameof(RefillRequest.RequestStages.PharmacyPreparing),
+                nameof(RefillRequest.RequestStages.PreparedSealed),
+                nameof(RefillRequest.RequestStages.ReadyForPickup),
+                nameof(RefillRequest.RequestStages.AssignedCourier),
                 nameof(RefillRequest.RequestStages.OutForDelivery),
+                nameof(RefillRequest.RequestStages.DeliveryFailed),
+                nameof(RefillRequest.RequestStages.ReturnedToPharmacy),
                 nameof(RefillRequest.RequestStages.Delivered)
             };
             var usedThisMonth = _db.RefillRequests.Count(r => r.ProtocolId == protocol.Id &&

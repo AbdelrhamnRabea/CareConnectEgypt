@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
     <!-- Favicons -->
     <link href="/img/favicon.png" rel="icon">
@@ -20,6 +20,8 @@
 
     <!-- Main CSS File -->
     <link href="/css/main.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/careconnect-ui.css" rel="stylesheet">
 
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -507,7 +509,7 @@
                                     </a>
                                 </li>
 
-                                @if (Context.Session.GetInt32("UserId") != null)
+                                @if (CurrentActor.Is(Context, Roles.Patient))
                                 {
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -534,7 +536,7 @@
                                     </a>
                                 </li>
 
-                                @if (Context.Session.GetInt32("UserId") != null)
+                                @if (CurrentActor.Is(Context, Roles.Patient))
                                 {
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -606,11 +608,13 @@
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="authDropdown">
                                     <li>
-                                        <div class="text-center py-2" style="background: linear-gradient(135deg, #3fbbc0, #2c9ea3); border-radius: 10px 10px 0 0;">
-                                            <a href="/doctor/login" class="text-white text-decoration-none d-block py-2">
-                                                <i class="fas fa-user-md me-2"></i>
-                                                اضغط هنا لتسجيل الدخول كطبيب
-                                            </a>
+                                        <div class="px-3 pt-3">
+                                            <p class="small text-muted mb-2 text-center fw-bold">تسجيل الدخول حسب نوع الحساب</p>
+                                            <div class="cc-login-choices">
+                                                <span class="cc-choice-active"><i class="fas fa-user"></i>مريض / موظف</span>
+                                                <a href="/doctor/login"><i class="fas fa-user-md"></i>طبيب</a>
+                                            </div>
+                                            <p class="small text-muted text-center mb-0">المريض والصيدلية والمندوب والرقابة والإدارة من النموذج اللي تحت، والدكتور من زر «طبيب».</p>
                                         </div>
                                     </li>
                                     <li><hr class="dropdown-divider my-0"></li>
@@ -622,17 +626,18 @@
                                                 تسجيل الدخول
                                             </h6>
                                             <form action="/user/login" method="post" id="quickLoginForm">
+                        @Html.AntiForgeryToken()
                                                 @if (TempData["ReturnUrl"] != null)
                                                 {
                                                     <input type="hidden" name="returnUrl" value="@TempData["ReturnUrl"]" />
                                                 }
                                                 <div class="mb-3">
                                                     <label class="form-label small">البريد الإلكتروني</label>
-                                                    <input type="email" class="form-control" name="email" placeholder="أدخل بريدك الإلكتروني" required>
+                                                    <input type="email" class="form-control" name="email" placeholder="أدخل بريدك الإلكتروني" autocomplete="email" required>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label small">كلمة المرور</label>
-                                                    <input type="password" class="form-control" name="password" placeholder="أدخل كلمة المرور" required>
+                                                    <input type="password" class="form-control" name="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
                                                 </div>
                                                 <button type="submit" class="btn btn-success w-100 mb-2">
                                                     <i class="fas fa-sign-in-alt me-1"></i> دخول

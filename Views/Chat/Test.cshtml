@@ -2,9 +2,10 @@
     ViewData["Title"] = "اختبار الشات";
 }
 
-<div class="container mt-5">
+<div class="container mt-5"><div class="cc-disclaimer">صفحة اختبار للإدارة بس. ما تدخلش بيانات مرضى حقيقية في رسائل الاختبار.</div>
     <h2>اختبار المساعد الذكي (AI Chat)</h2>
 
+    <p><a href="/Chat/Index" class="btn btn-outline-primary btn-sm">العودة للمساعد</a></p>
     <div class="card">
         <div class="card-body">
             <h5>حالة إعدادات API:</h5>
@@ -23,6 +24,7 @@
     </div>
 </div>
 
+@Html.AntiForgeryToken()
 <script>
 async function loadApiInfo() {
     try {
@@ -51,7 +53,7 @@ async function testChat() {
     try {
         const response = await fetch('/Chat/SendMessage', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value },
             body: JSON.stringify({ message: message, history: [] })
         });
 

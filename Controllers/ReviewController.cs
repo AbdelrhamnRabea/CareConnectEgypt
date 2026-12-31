@@ -1,5 +1,6 @@
 ﻿using CareConnectEgypt.Data;
 using CareConnectEgypt.Models;
+using CareConnectEgypt.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,7 @@ namespace CareConnectEgypt.Controllers
         private readonly CareConnectContext _context;
         public ReviewController(CareConnectContext context) { _context = context; }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult SubmitReview(int id)
         {
             if (!IsUserLoggedIn())
@@ -31,6 +33,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult SubmitReview(ReviewSubmissionRequest request)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Login", "User"); }
@@ -99,6 +102,7 @@ namespace CareConnectEgypt.Controllers
             return View(reviewsToShow);
         }
 
+        [RequireRole(Roles.Patient)]
         public IActionResult EditReview(int id)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Login", "User"); }
@@ -112,6 +116,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult EditReview(int id, ReviewSubmissionRequest request)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Login", "User"); }
@@ -136,6 +141,7 @@ namespace CareConnectEgypt.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Patient)]
         public IActionResult DeleteReview(int id)
         {
             if (!IsUserLoggedIn()) { TempData["ErrorMessage"] = "Please login first."; return RedirectToAction("Login", "User"); }

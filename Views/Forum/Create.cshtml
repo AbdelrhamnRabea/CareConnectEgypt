@@ -2,6 +2,7 @@
     ViewData["Title"] = "إضافة منشور جديد";
     Layout = "_CustomizedLayout";
 }
+<div class="cc-next-step">اكتب سؤالك أو تجربتك من غير بيانات شخصية أو أرقام قومية، والمشاركة مش بديل عن كشف.</div>
 <style>
     body, .content-rtl { direction: rtl; text-align: right; }
     .form-label { float: right; }
@@ -17,6 +18,7 @@
         <div class="alert alert-danger">@ViewBag.Error</div>
     }
     <form action="/Forum/Create" method="post">
+                        @Html.AntiForgeryToken()
         @Html.AntiForgeryToken()
         <div class="mb-3">
             <label for="Content" class="form-label">المحتوى</label>
