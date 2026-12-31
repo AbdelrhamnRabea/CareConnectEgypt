@@ -475,13 +475,13 @@
                     <h1 class="sitename">CareConnect Egypt</h1>
                 </a>
 
-                <i class="fas fa-user-circle mobile-account-toggle d-xl-none" id="mobileAccountToggle" role="button" tabindex="0" aria-label="حسابي"></i>
+                <i class="fas fa-user-circle mobile-account-toggle d-xxl-none" id="mobileAccountToggle" role="button" tabindex="0" aria-label="حسابي"></i>
 
                 <nav id="navmenu" class="navmenu" style="direction: rtl; text-align: right;">
                     <ul class="nav-list">
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="nationalDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-id-card custom-icon-color"></i> الهوية والصرف المتكرر
+                                <i class="fas fa-id-card custom-icon-color"></i> الصرف المتكرر
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="nationalDropdown">
                                 <li><a class="dropdown-item" asp-controller="NationalIdentity" asp-action="Index"><i class="fas fa-search me-2"></i>تحرى أحقية الانتفاع</a></li>
@@ -512,7 +512,7 @@
                         {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="oversightDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-chart-line" style="color:#3fbbc0;"></i> العرض والرقابة
+                                <i class="fas fa-chart-line" style="color:#3fbbc0;"></i> الرقابة
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="oversightDropdown">
                                 <li><a class="dropdown-item" asp-controller="Oversight" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>لوحة الرقابة</a></li>
@@ -538,18 +538,18 @@
                         }
                         <li class="nav-item"><a class="nav-link" href="/home/about">من نحن؟</a></li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات أخرى</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="firstAidDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">المزيد</a>
                             <ul class="dropdown-menu" aria-labelledby="firstAidDropdown">
                                 <li><a class="dropdown-item" href="/home/FirstAid">الاسعافات الأولية</a></li>
                                 <li><a class="dropdown-item" href="/home/calculate">مؤشر كتلة الجسم</a></li>
                             </ul>
                         </li>
-                        <li class="nav-item"><a class="nav-link" href="/home/chat">الدردشة الطبية</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Forum" asp-action="Index"><b>المنتدى الطبي</b></a></li>
+                        <li class="nav-item"><a class="nav-link" href="/home/chat">الدردشة</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Forum" asp-action="Index"><b>المنتدى</b></a></li>
                         @if (CurrentActor.Is(Context, Roles.Patient, Roles.Guest))
                         {
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="insuranceDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">خدمات التأمين</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="insuranceDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">التأمين</a>
                             <ul class="dropdown-menu" aria-labelledby="insuranceDropdown">
                                 <li><a class="dropdown-item" asp-controller="Insurance" asp-action="RequestInsurance">طلب دواء من التأمين</a></li>
                             </ul>
@@ -560,7 +560,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="clinicsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-clinic-medical custom-icon-color"></i>
-                                العيادات الخاصة
+                                العيادات
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="clinicsDropdown">
                                 <li>
@@ -719,7 +719,7 @@
                             </li>
                         }
                     </ul>
-                    <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+                    <i class="mobile-nav-toggle d-xxl-none bi bi-list"></i>
                 </nav>
             </div>
         </div>
